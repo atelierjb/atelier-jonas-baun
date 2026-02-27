@@ -1,0 +1,907 @@
+[
+  {
+    "id": 3,
+    "year": 2024,
+    "title": "Den Frie Udstillingsbygning",
+    "description": "Den Frie is one of Denmark’s most iconic, artist-led art institutions. My task was to take a bold, asymmetrical design and turn it into a high-performant, fully responsive website. I developed a custom and intuitive WordPress backend that allows the staff to easily manage their large exhibition archive.",
+    "link": {
+      "text": "denfrie.dk",
+      "url": "https://www.denfrie.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/denfrie/denfrie-9.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Beate Bloch",
+      "url": "https://www.instagram.com/beabloch/"
+    },
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "WordPress",
+        "Tailwind CSS",
+        "ACF Pro",
+        "Polylang"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 22,
+    "year": 2025,
+    "title": "Biennale for Craft & Design 2025",
+    "description": "Biennale for Craft & Design is a biennial exhibition celebrating the best of Danish contemporary craft and design. My task was to design and develop a digital experience in extension of Osvald Landmark’s visual identity. I added an interactive ‘eye’ hero graphic, alongside a intuitive navigation on the side and a structured index over the exhibition. All to create a natural extension of the physical experience.",
+    "link": {
+      "text": "biennalen.dk",
+      "url": "https://www.biennalen.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-9.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-10.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-11.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/biennale/biennale-12.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Osvald Landmark",
+      "url": "https://www.osvaldlandmark.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Design",
+        "Development",
+        "Interactions"
+      ],
+      "stack": [
+        "Webflow",
+        "GSAP",
+        "Lottie"
+      ]
+    },
+    "features": [],
+    "new": true
+  },
+  {
+    "id": 5,
+    "year": 2024,
+    "title": "ARENSBAK™",
+    "description": "The website for ARENSBAK™ revolves around the use of color blocks, extending the visual identity developed by Paw Poulsen. The site aims to communicate ARENSBAK’s story and their process of crafting some of the world’s finest wine proxies.",
+    "link": {
+      "text": "arensbak.com",
+      "url": "https://www.arensbak.com/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-9.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-11.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-12.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/arensbak/arensbak-13.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Paw Poulsen",
+      "url": "https://www.pawpoulsen.dk/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Development",
+        "Design"
+      ],
+      "stack": [
+        "Webflow"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 4,
+    "year": 2025,
+    "title": "Lotte Bækgaard",
+    "description": "Lotte Bækgaard is a Danish visual artist. My task was to turn a Tor S. Johannesen’s minimalistic design into a high-performance portfolio. The site is stripped down to its essentials, but with a lot of features in the details: Custom page transitions, an interactive expand/collapse contact section to name a few. All powered by a custom Sanity CMS backend for easy content management.",
+    "link": {
+      "text": "lottebaekgaard.com",
+      "url": "https://www.lottebaekgaard.com/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/lotte-baekgaard/lottebaekgaard-9.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Tor S. Johannesen",
+      "url": "https://torsj.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Development",
+        "Interactions"
+      ],
+      "stack": [
+        "SvelteKit",
+        "Sanity CMS",
+        "Tailwind CSS"
+      ]
+    },
+    "features": [
+      {
+        "name": "Klikkentheke",
+        "url": "https://klikkentheke.com/catalogue/lotte-baekgaard/?ref=jonasbaun.com"
+      }
+    ],
+    "new": false
+  },
+  {
+    "id": 12,
+    "year": 2022,
+    "title": "GT Pressura Refreshed",
+    "description": "For the re-release of Grilli Type’s GT Pressura typeface I designed the new ‘minisite’. In collaboration with the team at Grilli Type, I created the visual direction and brought the typeface’s story to life with illustrations and motion design – as well as the interactions and structure of the site.",
+    "link": {
+      "text": "gt-pressura.com",
+      "url": "https://www.gt-pressura.com/?ref=jonasbaun.com"
+    },
+    "type": "full",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/gtpressura/gtpressura-desktop-8.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Grilli Type",
+      "url": "https://www.grillitype.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Design",
+        "Motion",
+        "Interactions"
+      ],
+      "stack": [
+        "Lottie"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 1,
+    "year": 2025,
+    "title": "Ødeland",
+    "description": "For the exhibition ‘Ødeland’, I designed and developed a landing page as an extension of Paw Poulsen’s visual identity. The site appears simple at first glance but is quite complex beneath the surface. It masters the art of distilling years of research and complex data into a clean, intuitive experience. Simultaneously, the site functions as a comprehensive archive featuring more than 200 recipes.",
+    "link": {
+      "text": "ødeland.dk",
+      "url": "https://www.ødeland.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/oedeland/oedeland-desktop-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/oedeland/oedeland-desktop-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/oedeland/oedeland-desktop-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/oedeland/oedeland-desktop-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/oedeland/oedeland-desktop-5.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Paw Poulsen",
+      "url": "https://www.pawpoulsen.dk/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Design",
+        "Development"
+      ],
+      "stack": [
+        "SvelteKit",
+        "Sanity CMS"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 2,
+    "year": 2024,
+    "title": "AKK – Almene Kunstklubber",
+    "description": "AKK – Almene Kunstklubber is a national art initiative for social housing. My task was to turn a minimal design into a intuitive one-page website. While the site appears simple at first glance, I added depth with playful interactions throughout the site. All while ensuring a polished, responsive experience across all devices.",
+    "link": {
+      "text": "almenekunstklubber.dk",
+      "url": "https://www.almenekunstklubber.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-9.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/akk/akk-10.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Paw Poulsen",
+      "url": "https://www.pawpoulsen.dk/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Development",
+        "Interactions"
+      ],
+      "stack": [
+        "SvelteKit",
+        "Prismic CMS",
+        "GSAP"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 33,
+    "year": 2025,
+    "title": "Business Club Aarhus",
+    "description": "Business Club Aarhus is a professional network for business leaders and decision-makers. My task was to turn their new design into a modern WordPress website. On the backend, I developed a custom-built page builder that seamlessly integrates with their third-party membership integration. All while ensuring a polished, responsive experience across all devices.",
+    "link": {
+      "text": "businessclubaarhus.dk",
+      "url": "https://www.businessclubaarhus.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-9.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-10.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/bcaa/bcaa-11.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Philippe Brandt Kofod",
+      "url": "https://www.philippebrandtkofod.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "WordPress",
+        "Tailwind CSS",
+        "ACF Pro"
+      ]
+    },
+    "features": [],
+    "new": true
+  },
+  {
+    "id": 6,
+    "year": 2024,
+    "title": "Nørrebrobyggerne",
+    "description": "Nørrebrobyggerne is a social initiative focused on community and youth development across 12 housing departments in Nørrebro. My task was to establish a clear structure and way of communicating their work and on-going projects. The site is simple and intuitive to use. It features a custom-built project index and a categorized contact system that makes local social resources immediately accessible to residents.",
+    "link": {
+      "text": "nørrebrobyggerne.dk",
+      "url": "https://www.nørrebrobyggerne.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-8.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-9.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-10.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-11.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-12.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/nbb/nbb-13.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Paw Poulsen",
+      "url": "https://www.pawpoulsen.dk/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "WordPress",
+        "Tailwind CSS",
+        "ACF Pro"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 7,
+    "year": 2020,
+    "title": "Emil Foget",
+    "description": "A simple and interactive website concept that urges the user to explore journalist Emil Foget's colorful stories. The website stacks the stories on top of each other, creating a unique and engaging user experience. The website is kept simple to let the stories speak for themselves.",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "/projects/emil/emil-video-1.mp4"
+      }
+    ],
+    "type": "website",
+    "link": {
+      "text": "visit archived website",
+      "url": "https://emil-foget-24d16bc25fe94f55966ecd444db3.webflow.io/"
+    },
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Design",
+        "Development"
+      ],
+      "stack": [
+        "Webflow"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 52,
+    "year": 2022,
+    "title": "Louise Holland",
+    "description": "Louise Holland is a spatial designer. My task was to design and develop a digital presence centered around a clean, archive-inspired portfolio. The site emphasizes details: a rigid grid system and an archival layout that organizes her spatial work.",
+    "link": {
+      "text": "louiseholland.com",
+      "url": "https://www.louiseholland.com/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/louiseholland/louiseholland-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/louiseholland/louiseholland-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/louiseholland/louiseholland-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/louiseholland/louiseholland-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/louiseholland/louiseholland-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/louiseholland/louiseholland-6.jpg"
+      }
+    ],
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Design",
+        "Development"
+      ],
+      "stack": [
+        "WordPress",
+        "LayTheme"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 8,
+    "year": 2020,
+    "title": "Disruptive Type",
+    "description": "Disruptive Type is a new virtual exhibition space that can be navigated like a game. The purpose of the exhibition was to take typography out of its original, traditional context and place it in a new setting. The project was created as an extension of a research paper I wrote during my master's studies.",
+    "link": {},
+    "type": "full",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/disruptivetype/disruptivetype-desktop-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/disruptivetype/disruptivetype-desktop-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/disruptivetype/disruptivetype-desktop-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/disruptivetype/disruptivetype-desktop-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/disruptivetype/disruptivetype-desktop-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/disruptivetype/disruptivetype-desktop-1.jpg"
+      }
+    ],
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Design",
+        "Development",
+        "3D"
+      ],
+      "stack": [
+        "Blender",
+        "Unity"
+      ]
+    },
+    "features": [
+      {
+        "name": "collide24",
+        "url": "#"
+      },
+      {
+        "name": "The Brand Identity",
+        "url": "#"
+      }
+    ],
+    "new": false
+  },
+  {
+    "id": 9,
+    "year": 2023,
+    "title": "Rosa Marie Frang",
+    "description": "Rosa Marie Frang is a prize-winning Danish artist and documentarian known for the acclaimed podcast series Rosa’s Reality. My task was to turn her extensive audio archive into a unique digital experience that breaks free from traditional ‘white-cube’ aesthetics. Each page have a designated color that highlights texts on background patterns from physical books that Rosa scanned. I also developed a minimal, custom audio player to match the interface.",
+    "link": {
+      "text": "rosasreality.com",
+      "url": "https://www.rosasreality.com/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/rosa/rosamariefrang-desktop-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/rosa/rosamariefrang-desktop-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/rosa/rosamariefrang-desktop-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/rosa/rosamariefrang-desktop-4.jpg"
+      }
+    ],
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "WordPress"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 11,
+    "year": 2023,
+    "title": "Studio 6 Generator",
+    "description": "Studio 6 Generator is a bespoke generative design tool. I've designed and developed a creative engine that allows for the real-time creation of assets. With a simple, intuitive interface, it allows the user to generate unique visual compositions based on user input. The assets can be exported as transparent PNGs or as looping animations.",
+    "link": {
+      "text": "studio6-generator.vercel.app",
+      "url": "https://studio6-generator.vercel.app/"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/studio6/studio6-desktop-1.jpg"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Playtype Foundry",
+      "url": "https://www.playtype.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Design",
+        "Motion",
+        "Development"
+      ],
+      "stack": [
+        "SvelteKit",
+        "p5.js"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 23,
+    "year": 2025,
+    "title": "Mirjam Klann Thullesen",
+    "description": "Mirjam Klann Thullesen is a experienced psychologist and psychotherapist in central Copenhagen. My task was to design and develop a calm, professional digital presence that reflects her practice. I focused on a structured layout and a custom WordPress backend that allows for easy content management. All while ensuring a polished, responsive experience across all devices.",
+    "link": {
+      "text": "mirjamthullesen.dk",
+      "url": "https://www.mirjamthullesen.dk/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-1.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-2.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-3.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-4.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-5.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-6.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-7.jpg"
+      },
+      {
+        "type": "image",
+        "src": "/projects/mkt/mkt-8.jpg"
+      }
+    ],
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "WordPress",
+        "Tailwind CSS",
+        "ACF Pro",
+        "Polylang"
+      ]
+    },
+    "features": [],
+    "new": false
+  }
+]
