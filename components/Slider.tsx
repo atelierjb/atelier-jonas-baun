@@ -16,6 +16,11 @@ export default function Slider() {
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const activeIndexRef = useRef<number | null>(activeIndex);
+    useEffect(() => {
+        activeIndexRef.current = activeIndex;
+    }, [activeIndex]);
+
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const isInteractingRef = useRef<boolean>(false);
     const snapTweenRef = useRef<gsap.core.Tween | null>(null);
@@ -81,7 +86,7 @@ export default function Slider() {
         // Only start if not interacting
         if (!isInteractingRef.current) {
             timeoutRef.current = setTimeout(() => {
-                if (activeIndex === null && !isInteractingRef.current && timelineRef.current) {
+                if (activeIndexRef.current === null && !isInteractingRef.current && timelineRef.current) {
                     gsap.to(timelineRef.current, {
                         timeScale: 1,
                         duration: 2,
@@ -93,7 +98,7 @@ export default function Slider() {
                 }
             }, 30000); // Increased to 30s for "less active" feel
         }
-    }, [activeIndex]);
+    }, []);
 
     const pauseMarquee = useCallback((immediate = false) => {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
