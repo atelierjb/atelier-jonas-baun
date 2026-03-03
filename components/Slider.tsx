@@ -14,6 +14,7 @@ export default function Slider() {
     const containerRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
+    const [centerIndex, setCenterIndex] = useState<number | null>(null);
 
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const activeIndexRef = useRef<number | null>(activeIndex);
@@ -58,9 +59,26 @@ export default function Slider() {
             });
 
             if (minDistance < Infinity && minDistance > 2) {
+                // Determine future center via delta
                 const tl = timelineRef.current;
                 const loopLength = loopLengthRef.current;
                 const p = (bestDeltaX / loopLength) * tl.duration();
+
+                // Update the center index manually based on the target time
+                const itemsList = Array.from(trackRef.current.children) as HTMLElement[];
+                let newCenterIndex = 0;
+                let closestDist = Infinity;
+                itemsList.forEach((item, idx) => {
+                    const r = item.getBoundingClientRect();
+                    const c = r.left + r.width / 2;
+                    // We simply add bestDeltaX as that's the distance the container will travel
+                    const d = Math.abs(containerCenter - (c + bestDeltaX));
+                    if (d < closestDist) {
+                        closestDist = d;
+                        newCenterIndex = idx;
+                    }
+                });
+                setCenterIndex(newCenterIndex);
 
                 const proxy = { time: tl.totalTime() };
 
@@ -243,6 +261,42 @@ export default function Slider() {
             // Start the marquee after delay
             playMarquee();
 
+            // Setup an update event on the Draggable to track center element during drag
+            if (snapToNearestCenterRef.current) snapToNearestCenterRef.current();
+
+            // We can add an interval to constantly check the center index while interacting,
+            // or we use the ModifiersPlugin ticker. Let's hook into gsap ticker when interacting
+            const updateCenterIndex = () => {
+                if (!isInteractingRef.current) return;
+
+                if (typeof window === "undefined" || window.innerWidth >= 768 || activeIndex !== null || !trackRef.current || !containerRef.current) return;
+
+                const containerRect = containerRef.current.getBoundingClientRect();
+                const containerCenter = containerRect.left + containerRect.width / 2;
+                const itemsList = Array.from(trackRef.current.children) as HTMLElement[];
+
+                let newCenterIndex = 0;
+                let closestDist = Infinity;
+
+                itemsList.forEach((item, idx) => {
+                    const r = item.getBoundingClientRect();
+                    const c = r.left + r.width / 2;
+                    const d = Math.abs(containerCenter - c);
+                    if (d < closestDist) {
+                        closestDist = d;
+                        newCenterIndex = idx;
+                    }
+                });
+
+                setCenterIndex((prev) => prev !== newCenterIndex ? newCenterIndex : prev);
+            };
+
+            gsap.ticker.add(updateCenterIndex);
+
+            return () => {
+                gsap.ticker.remove(updateCenterIndex);
+            };
+
         }, containerRef);
 
         return () => {
@@ -318,6 +372,7 @@ export default function Slider() {
                         project={project}
                         index={index}
                         isOpen={activeIndex === index}
+                        isCenter={centerIndex === index}
                         onToggle={() => handleItemToggle(index)}
                     />
                 ))}

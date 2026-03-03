@@ -39,10 +39,11 @@ interface SliderItemProps {
     project: Project;
     index: number;
     isOpen: boolean;
+    isCenter?: boolean;
     onToggle: () => void;
 }
 
-export default function SliderItem({ project, index, isOpen, onToggle }: SliderItemProps) {
+export default function SliderItem({ project, index, isOpen, isCenter, onToggle }: SliderItemProps) {
     // Local state removed, controlled by parent
     const containerRef = useRef<HTMLDivElement>(null);
     const visualRef = useRef<HTMLDivElement>(null);
@@ -214,9 +215,23 @@ export default function SliderItem({ project, index, isOpen, onToggle }: SliderI
                 <div className="relative w-full h-full flex justify-center items-center">
                     {visuals.map((visual, vIdx) => {
                         const isActive = vIdx === currentVisualIndex;
-                        const visibilityClass = isActive ? "opacity-100" : "opacity-0";
+
+                        // Show active visual if hovered (currentVisualIndex changes), 
+                        // OR if centered on mobile OR if it's the 0th visual
+                        let visibilityClass = "opacity-0";
+                        if (isActive || (isCenter && vIdx === 0)) {
+                            visibilityClass = "opacity-100";
+                        }
+
+                        // Add group-hover:opacity-100 logic for the first visual (index 0) if it's not the active one
+                        // Actually, since we want hover behavior to still apply, group-hover works well with Tailwind.
+                        // Wait, hover cycling handled by JS state.
+
                         return (
-                            <div key={vIdx} className={`absolute inset-0 flex justify-center items-center transition-opacity duration-300 ${visibilityClass}`}>
+                            <div
+                                key={vIdx}
+                                className={`absolute inset-0 flex justify-center items-center transition-opacity duration-300 ${visibilityClass}`}
+                            >
                                 {visual.type === "image" && (
                                     <Image
                                         src={visual.src}
