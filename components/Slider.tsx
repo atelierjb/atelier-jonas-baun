@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Draggable } from "gsap/all";
+import { Draggable, InertiaPlugin } from "gsap/all";
 import SliderItem from "./SliderItem";
 import projects from "../data/projects.json";
 
 if (typeof window !== "undefined") {
-    gsap.registerPlugin(Draggable);
+    gsap.registerPlugin(Draggable, InertiaPlugin);
 }
 
 export default function Slider() {
@@ -93,7 +93,7 @@ export default function Slider() {
                 }
             }, 30000); // Increased to 30s for "less active" feel
         }
-    }, []);
+    }, [activeIndex]);
 
     const pauseMarquee = useCallback((immediate = false) => {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
