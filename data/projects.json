@@ -11,40 +11,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-8.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/denfrie/denfrie-9.jpg"
+        "type": "video",
+        "src": "https://player.mediadelivery.net/play/616102/5d45a22b-09d4-4d22-b916-f2ac97622abd"
       }
     ],
     "collaborator": {
@@ -58,9 +26,7 @@
       ],
       "stack": [
         "WordPress",
-        "Tailwind CSS",
-        "ACF Pro",
-        "Polylang"
+        "ACF Pro"
       ]
     },
     "features": [],
@@ -70,7 +36,7 @@
     "id": 22,
     "year": 2025,
     "title": "Biennale for Craft & Design 2025",
-    "description": "Biennale for Craft & Design is a biennial exhibition celebrating the best of Danish contemporary craft and design. My task was to design and develop a digital experience in extension of Osvald Landmark’s visual identity. I added an interactive ‘eye’ hero graphic, alongside a intuitive navigation on the side and a structured index over the exhibition. All to create a natural extension of the physical experience.",
+    "description": "Biennale for Craft & Design is a biennial exhibition celebrating the best of Danish contemporary craft and design. My task was to design and develop a digital experience in extension of Osvald Landmark’s visual identity. I added an interactive ‘eye’ hero graphic, alongside a intuitive navigation on the side and a structured index over the exhibition.",
     "link": {
       "text": "biennalen.dk",
       "url": "https://www.biennalen.dk/?ref=jonasbaun.com"
@@ -78,52 +44,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/biennale/biennale-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-8.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-9.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-10.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-11.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/biennale/biennale-12.jpg"
+        "type": "video",
+        "src": "https://player.mediadelivery.net/play/616102/f9a04adb-0f43-4d21-bd62-7b30a9b00594"
       }
     ],
     "collaborator": {
@@ -145,6 +67,40 @@
     },
     "features": [],
     "new": true
+  },
+  {
+    "id": 141,
+    "year": 2026,
+    "title": "Fripon",
+    "description": "For the new Fripon website I developed a fully custom Shopify experience, collaborating with William Becker to bring his vision to life. We set out to create a compact e-commerce experience. It features an interactive marquee re-introducing the Filosof Lamp, paired with a versatile navigation that doubles as a narrative space for their story, info and shop.",
+    "link": {
+      "text": "friponcph.com",
+      "url": "https://www.friponcph.com/?ref=jonasbaun.com"
+    },
+    "type": "website",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://player.mediadelivery.net/play/616102/2f03d1d8-1156-4274-802c-131e735f8a4c"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "William Becker",
+      "url": "https://www.instagram.com/williammbecker/"
+    },
+    "tags": {
+      "role": [
+        "Development",
+        "Interactions"
+      ],
+      "stack": [
+        "Shopify",
+        "GSAP"
+      ]
+    },
+    "features": [],
+    "new": false
   },
   {
     "id": 5,
@@ -235,40 +191,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-8.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/lotte-baekgaard/lottebaekgaard-9.jpg"
+        "type": "video",
+        "src": "https://player.mediadelivery.net/play/616102/02c38302-1b8d-4a46-a9c2-1c9b72a4598a"
       }
     ],
     "collaborator": {

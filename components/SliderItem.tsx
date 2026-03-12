@@ -202,7 +202,7 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
     return (
         <div
             ref={containerRef}
-            className="slider-item p-5 relative grid grid-cols-1 h-auto md:grid-cols-3 gap-x-5 w-[90vw] md:max-w-[650px] aspect-[5/6] md:!aspect-square bg-zinc-100 dark:bg-zinc-800 first:ml-5 rounded-xl overflow-hidden"
+            className="slider-item p-5 relative grid grid-cols-1 h-auto md:grid-cols-3 gap-x-5 w-[90vw] md:max-w-[650px] aspect-square md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
@@ -239,19 +239,27 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
                                         width={1400}
                                         height={1000}
                                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                        className="w-full h-auto aspect-[7/5] object-cover rounded-xl pointer-events-none drop-shadow-sm"
+                                        className="w-full h-auto aspect-[7/5] object-cover  pointer-events-none rounded-sm drop-shadow-sm"
                                     />
                                 )}
-                                {visual.type === "video" && (
-                                    <video
-                                        src={visual.src}
-                                        className="w-full h-auto aspect-[7/5] object-cover rounded-xl pointer-events-none drop-shadow-sm"
-                                        muted
-                                        loop
-                                        playsInline
-                                        disablePictureInPicture
-                                    />
-                                )}
+                                {visual.type === "video" && (() => {
+                                    const baseUrl = visual.src.includes("/play/")
+                                        ? visual.src.replace("/play/", "/embed/")
+                                        : visual.src;
+
+                                    const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
+
+                                    return (
+                                        <iframe
+                                            src={embedUrl}
+                                            loading="lazy"
+                                            className="w-full h-auto aspect-[7/5] pointer-events-none rounded-sm drop-shadow-sm"
+                                            style={{ border: "none" }}
+                                            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                                            allowFullScreen={true}
+                                        ></iframe>
+                                    );
+                                })()}
                             </div>
                         );
                     })}
