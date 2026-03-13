@@ -153,13 +153,13 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
     // Toggled isOpen: Relative, w-[85%], aspect-[5/4]
 
     const visualClass = isOpen
-        ? "absolute md:relative p-0 aspect-[7/5] md:col-span-1 h-0 md:h-fit bg-zinc-100 dark:bg-zinc-800 cursor-pointer flex justify-center items-center" // Open State (Clickable to close)
+        ? "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-800 cursor-pointer flex justify-center items-center" // Open State (Clickable to close)
         : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-800 z-10 flex justify-center items-center"; // Closed State (Full Cover)
 
     return (
         <div
             ref={containerRef}
-            className="slider-item p-5 relative grid grid-cols-1 h-auto md:grid-cols-3 gap-x-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
+            className="slider-item p-5 relative grid grid-cols-1 grid-rows-[4rem_1fr] md:grid-rows-1 h-auto md:grid-cols-3 gap-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
         >
             <div
                 ref={visualRef}
@@ -167,48 +167,48 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                 onClick={isOpen ? handleToggle : undefined}
             >
                 {/* project visual goes here */}
-                <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
-                    {visual && (
-                        <div className="absolute inset-0 flex justify-center items-center opacity-100 rounded-sm drop-shadow-sm hover:drop-shadow-lg transition-all duration-500 ease-in-out drop-shadow-black/5 dark:drop-shadow-white/5">
-                            {visual.type === "video" && (() => {
-                                const isBunnyStream = visual.src.includes("/play/");
+                {visual && (
+                    <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
 
-                                if (!isBunnyStream) {
-                                    return (
-                                        <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
-                                            <video
-                                                src={visual.src}
-                                                className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
-                                                autoPlay
-                                                loop
-                                                muted
-                                                playsInline
-                                                preload="metadata"
-                                                style={{ border: "none" }}
-                                            />
-                                        </div>
-                                    );
-                                }
+                        {visual.type === "video" && (() => {
+                            const isBunnyStream = visual.src.includes("/play/");
 
-                                const baseUrl = visual.src.replace("/play/", "/embed/");
-                                const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
-
+                            if (!isBunnyStream) {
                                 return (
-                                    <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
-                                        <iframe
-                                            src={embedUrl}
-                                            loading="lazy"
-                                            className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
+                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-lg transition-all duration-500 ease-in-out shadow-black/5 dark:shadow-white/5" style={{ paddingBottom: "71.428%" }}>
+                                        <video
+                                            src={visual.src}
+                                            className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
+                                            autoPlay
+                                            loop
+                                            muted
+                                            playsInline
+                                            preload="metadata"
                                             style={{ border: "none" }}
-                                            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                                            allowFullScreen={true}
-                                        ></iframe>
+                                        />
                                     </div>
                                 );
-                            })()}
-                        </div>
-                    )}
-                </div>
+                            }
+
+                            const baseUrl = visual.src.replace("/play/", "/embed/");
+                            const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
+
+                            return (
+                                <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
+                                    <iframe
+                                        src={embedUrl}
+                                        loading="lazy"
+                                        className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
+                                        style={{ border: "none" }}
+                                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                                        allowFullScreen={true}
+                                    ></iframe>
+                                </div>
+                            );
+                        })()}
+
+                    </div>
+                )}
             </div>
 
             <button
@@ -221,7 +221,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
             </button>
             <div
                 ref={detailsRef}
-                className={`col-span-1 col-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
+                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex justify-between items-start gap-2">
@@ -234,7 +234,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
                     </div>
 
-                    <div className="flex flex-col gap-1">
+                    <div className="hidden sm:flex flex-col gap-1">
                         <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Description</p>
                         <p className="leading-[1.2] text-wrap">
                             {project.description}
