@@ -170,38 +170,42 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                 <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
                     {visual && (
                         <div className="absolute inset-0 flex justify-center items-center transition-opacity duration-300 opacity-100">
-                            {visual.type === "video" && (() => {
-                                const isBunnyStream = visual.src.includes("/play/");
+                            {visual.type === "video" && (
+                                <div className="relative w-full aspect-[7/5]">
+                                    {(() => {
+                                        const isBunnyStream = visual.src.includes("/play/");
 
-                                if (!isBunnyStream) {
-                                    return (
-                                        <video
-                                            src={visual.src}
-                                            className="absolute w-full h-full object-cover pointer-events-none rounded-sm drop-shadow-sm"
-                                            autoPlay
-                                            loop
-                                            muted
-                                            playsInline
-                                            preload="metadata"
-                                            style={{ border: "none" }}
-                                        />
-                                    );
-                                }
+                                        if (!isBunnyStream) {
+                                            return (
+                                                <video
+                                                    src={visual.src}
+                                                    className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm drop-shadow-sm"
+                                                    autoPlay
+                                                    loop
+                                                    muted
+                                                    playsInline
+                                                    preload="metadata"
+                                                    style={{ border: "none" }}
+                                                />
+                                            );
+                                        }
 
-                                const baseUrl = visual.src.replace("/play/", "/embed/");
-                                const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
+                                        const baseUrl = visual.src.replace("/play/", "/embed/");
+                                        const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
 
-                                return (
-                                    <iframe
-                                        src={embedUrl}
-                                        loading="lazy"
-                                        className="w-full h-auto aspect-[7/5] pointer-events-none rounded-sm drop-shadow-sm"
-                                        style={{ border: "none" }}
-                                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                                        allowFullScreen={true}
-                                    ></iframe>
-                                );
-                            })()}
+                                        return (
+                                            <iframe
+                                                src={embedUrl}
+                                                loading="lazy"
+                                                className="absolute inset-0 w-full h-full pointer-events-none rounded-sm drop-shadow-sm"
+                                                style={{ border: "none" }}
+                                                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                                                allowFullScreen={true}
+                                            ></iframe>
+                                        );
+                                    })()}
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
