@@ -212,7 +212,7 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
                 onClick={isOpen ? handleToggle : undefined}
             >
                 {/* project visual goes here */}
-                <div className="relative w-full h-full flex justify-center items-center">
+                <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
                     {visuals.map((visual, vIdx) => {
                         const isActive = vIdx === currentVisualIndex;
 
@@ -247,7 +247,7 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
 
                                     if (!isBunnyStream) {
                                         return (
-                                            <video 
+                                            <video
                                                 src={visual.src}
                                                 className="w-full h-auto aspect-[7/5] object-cover pointer-events-none rounded-sm drop-shadow-sm"
                                                 autoPlay
@@ -393,15 +393,6 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
                                     </a>
                                 ))}
                             </div>
-                        </div>
-                    )}
-
-                    {project.year && (
-                        <div className="hidden md:flex flex-col gap-1">
-                            <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Year</p>
-                            <p className="tabular-nums leading-none">
-                                {project.year}
-                            </p>
                         </div>
                     )}
                 </div>

@@ -80,7 +80,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/86373106-77d4-4932-bc5b-d9a62ba41a0a/play_720p.mp4"
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/0bf39825-f58a-40ee-8c5c-8189fef6c9dc/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -113,52 +113,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-8.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-9.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-11.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-12.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/arensbak/arensbak-13.jpg"
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/b875840c-bfc1-4180-af50-dd657bef3fe7/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -175,7 +131,12 @@
         "Webflow"
       ]
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Daily Delights",
+        "url": "https://delights.design/archive/2024/09/11"
+      }
+    ],
     "new": false
   },
   {
@@ -229,36 +190,8 @@
     "type": "full",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/gtpressura/gtpressura-desktop-8.jpg"
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/9ec15529-8838-441e-a7d0-26ed72cfed6f/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -394,48 +327,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-8.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-9.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-10.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/bcaa/bcaa-11.jpg"
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/bb369e18-9201-4083-9916-df22327fdffb/play_720p.mp4"
       }
     ],
     "collaborator": {
