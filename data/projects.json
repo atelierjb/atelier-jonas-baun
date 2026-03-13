@@ -61,8 +61,7 @@
       ],
       "stack": [
         "Webflow",
-        "GSAP",
-        "Lottie"
+        "GSAP"
       ]
     },
     "features": [],
@@ -183,7 +182,7 @@
     "id": 4,
     "year": 2025,
     "title": "Lotte Bækgaard",
-    "description": "Lotte Bækgaard is a Danish visual artist. My task was to turn a Tor S. Johannesen’s minimalistic design into a high-performance portfolio. The site is stripped down to its essentials, but with a lot of features in the details: Custom page transitions, an interactive expand/collapse contact section to name a few. All powered by a custom Sanity CMS backend for easy content management.",
+    "description": "Lotte Bækgaard is a Danish visual artist. The site is stripped down to its essentials, but with a lot of features in the details: Custom page transitions, an interactive expand/collapse contact section to name a few. All powered by a custom Sanity CMS backend for easy content management.",
     "link": {
       "text": "lottebaekgaard.com",
       "url": "https://www.lottebaekgaard.com/?ref=jonasbaun.com"
@@ -192,7 +191,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://player.mediadelivery.net/play/616102/02c38302-1b8d-4a46-a9c2-1c9b72a4598a"
+        "src": "https://player.mediadelivery.net/play/616102/64d5cc25-369b-429b-8b82-edceced61e52"
       }
     ],
     "collaborator": {
@@ -207,8 +206,7 @@
       ],
       "stack": [
         "SvelteKit",
-        "Sanity CMS",
-        "Tailwind CSS"
+        "Sanity CMS"
       ]
     },
     "features": [
@@ -274,9 +272,7 @@
         "Motion",
         "Interactions"
       ],
-      "stack": [
-        "Lottie"
-      ]
+      "stack": []
     },
     "features": [],
     "new": false
@@ -469,7 +465,6 @@
       ],
       "stack": [
         "WordPress",
-        "Tailwind CSS",
         "ACF Pro"
       ]
     },

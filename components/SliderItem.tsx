@@ -202,7 +202,7 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
     return (
         <div
             ref={containerRef}
-            className="slider-item p-5 relative grid grid-cols-1 h-auto md:grid-cols-3 gap-x-5 w-[90vw] md:max-w-[650px] aspect-square md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
+            className="slider-item p-5 relative grid grid-cols-1 h-auto md:grid-cols-3 gap-x-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
@@ -289,9 +289,9 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
 
                     </div>
 
-                    <div className="hidden md:flex flex-col gap-1">
+                    <div className="flex flex-col gap-1">
                         <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Description</p>
-                        <p className="text-sm leading-[1.2] text-wrap">
+                        <p className="leading-[1.2] text-wrap">
                             {project.description}
                         </p>
                     </div>
@@ -325,7 +325,7 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
                     </div>
 
                     {project.tags.stack.length > 0 && (
-                        <div className="flex flex-col gap-1">
+                        <div className="hidden sm:flex flex-col gap-1">
                             <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Technologies</p>
                             <div className="flex flex-wrap gap-1">
                                 {project.tags.stack.map((stack, sIdx) => (
