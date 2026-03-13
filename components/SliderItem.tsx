@@ -169,43 +169,43 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                 {/* project visual goes here */}
                 <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
                     {visual && (
-                        <div className="absolute inset-0 flex justify-center items-center transition-opacity duration-300 opacity-100">
-                            {visual.type === "video" && (
-                                <div className="relative w-full aspect-[7/5]">
-                                    {(() => {
-                                        const isBunnyStream = visual.src.includes("/play/");
+                        <div className="absolute inset-0 flex justify-center items-center opacity-100 rounded-sm drop-shadow-sm hover:drop-shadow-lg transition-all duration-500 ease-in-out drop-shadow-black/5 dark:drop-shadow-white/5">
+                            {visual.type === "video" && (() => {
+                                const isBunnyStream = visual.src.includes("/play/");
 
-                                        if (!isBunnyStream) {
-                                            return (
-                                                <video
-                                                    src={visual.src}
-                                                    className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm drop-shadow-sm"
-                                                    autoPlay
-                                                    loop
-                                                    muted
-                                                    playsInline
-                                                    preload="metadata"
-                                                    style={{ border: "none" }}
-                                                />
-                                            );
-                                        }
-
-                                        const baseUrl = visual.src.replace("/play/", "/embed/");
-                                        const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
-
-                                        return (
-                                            <iframe
-                                                src={embedUrl}
-                                                loading="lazy"
-                                                className="absolute inset-0 w-full h-full pointer-events-none rounded-sm drop-shadow-sm"
+                                if (!isBunnyStream) {
+                                    return (
+                                        <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
+                                            <video
+                                                src={visual.src}
+                                                className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
+                                                autoPlay
+                                                loop
+                                                muted
+                                                playsInline
+                                                preload="metadata"
                                                 style={{ border: "none" }}
-                                                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                                                allowFullScreen={true}
-                                            ></iframe>
-                                        );
-                                    })()}
-                                </div>
-                            )}
+                                            />
+                                        </div>
+                                    );
+                                }
+
+                                const baseUrl = visual.src.replace("/play/", "/embed/");
+                                const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
+
+                                return (
+                                    <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
+                                        <iframe
+                                            src={embedUrl}
+                                            loading="lazy"
+                                            className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
+                                            style={{ border: "none" }}
+                                            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                                            allowFullScreen={true}
+                                        ></iframe>
+                                    </div>
+                                );
+                            })()}
                         </div>
                     )}
                 </div>
