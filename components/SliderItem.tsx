@@ -177,7 +177,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                     return (
                                         <video
                                             src={visual.src}
-                                            className="w-full h-auto aspect-[7/5] object-cover pointer-events-none rounded-sm drop-shadow-sm"
+                                            className="absolute w-full h-full object-cover pointer-events-none rounded-sm drop-shadow-sm"
                                             autoPlay
                                             loop
                                             muted
