@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, useEffect } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { Flip } from "gsap/all";
 
@@ -37,13 +36,11 @@ interface Project {
 
 interface SliderItemProps {
     project: Project;
-    index: number;
     isOpen: boolean;
-    isCenter?: boolean;
     onToggle: () => void;
 }
 
-export default function SliderItem({ project, index, isOpen, isCenter, onToggle }: SliderItemProps) {
+export default function SliderItem({ project, isOpen, onToggle }: SliderItemProps) {
     // Local state removed, controlled by parent
     const containerRef = useRef<HTMLDivElement>(null);
     const visualRef = useRef<HTMLDivElement>(null);
@@ -52,14 +49,9 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
     const lastStateRef = useRef<Flip.FlipState | null>(null);
 
     // Visuals Logic
-    const [currentVisualIndex, setCurrentVisualIndex] = useState(0);
-    const hasMultipleVisuals = project.visuals && project.visuals.length > 1;
-    // Combine primary visual (if exists) with visuals array, or just use what's available
-    // Actually, user said "instead of relying on 1 big visual... I'd rather be able to have multiple visuals"
-    // So if 'visuals' exists, we use that. If not, we fallback to 'visual'.
-    const visuals = project.visuals && project.visuals.length > 0
-        ? project.visuals
-        : (project.visuals && project.visuals[0].src ? [project.visuals[0]] : []);
+    const visual = project.visuals && project.visuals.length > 0
+        ? project.visuals[0]
+        : null;
 
     const [isIntersecting, setIsIntersecting] = useState(false);
 
@@ -79,48 +71,15 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
         const container = containerRef.current;
         if (!container) return;
 
-        const videos = container.querySelectorAll("video");
-        videos.forEach((video, index) => {
-            if (isIntersecting && index === currentVisualIndex) {
+        const video = container.querySelector("video");
+        if (video) {
+            if (isIntersecting) {
                 video.play().catch(() => { });
             } else {
                 video.pause();
             }
-        });
-    }, [isIntersecting, currentVisualIndex]);
-
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-    const handleMouseEnter = () => {
-        if (!hasMultipleVisuals) return; // Don't cycle if only 1 visual
-
-        // Start cycling
-        // Clear any existing interval just in case
-        if (intervalRef.current) clearInterval(intervalRef.current);
-
-        intervalRef.current = setInterval(() => {
-            setCurrentVisualIndex(prev => (prev + 1) % visuals.length);
-        }, 800); // 800ms cycle
-    };
-
-    const handleMouseLeave = () => {
-        if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
         }
-        setCurrentVisualIndex(0); // Revert to initial visual
-    };
-
-    // Reset index if we open/interact? User said: "showing the visual the loop stopped at and not the initial visual"
-    // So we don't reset on mouse leave.
-    // What if we open it? Should it keep cycling? Probably not.
-    // If we close, it stays where it was? Yes.
-
-    useEffect(() => {
-        return () => {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        };
-    }, []);
+    }, [isIntersecting]);
 
 
     const handleToggle = () => {
@@ -197,14 +156,10 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
         ? "absolute md:relative p-0 aspect-[7/5] md:col-span-1 h-0 md:h-fit bg-zinc-100 dark:bg-zinc-800 cursor-pointer flex justify-center items-center" // Open State (Clickable to close)
         : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-800 z-10 flex justify-center items-center"; // Closed State (Full Cover)
 
-    const activeVisual = visuals[currentVisualIndex];
-
     return (
         <div
             ref={containerRef}
             className="slider-item p-5 relative grid grid-cols-1 h-auto md:grid-cols-3 gap-x-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
         >
             <div
                 ref={visualRef}
@@ -213,70 +168,42 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
             >
                 {/* project visual goes here */}
                 <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
-                    {visuals.map((visual, vIdx) => {
-                        const isActive = vIdx === currentVisualIndex;
+                    {visual && (
+                        <div className="absolute inset-0 flex justify-center items-center transition-opacity duration-300 opacity-100">
+                            {visual.type === "video" && (() => {
+                                const isBunnyStream = visual.src.includes("/play/");
 
-                        // Show active visual if hovered (currentVisualIndex changes), 
-                        // OR if centered on mobile OR if it's the 0th visual
-                        let visibilityClass = "opacity-0";
-                        if (isActive || (isCenter && vIdx === 0)) {
-                            visibilityClass = "opacity-100";
-                        }
-
-                        // Add group-hover:opacity-100 logic for the first visual (index 0) if it's not the active one
-                        // Actually, since we want hover behavior to still apply, group-hover works well with Tailwind.
-                        // Wait, hover cycling handled by JS state.
-
-                        return (
-                            <div
-                                key={vIdx}
-                                className={`absolute inset-0 flex justify-center items-center transition-opacity duration-300 ${visibilityClass}`}
-                            >
-                                {visual.type === "image" && (
-                                    <Image
-                                        src={visual.src}
-                                        alt={project.title}
-                                        width={1400}
-                                        height={1000}
-                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                        className="w-full h-auto aspect-[7/5] object-cover  pointer-events-none rounded-sm drop-shadow-sm"
-                                    />
-                                )}
-                                {visual.type === "video" && (() => {
-                                    const isBunnyStream = visual.src.includes("/play/");
-
-                                    if (!isBunnyStream) {
-                                        return (
-                                            <video
-                                                src={visual.src}
-                                                className="w-full h-auto aspect-[7/5] object-cover pointer-events-none rounded-sm drop-shadow-sm"
-                                                autoPlay
-                                                loop
-                                                muted
-                                                playsInline
-                                                preload="metadata"
-                                                style={{ border: "none" }}
-                                            />
-                                        );
-                                    }
-
-                                    const baseUrl = visual.src.replace("/play/", "/embed/");
-                                    const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
-
+                                if (!isBunnyStream) {
                                     return (
-                                        <iframe
-                                            src={embedUrl}
-                                            loading="lazy"
-                                            className="w-full h-auto aspect-[7/5] pointer-events-none rounded-sm drop-shadow-sm"
+                                        <video
+                                            src={visual.src}
+                                            className="w-full h-auto aspect-[7/5] object-cover pointer-events-none rounded-sm drop-shadow-sm"
+                                            autoPlay
+                                            loop
+                                            muted
+                                            playsInline
+                                            preload="metadata"
                                             style={{ border: "none" }}
-                                            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                                            allowFullScreen={true}
-                                        ></iframe>
+                                        />
                                     );
-                                })()}
-                            </div>
-                        );
-                    })}
+                                }
+
+                                const baseUrl = visual.src.replace("/play/", "/embed/");
+                                const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
+
+                                return (
+                                    <iframe
+                                        src={embedUrl}
+                                        loading="lazy"
+                                        className="w-full h-auto aspect-[7/5] pointer-events-none rounded-sm drop-shadow-sm"
+                                        style={{ border: "none" }}
+                                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                                        allowFullScreen={true}
+                                    ></iframe>
+                                );
+                            })()}
+                        </div>
+                    )}
                 </div>
             </div>
 

@@ -256,44 +256,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/akk/akk-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-7.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-8.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-9.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/akk/akk-10.jpg"
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/843a71fe-1051-42bc-8a44-4a17c33a5ff2/play_720p.mp4"
       }
     ],
     "collaborator": {
