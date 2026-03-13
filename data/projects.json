@@ -12,7 +12,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://player.mediadelivery.net/play/616102/5d45a22b-09d4-4d22-b916-f2ac97622abd"
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/89e2c417-378a-417c-a62e-e244af737bb6/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -45,7 +45,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://player.mediadelivery.net/play/616102/f9a04adb-0f43-4d21-bd62-7b30a9b00594"
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/27d9a13c-b604-40e3-b565-09b754efdd59/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -80,7 +80,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://player.mediadelivery.net/play/616102/2f03d1d8-1156-4274-802c-131e735f8a4c"
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/86373106-77d4-4932-bc5b-d9a62ba41a0a/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -191,7 +191,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://player.mediadelivery.net/play/616102/64d5cc25-369b-429b-8b82-edceced61e52"
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/8d5e3242-b105-4f65-89cb-64a59e562dc1/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -289,24 +289,8 @@
     "type": "website",
     "visuals": [
       {
-        "type": "image",
-        "src": "/projects/oedeland/oedeland-desktop-1.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/oedeland/oedeland-desktop-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/oedeland/oedeland-desktop-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/oedeland/oedeland-desktop-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/oedeland/oedeland-desktop-5.jpg"
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/dc3e51a1-4b88-46b9-93e4-b6396765796d/play_720p.mp4"
       }
     ],
     "collaborator": {
@@ -470,62 +454,5 @@
     },
     "features": [],
     "new": true
-  },
-  {
-    "id": 8,
-    "year": 2020,
-    "title": "Disruptive Type",
-    "description": "Disruptive Type is a new virtual exhibition space that can be navigated like a game. The purpose of the exhibition was to take typography out of its original, traditional context and place it in a new setting. The project was created as an extension of a research paper I wrote during my master's studies.",
-    "link": {},
-    "type": "full",
-    "visuals": [
-      {
-        "type": "image",
-        "src": "/projects/disruptivetype/disruptivetype-desktop-4.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/disruptivetype/disruptivetype-desktop-5.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/disruptivetype/disruptivetype-desktop-6.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/disruptivetype/disruptivetype-desktop-3.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/disruptivetype/disruptivetype-desktop-2.jpg"
-      },
-      {
-        "type": "image",
-        "src": "/projects/disruptivetype/disruptivetype-desktop-1.jpg"
-      }
-    ],
-    "collaborator": {},
-    "tags": {
-      "role": [
-        "Design",
-        "Development",
-        "3D"
-      ],
-      "stack": [
-        "Blender",
-        "Unity"
-      ]
-    },
-    "features": [
-      {
-        "name": "collide24",
-        "url": "#"
-      },
-      {
-        "name": "The Brand Identity",
-        "url": "#"
-      }
-    ],
-    "new": false
   }
 ]

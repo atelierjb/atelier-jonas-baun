@@ -243,10 +243,24 @@ export default function SliderItem({ project, index, isOpen, isCenter, onToggle 
                                     />
                                 )}
                                 {visual.type === "video" && (() => {
-                                    const baseUrl = visual.src.includes("/play/")
-                                        ? visual.src.replace("/play/", "/embed/")
-                                        : visual.src;
+                                    const isBunnyStream = visual.src.includes("/play/");
 
+                                    if (!isBunnyStream) {
+                                        return (
+                                            <video 
+                                                src={visual.src}
+                                                className="w-full h-auto aspect-[7/5] object-cover pointer-events-none rounded-sm drop-shadow-sm"
+                                                autoPlay
+                                                loop
+                                                muted
+                                                playsInline
+                                                preload="metadata"
+                                                style={{ border: "none" }}
+                                            />
+                                        );
+                                    }
+
+                                    const baseUrl = visual.src.replace("/play/", "/embed/");
                                     const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
 
                                     return (
