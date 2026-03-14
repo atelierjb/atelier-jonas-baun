@@ -38,23 +38,30 @@ interface SliderItemProps {
     project: Project;
     isOpen: boolean;
     onToggle: () => void;
-    priority?: boolean;
 }
 
-export default function SliderItem({ project, isOpen, onToggle, priority = false }: SliderItemProps) {
-    // Local state removed, controlled by parent
+export default function SliderItem({ project, isOpen, onToggle }: SliderItemProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const visualRef = useRef<HTMLDivElement>(null);
     const detailsRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const lastStateRef = useRef<Flip.FlipState | null>(null);
 
-    // Visuals Logic
+    // Compute visual info at the top level so effects can close over it
     const visual = project.visuals && project.visuals.length > 0
         ? project.visuals[0]
         : null;
+    const isBunnyStream = visual?.type === "video" && visual.src.includes("/play/");
+    const embedUrl = isBunnyStream
+        ? `${visual!.src.replace("/play/", "/embed/")}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`
+        : null;
 
     const [isIntersecting, setIsIntersecting] = useState(false);
+    // iframeSrc starts null — only set when the item enters the viewport.
+    // This prevents Bunny CDN videos from loading until actually needed,
+    // since native loading="lazy" doesn't work for off-screen horizontal items.
+    const [iframeSrc, setIframeSrc] = useState<string | null>(null);
+    const iframeLoadedRef = useRef(false);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -62,11 +69,16 @@ export default function SliderItem({ project, isOpen, onToggle, priority = false
 
         const observer = new IntersectionObserver(([entry]) => {
             setIsIntersecting(entry.isIntersecting);
+            // Set iframe src once on first intersection — never unload
+            if (entry.isIntersecting && embedUrl && !iframeLoadedRef.current) {
+                iframeLoadedRef.current = true;
+                setIframeSrc(embedUrl);
+            }
         }, { threshold: 0.1 });
 
         observer.observe(container);
         return () => observer.disconnect();
-    }, []);
+    }, [embedUrl]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -171,42 +183,32 @@ export default function SliderItem({ project, isOpen, onToggle, priority = false
                 {visual && (
                     <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
 
-                        {visual.type === "video" && (() => {
-                            const isBunnyStream = visual.src.includes("/play/");
-
-                            if (!isBunnyStream) {
-                                return (
-                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-lg transition-all duration-500 ease-in-out shadow-black/5 dark:shadow-white/5" style={{ paddingBottom: "71.428%" }}>
-                                        <video
-                                            src={visual.src}
-                                            className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
-                                            autoPlay
-                                            loop
-                                            muted
-                                            playsInline
-                                            preload={priority ? "auto" : "metadata"}
-                                            style={{ border: "none" }}
-                                        />
-                                    </div>
-                                );
-                            }
-
-                            const baseUrl = visual.src.replace("/play/", "/embed/");
-                            const embedUrl = `${baseUrl}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`;
-
-                            return (
+                        {visual.type === "video" && (
+                            isBunnyStream ? (
                                 <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
                                     <iframe
-                                        src={embedUrl}
-                                        loading={priority ? "eager" : "lazy"}
+                                        src={iframeSrc ?? undefined}
                                         className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
                                         style={{ border: "none" }}
                                         allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
                                         allowFullScreen={true}
-                                    ></iframe>
+                                    />
                                 </div>
-                            );
-                        })()}
+                            ) : (
+                                <div className="relative w-full rounded-sm shadow-sm hover:shadow-lg transition-all duration-500 ease-in-out shadow-black/5 dark:shadow-white/5" style={{ paddingBottom: "71.428%" }}>
+                                    <video
+                                        src={visual.src}
+                                        className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
+                                        autoPlay
+                                        loop
+                                        muted
+                                        playsInline
+                                        preload="metadata"
+                                        style={{ border: "none" }}
+                                    />
+                                </div>
+                            )
+                        )}
 
                     </div>
                 )}

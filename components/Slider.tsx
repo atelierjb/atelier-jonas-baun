@@ -181,7 +181,7 @@ export default function Slider() {
         }
     }, [activeIndex, pauseMarquee, playMarquee]);
 
-    useLayoutEffect(() => {
+    useEffect(() => {
         if (!isClient || !trackRef.current) return;
 
         const ctx = gsap.context(() => {
@@ -270,7 +270,7 @@ export default function Slider() {
             ctx.revert();
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
-    }, [isClient, playMarquee, pauseMarquee, orderedProjects]);
+    }, [isClient, playMarquee, pauseMarquee, orderedProjects]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         const container = containerRef.current;
@@ -339,7 +339,6 @@ export default function Slider() {
                         project={project}
                         isOpen={activeIndex === index}
                         onToggle={() => handleItemToggle(index)}
-                        priority={index === 0}
                     />
                 ))}
             </div>
