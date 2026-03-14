@@ -24,6 +24,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://vz-4a5cdc65-e19.b-cdn.net" />
+        <link rel="dns-prefetch" href="https://vz-4a5cdc65-e19.b-cdn.net" />
+      </head>
       <body
         className={`${ftKunst.className} antialiased`}
       >

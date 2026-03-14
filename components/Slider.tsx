@@ -324,7 +324,7 @@ export default function Slider() {
 
     return (
         <section
-            className={`w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing transition-opacity duration-500 ${isClient ? 'opacity-100' : 'opacity-0'}`}
+            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing"
             ref={containerRef}
 
             onMouseMove={resetInactivityTimer}
@@ -339,6 +339,7 @@ export default function Slider() {
                         project={project}
                         isOpen={activeIndex === index}
                         onToggle={() => handleItemToggle(index)}
+                        priority={index === 0}
                     />
                 ))}
             </div>

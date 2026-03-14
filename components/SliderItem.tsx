@@ -38,9 +38,10 @@ interface SliderItemProps {
     project: Project;
     isOpen: boolean;
     onToggle: () => void;
+    priority?: boolean;
 }
 
-export default function SliderItem({ project, isOpen, onToggle }: SliderItemProps) {
+export default function SliderItem({ project, isOpen, onToggle, priority = false }: SliderItemProps) {
     // Local state removed, controlled by parent
     const containerRef = useRef<HTMLDivElement>(null);
     const visualRef = useRef<HTMLDivElement>(null);
@@ -183,7 +184,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                             loop
                                             muted
                                             playsInline
-                                            preload="metadata"
+                                            preload={priority ? "auto" : "metadata"}
                                             style={{ border: "none" }}
                                         />
                                     </div>
@@ -197,7 +198,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                 <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
                                     <iframe
                                         src={embedUrl}
-                                        loading="lazy"
+                                        loading={priority ? "eager" : "lazy"}
                                         className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
                                         style={{ border: "none" }}
                                         allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
