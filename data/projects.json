@@ -8,7 +8,7 @@
       "text": "denfrie.dk",
       "url": "https://www.denfrie.dk/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -41,7 +41,7 @@
       "text": "biennalen.dk",
       "url": "https://www.biennalen.dk/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -76,7 +76,7 @@
       "text": "friponcph.com",
       "url": "https://www.friponcph.com/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -110,7 +110,7 @@
       "text": "arensbak.com",
       "url": "https://www.arensbak.com/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -148,7 +148,7 @@
       "text": "lottebaekgaard.com",
       "url": "https://www.lottebaekgaard.com/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -219,7 +219,7 @@
       "text": "ødeland.dk",
       "url": "https://www.ødeland.dk/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -253,7 +253,7 @@
       "text": "almenekunstklubber.dk",
       "url": "https://www.almenekunstklubber.dk/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -288,7 +288,7 @@
       "text": "businessclubaarhus.dk",
       "url": "https://www.businessclubaarhus.dk/?ref=jonasbaun.com"
     },
-    "type": "website",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",

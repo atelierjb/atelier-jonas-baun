@@ -153,13 +153,13 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
     // Toggled isOpen: Relative, w-[85%], aspect-[5/4]
 
     const visualClass = isOpen
-        ? "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-800 cursor-pointer flex justify-center items-center" // Open State (Clickable to close)
-        : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-800 z-10 flex justify-center items-center"; // Closed State (Full Cover)
+        ? "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-900 cursor-pointer flex justify-center items-center" // Open State (Clickable to close)
+        : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-900 z-10 flex justify-center items-center"; // Closed State (Full Cover)
 
     return (
         <div
             ref={containerRef}
-            className="slider-item p-5 relative grid grid-cols-1 grid-rows-[4rem_1fr] md:grid-rows-1 h-auto md:grid-cols-3 gap-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-800 first:ml-5 overflow-hidden"
+            className="slider-item p-5 relative grid grid-cols-1 grid-rows-[4rem_1fr] md:grid-rows-1 h-auto md:grid-cols-3 gap-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-900 first:ml-5 overflow-hidden"
         >
             <div
                 ref={visualRef}
