@@ -195,7 +195,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                     />
                                 </div>
                             ) : (
-                                <div className="relative w-full rounded-sm shadow-sm hover:shadow-lg transition-all duration-500 ease-in-out shadow-black/5 dark:shadow-white/5" style={{ paddingBottom: "71.428%" }}>
+                                <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-zinc-900/5 dark:shadow-zinc-400/5" style={{ paddingBottom: "71.428%" }}>
                                     <video
                                         src={visual.src}
                                         className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
