@@ -222,7 +222,7 @@ export default function SliderItem({ project, isOpen, onToggle, priority = false
             </button>
             <div
                 ref={detailsRef}
-                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
+                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm tracking-[-0.01em] flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex justify-between items-start gap-2">
