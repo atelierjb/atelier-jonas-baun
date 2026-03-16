@@ -22,9 +22,8 @@ export default function Nav() {
         );
         if (elements.length === 0) return;
 
-        // Store originals and hide all elements initially
+        // Store originals (elements are already hidden via CSS opacity-0 class)
         const originals = elements.map(el => el.textContent?.trim() ?? "");
-        elements.forEach(el => { el.style.opacity = "0"; });
 
         let cancelled = false;
         let currentRafId: number;
@@ -90,9 +89,9 @@ export default function Nav() {
     return (
         <header className="fixed top-0 left-0 right-0 z-50 flex flex-col p-5 gap-5">
             <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.01em] max-w-[275px]">
-                <h1 className="horizontal overflow-hidden whitespace-nowrap">Jonas Baun is a designer & developer,</h1>
-                <p className="horizontal overflow-hidden whitespace-nowrap">who thrives at the intersection</p>
-                <p className="horizontal overflow-hidden whitespace-nowrap">of design and technology.</p>
+                <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">Jonas Baun is a designer & developer,</h1>
+                <p className="horizontal overflow-hidden whitespace-nowrap opacity-0">who thrives at the intersection</p>
+                <p className="horizontal overflow-hidden whitespace-nowrap opacity-0">of design and technology.</p>
             </div>
             <div id="nav-contact" className="opacity-0 flex flex-col gap-y-1">
                 <p className="text-sm/[1] tracking-[-0.01em]">

@@ -14,7 +14,7 @@ const ftKunst = localFont({
 
 export const metadata: Metadata = {
   title: "© Atelier Jonas Baun – Design & Development",
-  description: "Atelier Jonas Baun is an independent design and development studio based in Copenhagen, Denmark.",
+  description: "Atelier Jonas Baun is an independent design and development practice based in Copenhagen, Denmark.",
 };
 
 export default function RootLayout({
