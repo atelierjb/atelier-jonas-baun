@@ -245,6 +245,41 @@
     "new": false
   },
   {
+    "id": 334,
+    "year": 2025,
+    "title": "Disruptive Type",
+    "description": "Disruptive Type was my attempt to establish a new virtual exhibition space that can be navigated like a game. The purpose of the exhibition was to take typography out of its original, traditional context and place it in a new setting. The project was created as an extension of a research paper I wrote during my master's studies.",
+    "link": {
+      "text": "visit (slow) prototype",
+      "url": "https://disruptivetype.jonasbaun.dk"
+    },
+    "type": "contained",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/9596ed8e-0db6-4ddf-bf19-de74c0397857/play_720p.mp4"
+      }
+    ],
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Development",
+        "Design"
+      ],
+      "stack": [
+        "Unity",
+        "Blender"
+      ]
+    },
+    "features": [
+      {
+        "name": "Collide24",
+        "url": "https://www.collide24.org/2020/12/30/typography/jonas-baun-andersen-initiates-a-virtual-group-exhibition-showcasing-eleven-contemporary-and-disruptive-typefaces?ref=jonasbaun.com"
+      }
+    ],
+    "new": false
+  },
+  {
     "id": 2,
     "year": 2024,
     "title": "AKK – Almene Kunstklubber",
