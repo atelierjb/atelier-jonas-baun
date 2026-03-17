@@ -34,7 +34,7 @@ export default function Nav() {
             if (cancelled) return;
 
             if (index >= elements.length) {
-                revealTween = gsap.to(["#nav-contact", "#main-content"], {
+                revealTween = gsap.to("#nav-contact", {
                     opacity: 1,
                     duration: 1,
                     ease: "power2.out",
