@@ -25,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <meta charSet="utf-8" />
         <link rel="preconnect" href="https://vz-4a5cdc65-e19.b-cdn.net" />
         <link rel="dns-prefetch" href="https://vz-4a5cdc65-e19.b-cdn.net" />
       </head>
