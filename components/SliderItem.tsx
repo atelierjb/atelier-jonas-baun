@@ -165,9 +165,15 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
     // Initial !isOpen: Takes up entire slider-item (absolute inset-0)
     // Toggled isOpen: Relative, w-[85%], aspect-[5/4]
 
+    const isFull = project.type === "full";
+
     const visualClass = isOpen
-        ? "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-900 cursor-pointer flex justify-center items-center" // Open State (Clickable to close)
-        : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-900 z-10 flex justify-center items-center"; // Closed State (Full Cover)
+        ? isFull
+            ? "relative p-0 overflow-hidden rounded-sm aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-900 cursor-pointer"          // Full – open: rounded-sm thumbnail
+            : "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-900 cursor-pointer flex justify-center items-center"   // Contained – open
+        : isFull
+            ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-zinc-100 dark:bg-zinc-900 z-10"                                         // Full – closed: full-bleed, sharp corners
+            : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-900 z-10 flex justify-center items-center";                       // Contained – closed
 
     return (
         <div
@@ -181,24 +187,24 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
             >
                 {/* project visual goes here */}
                 {visual && (
-                    <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
-
-                        {visual.type === "video" && (
-                            isBunnyStream ? (
-                                <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
+                    isFull ? (
+                        // Full type: inner content is ALWAYS absolute inset-0 regardless of open/closed.
+                        // This ensures Flip only animates the outer wrapper (size + position) with no
+                        // inner DOM restructuring mid-animation, which was causing the visual jump.
+                        <div className="absolute inset-0 overflow-hidden">
+                            {visual.type === "video" && (
+                                isBunnyStream ? (
                                     <iframe
                                         src={iframeSrc ?? undefined}
-                                        className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
+                                        className="absolute inset-0 w-full h-full pointer-events-none"
                                         style={{ border: "none" }}
                                         allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
                                         allowFullScreen={true}
                                     />
-                                </div>
-                            ) : (
-                                <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-zinc-900/5 dark:shadow-zinc-400/5" style={{ paddingBottom: "71.428%" }}>
+                                ) : (
                                     <video
                                         src={visual.src}
-                                        className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
+                                        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                                         autoPlay
                                         loop
                                         muted
@@ -206,11 +212,40 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                         preload="metadata"
                                         style={{ border: "none" }}
                                     />
-                                </div>
-                            )
-                        )}
-
-                    </div>
+                                )
+                            )}
+                        </div>
+                    ) : (
+                        // Contained type: aspect-ratio wrapper, unchanged from original
+                        <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
+                            {visual.type === "video" && (
+                                isBunnyStream ? (
+                                    <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
+                                        <iframe
+                                            src={iframeSrc ?? undefined}
+                                            className="absolute inset-0 w-full h-full pointer-events-none rounded-sm"
+                                            style={{ border: "none" }}
+                                            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                                            allowFullScreen={true}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-zinc-900/5 dark:shadow-zinc-400/5" style={{ paddingBottom: "71.428%" }}>
+                                        <video
+                                            src={visual.src}
+                                            className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
+                                            autoPlay
+                                            loop
+                                            muted
+                                            playsInline
+                                            preload="metadata"
+                                            style={{ border: "none" }}
+                                        />
+                                    </div>
+                                )
+                            )}
+                        </div>
+                    )
                 )}
             </div>
 

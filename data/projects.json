@@ -187,7 +187,7 @@
       "text": "gt-pressura.com",
       "url": "https://www.gt-pressura.com/?ref=jonasbaun.com"
     },
-    "type": "full",
+    "type": "contained",
     "visuals": [
       {
         "type": "video",
@@ -239,6 +239,35 @@
       "stack": [
         "SvelteKit",
         "Sanity CMS"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 23,
+    "year": 2025,
+    "title": "Mirjam Klann Thullesen",
+    "description": "Mirjam Klann Thullesen is a experienced psychologist and psychotherapist. My task was to design and develop a calm, professional digital presence that reflects her practice. I focused on a structured layout powered by a fully custom WordPress backend that allows for easy content management.",
+    "link": {
+      "text": "mirjamthullesen.dk",
+      "url": "https://www.mirjamthullesen.dk/?ref=jonasbaun.com"
+    },
+    "type": "contained",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/c0234fca-c911-4125-86cf-861c7deb32e9/play_720p.mp4"
+      }
+    ],
+    "collaborator": {},
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "WordPress",
+        "ACF Pro"
       ]
     },
     "features": [],
