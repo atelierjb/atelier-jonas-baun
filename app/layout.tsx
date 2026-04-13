@@ -24,20 +24,19 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta charSet="utf-8" />
         <link rel="preconnect" href="https://vz-4a5cdc65-e19.b-cdn.net" />
         <link rel="dns-prefetch" href="https://vz-4a5cdc65-e19.b-cdn.net" />
-        <Script async src="https://plausible.io/js/pa-KtlLGX0AQ8a8IJ5L-KADa.js" />
-        <Script>
-          {`window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
-          plausible.init()`}
-        </Script>
       </head>
       <body
         className={`${ftKunst.className} antialiased`}
       >
         <Nav />
         {children}
+        <Script async src="https://plausible.io/js/pa-KtlLGX0AQ8a8IJ5L-KADa.js" />
+        <Script>
+          {`window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
+          plausible.init()`}
+        </Script>
       </body>
     </html>
   );
