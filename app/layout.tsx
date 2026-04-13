@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Nav from "@/components/Nav";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { init } from '@plausible-analytics/tracker'
+
+init({
+  domain: 'jonasbaun.com'
+})
 
 const ftKunst = localFont({
   src: "./fonts/FTKunstGrotesk-Bold.woff2",
@@ -34,8 +37,6 @@ export default function RootLayout({
       >
         <Nav />
         {children}
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

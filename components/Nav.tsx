@@ -34,12 +34,11 @@ export default function Nav() {
             if (cancelled) return;
 
             if (index >= elements.length) {
-                revealTween = gsap.to("#nav-contact", {
+                revealTween = gsap.to("#nav-contact, #slider-section", {
                     opacity: 1,
                     duration: 1,
                     ease: "power2.out",
-                    stagger: 0.2,
-                    delay: 0.15,
+                    delay: 0.25,
                 });
                 return;
             }

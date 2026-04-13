@@ -324,7 +324,8 @@ export default function Slider() {
 
     return (
         <section
-            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing"
+            id="slider-section"
+            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing opacity-0"
             ref={containerRef}
 
             onMouseMove={resetInactivityTimer}
