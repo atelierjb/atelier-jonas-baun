@@ -25,6 +25,20 @@ export default function Nav() {
         // Store originals (elements are already hidden via CSS opacity-0 class)
         const originals = elements.map(el => el.textContent?.trim() ?? "");
 
+        // Respect reduced-motion: skip the scramble, reveal final text immediately.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            elements.forEach((el, i) => {
+                el.textContent = originals[i];
+                el.style.opacity = "1";
+            });
+            gsap.to("#nav-contact, #slider-section", {
+                opacity: 1,
+                duration: 0.5,
+                ease: "power2.out",
+            });
+            return;
+        }
+
         let cancelled = false;
         let currentRafId: number;
         let revealTween: ReturnType<typeof gsap.to> | null = null;

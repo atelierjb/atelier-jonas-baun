@@ -10,6 +10,10 @@ if (typeof window !== "undefined") {
     gsap.registerPlugin(Draggable, InertiaPlugin);
 }
 
+const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export default function Slider() {
     const containerRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
@@ -96,6 +100,10 @@ export default function Slider() {
 
     const playMarquee = useCallback(() => {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+        // Respect reduced-motion: never start the ambient auto-scroll.
+        // Drag/wheel interaction remains fully available.
+        if (prefersReducedMotion()) return;
 
         // Only start if not interacting
         if (!isInteractingRef.current) {

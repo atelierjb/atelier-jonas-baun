@@ -47,13 +47,20 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
     const buttonRef = useRef<HTMLButtonElement>(null);
     const lastStateRef = useRef<Flip.FlipState | null>(null);
 
+    // Read reduced-motion once. This subtree is client-only (Slider is
+    // dynamically imported with ssr:false), so there is no hydration mismatch.
+    const [reduceMotion] = useState(
+        () => typeof window !== "undefined" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
     // Compute visual info at the top level so effects can close over it
     const visual = project.visuals && project.visuals.length > 0
         ? project.visuals[0]
         : null;
     const isBunnyStream = visual?.type === "video" && visual.src.includes("/play/");
     const embedUrl = isBunnyStream
-        ? `${visual!.src.replace("/play/", "/embed/")}?autoplay=true&loop=true&muted=true&preload=true&playsinline=true`
+        ? `${visual!.src.replace("/play/", "/embed/")}?autoplay=${reduceMotion ? "false" : "true"}&loop=true&muted=true&preload=true&playsinline=true`
         : null;
 
     const [isIntersecting, setIsIntersecting] = useState(false);
@@ -86,13 +93,13 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
         const video = container.querySelector("video");
         if (video) {
-            if (isIntersecting) {
+            if (isIntersecting && !reduceMotion) {
                 video.play().catch(() => { });
             } else {
                 video.pause();
             }
         }
-    }, [isIntersecting]);
+    }, [isIntersecting, reduceMotion]);
 
 
     const handleToggle = () => {
@@ -205,7 +212,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                     <video
                                         src={visual.src}
                                         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                                        autoPlay
+                                        autoPlay={!reduceMotion}
                                         loop
                                         muted
                                         playsInline
@@ -234,7 +241,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                         <video
                                             src={visual.src}
                                             className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
-                                            autoPlay
+                                            autoPlay={!reduceMotion}
                                             loop
                                             muted
                                             playsInline
