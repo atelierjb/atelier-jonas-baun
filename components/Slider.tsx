@@ -241,6 +241,20 @@ export default function Slider() {
                 onRelease: () => {
                     // We wait for throw to complete if inertia is active
                 },
+                // A tap fires onPress -> onRelease -> onClick and never
+                // onDragStart/onDragEnd, so this is the only exit that can clear
+                // the press flag for a press with no movement. Without it a
+                // single tap on a card — the trigger is the whole section, so
+                // that includes every card — leaves isInteractingRef true for
+                // the rest of the session, which silently disables wheel
+                // snapping (gated below) and stops the marquee ever resuming.
+                //
+                // Not onRelease: that fires before an inertia throw is set up,
+                // so clearing there would open both gates mid-throw.
+                onClick: () => {
+                    isInteractingRef.current = false;
+                    playMarquee();
+                },
                 onThrowUpdate: function () {
                     const time = tl.totalTime();
                     const p = (this.deltaX / loopLength) * tl.duration();
