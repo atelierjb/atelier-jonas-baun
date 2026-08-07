@@ -116,8 +116,8 @@ export default function Nav() {
         <header className="absolute top-0 left-0 right-0 z-50 p-5">
             <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.005em]">
                 <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun</h1>
-                <p className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-zinc-400">↳ Development, Design</p>
             </div>
         </header>
     )
 }
+

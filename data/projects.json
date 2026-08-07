@@ -283,7 +283,7 @@
     "id": 1577,
     "year": 2026,
     "title": "HOPKIND",
-    "description": "For the exhibition ‘Ødeland’, I designed and developed a landing page as an extension of Paw Poulsen’s visual identity. The site appears simple at first glance but is quite complex beneath the surface. It masters the art of distilling years of research and complex data into a clean, intuitive experience. Simultaneously, the site functions as a comprehensive archive featuring more than 200 recipes.",
+    "description": "...",
     "link": {
       "text": "hopkind.com",
       "url": "https://www.hopkind.com/?ref=jonasbaun.com"
@@ -345,40 +345,6 @@
     },
     "features": [],
     "new": false
-  },
-  {
-    "id": 3355,
-    "year": 2024,
-    "title": "GT America Int'l [3D Scenes]",
-    "description": "Business Club Aarhus is a professional network for business leaders and decision-makers. My task was to turn their new design into a modern WordPress website. On the backend, I developed a custom-built page builder that seamlessly integrates with their third-party membership integration. All while ensuring a polished, responsive experience across all devices.",
-    "link": {
-      "text": "gt-america.com",
-      "url": "https://www.gt-america.com/?ref=jonasbaun.com"
-    },
-    "type": "contained",
-    "visuals": [
-      {
-        "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/3c7c1e68-5b21-467e-b484-ff30f28f1247/play_720p.mp4"
-      }
-    ],
-    "collaborator": {
-      "title": "In Collaboration With",
-      "name": "Grilli Type",
-      "url": "https://grillitype.com/?ref=jonasbaun.com"
-    },
-    "tags": {
-      "role": [
-        "3D",
-        "Motion"
-      ],
-      "stack": [
-        "Blender",
-        "Three.js"
-      ]
-    },
-    "features": [],
-    "new": true
   },
   {
     "id": 33,

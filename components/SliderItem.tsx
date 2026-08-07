@@ -215,16 +215,16 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
     const visualClass = isOpen
         ? isFull
-            ? "relative p-0 overflow-hidden rounded-sm aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-900 cursor-pointer"          // Full – open: rounded-sm thumbnail
-            : "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-zinc-100 dark:bg-zinc-900 cursor-pointer flex justify-center items-center"   // Contained – open
+            ? "relative p-0 overflow-hidden rounded-sm aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-neutral-100 dark:bg-neutral-900 cursor-pointer"          // Full – open: rounded-sm thumbnail
+            : "relative p-0 aspect-[7/5] col-span-1 row-span-1 h-16 md:h-fit bg-neutral-100 dark:bg-neutral-900 cursor-pointer flex justify-center items-center"   // Contained – open
         : isFull
-            ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-zinc-100 dark:bg-zinc-900 z-10"                                         // Full – closed: full-bleed, sharp corners
-            : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-zinc-100 dark:bg-zinc-900 z-10 flex justify-center items-center";                       // Contained – closed
+            ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-neutral-100 dark:bg-neutral-900 z-10"                                         // Full – closed: full-bleed, sharp corners
+            : "absolute p-5 opacity-100 aspect-[7/5] w-full h-full bg-neutral-100 dark:bg-neutral-900 z-10 flex justify-center items-center";                       // Contained – closed
 
     return (
         <div
             ref={containerRef}
-            className="slider-item p-5 relative grid grid-cols-1 grid-rows-[4rem_1fr] md:grid-rows-1 h-auto md:grid-cols-3 gap-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-zinc-100 dark:bg-zinc-900 first:ml-5 overflow-hidden"
+            className="slider-item p-5 relative grid grid-cols-1 grid-rows-[4rem_1fr] md:grid-rows-1 h-auto md:grid-cols-3 gap-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-neutral-100 dark:bg-neutral-900 first:ml-5 overflow-hidden"
         >
             <div
                 ref={visualRef}
@@ -276,7 +276,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                         />
                                     </div>
                                 ) : (
-                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-zinc-900/5 dark:shadow-zinc-400/5" style={{ paddingBottom: "71.428%" }}>
+                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-neutral-900/5 dark:shadow-neutral-400/5" style={{ paddingBottom: "71.428%" }}>
                                         <video
                                             src={visual.src}
                                             className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
@@ -302,19 +302,19 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                 onPointerUp={() => pressTo(false)}
                 onPointerLeave={() => pressTo(false)}
                 onPointerCancel={() => pressTo(false)}
-                className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-3 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current focus-visible:rounded ${isOverVideo ? "text-white" : "text-zinc-900 dark:text-zinc-200"}`}
+                className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-3 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current focus-visible:rounded ${isOverVideo ? "text-white" : "text-neutral-900 dark:text-neutral-200"}`}
                 aria-label={isOpen ? "Close project details" : "Open project details"}
             >
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             </button>
             <div
                 ref={detailsRef}
-                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm tracking-[-0.005em] flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
+                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-neutral-900 dark:text-neutral-200 text-sm tracking-[-0.005em] flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex flex-col gap-1">
-                            <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Project</p>
+                            <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Project</p>
                             <p className="flex gap-2 leading-none select-none">
                                 {project.title}
                             </p>
@@ -323,7 +323,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                     </div>
 
                     <div className="hidden sm:flex flex-col gap-1">
-                        <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Description</p>
+                        <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Description</p>
                         <p className="leading-[1.2] text-wrap">
                             {project.description}
                         </p>
@@ -331,9 +331,9 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
                     {project.collaborator && project.collaborator.title && project.collaborator.name && (
                         <div className="flex flex-col gap-1">
-                            <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">{project.collaborator.title}</p>
+                            <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">{project.collaborator.title}</p>
                             <a href={project.collaborator.url} target="_blank" rel="noopener noreferrer" className="w-fit">
-                                <p className="flex gap-2 leading-none hover:text-zinc-500 dark:hover:text-zinc-500 transition-colors select-none">
+                                <p className="flex gap-2 leading-none hover:text-neutral-500 dark:hover:text-neutral-500 transition-colors select-none">
                                     {project.collaborator.name}
                                 </p>
                             </a>
@@ -342,11 +342,11 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
 
                     <div className="flex flex-col gap-1">
-                        <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Deliverables</p>
+                        <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Deliverables</p>
                         <div className="flex flex-wrap gap-1">
                             {project.tags.role.map((role, rIdx) => (
                                 <div
-                                    className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200"
+                                    className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
                                     key={rIdx}
                                 >
                                     <p className="text-[9px] tracking-widest uppercase text-nowrap">
@@ -359,11 +359,11 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
                     {project.tags.stack.length > 0 && (
                         <div className="hidden sm:flex flex-col gap-1">
-                            <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Technologies</p>
+                            <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Technologies</p>
                             <div className="flex flex-wrap gap-1">
                                 {project.tags.stack.map((stack, sIdx) => (
                                     <div
-                                        className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200"
+                                        className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
                                         key={sIdx}
                                     >
                                         <p className="text-[9px] tracking-widest uppercase text-nowrap">
@@ -377,7 +377,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
                     {project.features && project.features.length > 0 && (
                         <div className="flex flex-col gap-1">
-                            <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Featured on</p>
+                            <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Featured on</p>
                             <div className="flex flex-wrap gap-1">
                                 {project.features.map((feature, fIdx) => (
                                     <a
@@ -387,7 +387,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                         rel="noopener noreferrer"
                                     >
                                         <div
-                                            className="flex w-fit h-fit justify-center items-center gap-1.5 px-[8px] py-[4px] rounded-xs bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-600 transition-colors cursor-pointer"
+                                            className="flex w-fit h-fit justify-center items-center gap-1.5 px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-300 dark:hover:bg-neutral-600 transition-colors cursor-pointer"
                                         >
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
@@ -418,8 +418,8 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
                 {project.link && project.link.url && project.link.text && (
                     <div className="col-start-2 h-full flex flex-col gap-1 justify-end">
-                        <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Link</p>
-                        <a href={project.link.url} target="_blank" rel="noopener noreferrer" className="w-fit hover:text-zinc-500 dark:hover:text-zinc-500 transition-colors">
+                        <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Link</p>
+                        <a href={project.link.url} target="_blank" rel="noopener noreferrer" className="w-fit hover:text-neutral-500 dark:hover:text-neutral-500 transition-colors">
                             <div className="flex justify-center items-center w-fit h-fit gap-1 cursor-pointer">
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"

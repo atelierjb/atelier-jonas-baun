@@ -50,22 +50,33 @@ export default function InfoPanel() {
             // Columns 3-4 of AppShell's 4-column grid on md, leaving column 2
             // as a gutter between the miniature and the text. Stacked below the
             // miniature on mobile, where the two scroll together.
-            className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-zinc-900 dark:text-zinc-200"
+            className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-neutral-900 dark:text-neutral-200"
         >
             <div className="flex flex-col gap-4 text-sm/[1.3] tracking-[-0.01em]">
                 <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+                    <p
+                        className="sm:max-w-[80%]"
+                    >
+                        Jonas Baun is a designer & developer, who thrives at the intersection of design and technology. I specialize in bridging the gap between design and development. Refining the small details and interactions to elevate the user experience.
+
+                        Jonas’ experience as designer gives him an edge as a developer. Bringing an keen eye for details, design understanding and how to conceptually extend that vision to elevate the experience.
+
+                        Always been quite the tinker, he’s always curious about how things work and how things are connected.
+                    </p>
+                </div>
+                <div className="flex flex-col gap-1">
+                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
                         Contact
                     </p>
                     <a
                         href="mailto:atelier@jonasbaun.com"
-                        className="w-fit text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                        className="w-fit text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
                     >
                         atelier@jonasbaun.com
                     </a>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
                         Services
                     </p>
                     <p
@@ -85,7 +96,7 @@ export default function InfoPanel() {
                     </p>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
                         Technologies
                     </p>
                     <p
@@ -107,7 +118,7 @@ export default function InfoPanel() {
                     </p>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
                         Location
                     </p>
                     <p
