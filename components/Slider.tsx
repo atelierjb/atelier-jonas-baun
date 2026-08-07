@@ -4,17 +4,16 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import gsap from "gsap";
 import { Draggable, InertiaPlugin } from "gsap/all";
 import SliderItem from "./SliderItem";
+import { useInfo } from "./InfoContext";
+import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 import projects from "../data/projects.json";
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(Draggable, InertiaPlugin);
 }
 
-const prefersReducedMotion = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 export default function Slider() {
+    const { open: infoOpen } = useInfo();
     const containerRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -283,13 +282,14 @@ export default function Slider() {
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
 
+            // Stand down entirely while the info view is open. This has to come
+            // *before* preventDefault, or the info panel's own scroll container
+            // never receives the event and can't be scrolled with a trackpad.
+            if (infoOpen) return;
+
             // The slider owns the wheel across the whole viewport: prevent the
             // page from scrolling, rubber-banding, or triggering swipe-to-go-back.
             e.preventDefault();
-
-            // Don't scrub the slider while the info overlay is open (it covers
-            // the viewport but the wheel listener lives on window).
-            if (document.documentElement.dataset.infoOverlay === "open") return;
 
             if (!timelineRef.current || activeIndex !== null) {
                 if (activeIndex !== null) {
@@ -326,7 +326,19 @@ export default function Slider() {
         return () => {
             window.removeEventListener("wheel", handleWheel);
         };
-    }, [activeIndex, resetInactivityTimer]);
+    }, [activeIndex, resetInactivityTimer, infoOpen]);
+
+    // Freeze the carousel wherever it stands while the info view is open, so the
+    // miniature is a snapshot of the moment it was opened rather than a marquee
+    // that drifts on behind the text. pauseMarquee(true) hard-stops (pause() +
+    // timeScale 0); playMarquee restarts the 30s inactivity countdown.
+    useEffect(() => {
+        if (infoOpen) {
+            pauseMarquee(true);
+        } else {
+            playMarquee();
+        }
+    }, [infoOpen, pauseMarquee, playMarquee]);
 
     const displayItems = [...orderedProjects, ...orderedProjects, ...orderedProjects];
 

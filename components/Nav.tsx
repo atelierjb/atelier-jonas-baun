@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import InfoOverlay from "./InfoOverlay";
+import { useInfo } from "./InfoContext";
+import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
@@ -10,18 +11,15 @@ function randomChar() {
     return CHARS[Math.floor(Math.random() * CHARS.length)];
 }
 
-const prefersReducedMotion = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 export default function Nav() {
 
     const containerRef = useRef<HTMLDivElement>(null);
     const iconRef = useRef<SVGSVGElement>(null);
-    const [infoOpen, setInfoOpen] = useState(false);
+    const { open: infoOpen, toggle: toggleInfo } = useInfo();
 
-    // Rotate the plus into a cross while the overlay is open (and back again).
-    // Driven by infoOpen, so closing via backdrop/Escape also rotates it back.
+    // Rotate the plus into a cross while the info view is open (and back again).
+    // Driven by the shared state, so closing via the miniature or Escape also
+    // rotates it back.
     useEffect(() => {
         if (!iconRef.current) return;
         gsap.to(iconRef.current, {
@@ -49,7 +47,7 @@ export default function Nav() {
                 el.textContent = originals[i];
                 el.style.opacity = "1";
             });
-            gsap.to("#nav-contact, #slider-section, #info-toggle", {
+            gsap.to("#slider-section, #info-toggle", {
                 opacity: 1,
                 duration: 0.5,
                 ease: "power2.out",
@@ -66,7 +64,7 @@ export default function Nav() {
             if (cancelled) return;
 
             if (index >= elements.length) {
-                revealTween = gsap.to("#nav-contact, #slider-section, #info-toggle", {
+                revealTween = gsap.to("#slider-section, #info-toggle", {
                     opacity: 1,
                     duration: 1,
                     ease: "power2.out",
@@ -127,8 +125,8 @@ export default function Nav() {
                 <button
                     id="info-toggle"
                     type="button"
-                    onClick={() => setInfoOpen((o) => !o)}
-                    aria-haspopup="dialog"
+                    onClick={toggleInfo}
+                    aria-controls="info-panel"
                     aria-expanded={infoOpen}
                     aria-label={infoOpen ? "Close information" : "Open information"}
                     className="fixed top-5 right-5 z-50 opacity-0 flex items-center justify-center cursor-pointer appearance-none border-none outline-none text-zinc-900 dark:text-zinc-200 active:scale-95 transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:duration-75 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-current"
@@ -136,7 +134,6 @@ export default function Nav() {
                     <svg ref={iconRef} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="5 5 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus overflow-visible"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
                 </button>
             </header>
-            <InfoOverlay open={infoOpen} onClose={() => setInfoOpen(false)} />
         </>
     )
 }
