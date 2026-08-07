@@ -252,7 +252,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 // the mini carries the viewport's ratio so it stays a true,
                 // uncropped miniature.
                 className={`relative ${open
-                    ? "w-[15vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
+                    ? "w-[10vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
                     : "w-screen h-dvh sm:h-screen"
                     }`}
                 style={
