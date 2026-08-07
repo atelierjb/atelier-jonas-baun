@@ -1,5 +1,74 @@
 [
   {
+    "id": 141,
+    "year": 2026,
+    "title": "Fripon",
+    "description": "For the new Fripon website I developed a fully custom Shopify experience, collaborating with William Becker to bring his vision to life. We set out to create a compact e-commerce experience. It features an interactive marquee re-introducing the Filosof Lamp, paired with a versatile navigation that doubles as a narrative space for their story, info and shop.",
+    "link": {
+      "text": "friponcph.com",
+      "url": "https://www.friponcph.com/?ref=jonasbaun.com"
+    },
+    "type": "contained",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/0bf39825-f58a-40ee-8c5c-8189fef6c9dc/play_720p.mp4"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "William Becker",
+      "url": "https://www.instagram.com/williammbecker/"
+    },
+    "tags": {
+      "role": [
+        "Development",
+        "Interactions"
+      ],
+      "stack": [
+        "Shopify Liquid",
+        "GSAP"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
+    "id": 22,
+    "year": 2025,
+    "title": "Biennale for Craft & Design 2025",
+    "description": "Biennale for Craft & Design is a biennial exhibition celebrating the best of Danish contemporary craft and design. My task was to design and develop a digital experience in extension of Osvald Landmark’s visual identity. I added an interactive ‘eye’ hero graphic, alongside a intuitive navigation on the side and a structured index over the exhibition.",
+    "link": {
+      "text": "biennalen.dk",
+      "url": "https://biennale-2025.vercel.app/en"
+    },
+    "type": "contained",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/27d9a13c-b604-40e3-b565-09b754efdd59/play_720p.mp4"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Osvald Landmark",
+      "url": "https://www.osvaldlandmark.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Design",
+        "Interactions",
+        "Development"
+      ],
+      "stack": [
+        "Next.js",
+        "GSAP"
+      ]
+    },
+    "features": [],
+    "new": true
+  },
+  {
     "id": 3,
     "year": 2024,
     "title": "Den Frie Udstillingsbygning",
@@ -33,70 +102,33 @@
     "new": false
   },
   {
-    "id": 22,
-    "year": 2025,
-    "title": "Biennale for Craft & Design 2025",
-    "description": "Biennale for Craft & Design is a biennial exhibition celebrating the best of Danish contemporary craft and design. My task was to design and develop a digital experience in extension of Osvald Landmark’s visual identity. I added an interactive ‘eye’ hero graphic, alongside a intuitive navigation on the side and a structured index over the exhibition.",
+    "id": 12,
+    "year": 2022,
+    "title": "GT Pressura Refreshed",
+    "description": "For the re-release of Grilli Type’s GT Pressura typeface I designed the new ‘minisite’. In collaboration with the team at Grilli Type, I created the visual direction and brought the typeface’s story to life with illustrations and motion design – as well as the interactions and structure of the site.",
     "link": {
-      "text": "biennalen.dk",
-      "url": "https://www.biennalen.dk/?ref=jonasbaun.com"
+      "text": "gt-pressura.com",
+      "url": "https://www.gt-pressura.com/?ref=jonasbaun.com"
     },
     "type": "contained",
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/27d9a13c-b604-40e3-b565-09b754efdd59/play_720p.mp4"
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/9ec15529-8838-441e-a7d0-26ed72cfed6f/play_720p.mp4"
       }
     ],
     "collaborator": {
       "title": "In Collaboration With",
-      "name": "Osvald Landmark",
-      "url": "https://www.osvaldlandmark.com/?ref=jonasbaun.com"
+      "name": "Grilli Type",
+      "url": "https://www.grillitype.com/?ref=jonasbaun.com"
     },
     "tags": {
       "role": [
         "Design",
-        "Development",
+        "Motion",
         "Interactions"
       ],
-      "stack": [
-        "Webflow",
-        "GSAP"
-      ]
-    },
-    "features": [],
-    "new": true
-  },
-  {
-    "id": 141,
-    "year": 2026,
-    "title": "Fripon",
-    "description": "For the new Fripon website I developed a fully custom Shopify experience, collaborating with William Becker to bring his vision to life. We set out to create a compact e-commerce experience. It features an interactive marquee re-introducing the Filosof Lamp, paired with a versatile navigation that doubles as a narrative space for their story, info and shop.",
-    "link": {
-      "text": "friponcph.com",
-      "url": "https://www.friponcph.com/?ref=jonasbaun.com"
-    },
-    "type": "contained",
-    "visuals": [
-      {
-        "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/0bf39825-f58a-40ee-8c5c-8189fef6c9dc/play_720p.mp4"
-      }
-    ],
-    "collaborator": {
-      "title": "In Collaboration With",
-      "name": "William Becker",
-      "url": "https://www.instagram.com/williammbecker/"
-    },
-    "tags": {
-      "role": [
-        "Development",
-        "Interactions"
-      ],
-      "stack": [
-        "Shopify",
-        "GSAP"
-      ]
+      "stack": []
     },
     "features": [],
     "new": false
@@ -179,38 +211,6 @@
     "new": false
   },
   {
-    "id": 12,
-    "year": 2022,
-    "title": "GT Pressura Refreshed",
-    "description": "For the re-release of Grilli Type’s GT Pressura typeface I designed the new ‘minisite’. In collaboration with the team at Grilli Type, I created the visual direction and brought the typeface’s story to life with illustrations and motion design – as well as the interactions and structure of the site.",
-    "link": {
-      "text": "gt-pressura.com",
-      "url": "https://www.gt-pressura.com/?ref=jonasbaun.com"
-    },
-    "type": "contained",
-    "visuals": [
-      {
-        "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/9ec15529-8838-441e-a7d0-26ed72cfed6f/play_720p.mp4"
-      }
-    ],
-    "collaborator": {
-      "title": "In Collaboration With",
-      "name": "Grilli Type",
-      "url": "https://www.grillitype.com/?ref=jonasbaun.com"
-    },
-    "tags": {
-      "role": [
-        "Design",
-        "Motion",
-        "Interactions"
-      ],
-      "stack": []
-    },
-    "features": [],
-    "new": false
-  },
-  {
     "id": 1,
     "year": 2025,
     "title": "Ødeland",
@@ -239,35 +239,6 @@
       "stack": [
         "SvelteKit",
         "Sanity CMS"
-      ]
-    },
-    "features": [],
-    "new": false
-  },
-  {
-    "id": 23,
-    "year": 2025,
-    "title": "Mirjam Klann Thullesen",
-    "description": "Mirjam Klann Thullesen is a experienced psychologist and psychotherapist. My task was to design and develop a calm, professional digital presence that reflects her practice. I focused on a structured layout powered by a fully custom WordPress backend that allows for easy content management.",
-    "link": {
-      "text": "mirjamthullesen.dk",
-      "url": "https://www.mirjamthullesen.dk/?ref=jonasbaun.com"
-    },
-    "type": "contained",
-    "visuals": [
-      {
-        "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/c0234fca-c911-4125-86cf-861c7deb32e9/play_720p.mp4"
-      }
-    ],
-    "collaborator": {},
-    "tags": {
-      "role": [
-        "Development"
-      ],
-      "stack": [
-        "WordPress",
-        "ACF Pro"
       ]
     },
     "features": [],
@@ -309,6 +280,38 @@
     "new": false
   },
   {
+    "id": 1577,
+    "year": 2026,
+    "title": "HOPKIND",
+    "description": "For the exhibition ‘Ødeland’, I designed and developed a landing page as an extension of Paw Poulsen’s visual identity. The site appears simple at first glance but is quite complex beneath the surface. It masters the art of distilling years of research and complex data into a clean, intuitive experience. Simultaneously, the site functions as a comprehensive archive featuring more than 200 recipes.",
+    "link": {
+      "text": "hopkind.com",
+      "url": "https://www.hopkind.com/?ref=jonasbaun.com"
+    },
+    "type": "contained",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/dafd5fac-6e8c-412a-b811-7f36ea8d90c1/play_720p.mp4"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "OFF.group",
+      "url": "https://www.off.group/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "Development"
+      ],
+      "stack": [
+        "Shopify Liquid"
+      ]
+    },
+    "features": [],
+    "new": false
+  },
+  {
     "id": 2,
     "year": 2024,
     "title": "AKK – Almene Kunstklubber",
@@ -342,6 +345,40 @@
     },
     "features": [],
     "new": false
+  },
+  {
+    "id": 3355,
+    "year": 2024,
+    "title": "GT America Int'l [3D Scenes]",
+    "description": "Business Club Aarhus is a professional network for business leaders and decision-makers. My task was to turn their new design into a modern WordPress website. On the backend, I developed a custom-built page builder that seamlessly integrates with their third-party membership integration. All while ensuring a polished, responsive experience across all devices.",
+    "link": {
+      "text": "gt-america.com",
+      "url": "https://www.gt-america.com/?ref=jonasbaun.com"
+    },
+    "type": "contained",
+    "visuals": [
+      {
+        "type": "video",
+        "src": "https://vz-4a5cdc65-e19.b-cdn.net/3c7c1e68-5b21-467e-b484-ff30f28f1247/play_720p.mp4"
+      }
+    ],
+    "collaborator": {
+      "title": "In Collaboration With",
+      "name": "Grilli Type",
+      "url": "https://grillitype.com/?ref=jonasbaun.com"
+    },
+    "tags": {
+      "role": [
+        "3D",
+        "Motion"
+      ],
+      "stack": [
+        "Blender",
+        "Three.js"
+      ]
+    },
+    "features": [],
+    "new": true
   },
   {
     "id": 33,

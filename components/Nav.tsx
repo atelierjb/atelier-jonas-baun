@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import InfoOverlay from "./InfoOverlay";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
@@ -9,9 +10,26 @@ function randomChar() {
     return CHARS[Math.floor(Math.random() * CHARS.length)];
 }
 
+const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export default function Nav() {
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const iconRef = useRef<SVGSVGElement>(null);
+    const [infoOpen, setInfoOpen] = useState(false);
+
+    // Rotate the plus into a cross while the overlay is open (and back again).
+    // Driven by infoOpen, so closing via backdrop/Escape also rotates it back.
+    useEffect(() => {
+        if (!iconRef.current) return;
+        gsap.to(iconRef.current, {
+            rotation: infoOpen ? 45 : 0,
+            duration: prefersReducedMotion() ? 0 : 0.4,
+            ease: "expo.inOut",
+        });
+    }, [infoOpen]);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -31,7 +49,7 @@ export default function Nav() {
                 el.textContent = originals[i];
                 el.style.opacity = "1";
             });
-            gsap.to("#nav-contact, #slider-section", {
+            gsap.to("#nav-contact, #slider-section, #info-toggle", {
                 opacity: 1,
                 duration: 0.5,
                 ease: "power2.out",
@@ -48,7 +66,7 @@ export default function Nav() {
             if (cancelled) return;
 
             if (index >= elements.length) {
-                revealTween = gsap.to("#nav-contact, #slider-section", {
+                revealTween = gsap.to("#nav-contact, #slider-section, #info-toggle", {
                     opacity: 1,
                     duration: 1,
                     ease: "power2.out",
@@ -100,20 +118,25 @@ export default function Nav() {
     }, []);
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 flex flex-col p-5 gap-5">
-            <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.01em] max-w-[275px]">
-                <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">Jonas Baun is a designer & developer,</h1>
-                <p className="horizontal overflow-hidden whitespace-nowrap opacity-0">who thrives at the intersection</p>
-                <p className="horizontal overflow-hidden whitespace-nowrap opacity-0">of design and technology.</p>
-            </div>
-            <div id="nav-contact" className="opacity-0 flex flex-col gap-y-1">
-                <p className="text-sm/[1] tracking-[-0.01em]">
-                    Questions? Feel free to reach out on:
-                </p>
-                <a href="mailto:atelier@jonasbaun.com" className="text-sm/[1] tracking-[-0.01em] cursor-pointer text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-300 w-fit">
-                    atelier@jonasbaun.com
-                </a>
-            </div>
-        </header>
+        <>
+            <header className="fixed top-0 left-0 right-0 z-50 flex flex-col p-5 gap-5">
+                <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.005em]">
+                    <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun</h1>
+                    <p className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-zinc-400">↳ Development, Design</p>
+                </div>
+                <button
+                    id="info-toggle"
+                    type="button"
+                    onClick={() => setInfoOpen((o) => !o)}
+                    aria-haspopup="dialog"
+                    aria-expanded={infoOpen}
+                    aria-label={infoOpen ? "Close information" : "Open information"}
+                    className="fixed top-5 right-5 z-50 opacity-0 flex items-center justify-center cursor-pointer appearance-none border-none outline-none text-zinc-900 dark:text-zinc-200 active:scale-95 transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:duration-75 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-current"
+                >
+                    <svg ref={iconRef} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="5 5 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus overflow-visible"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+            </header>
+            <InfoOverlay open={infoOpen} onClose={() => setInfoOpen(false)} />
+        </>
     )
 }

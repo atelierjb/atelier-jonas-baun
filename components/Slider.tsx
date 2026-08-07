@@ -281,15 +281,15 @@ export default function Slider() {
     }, [isClient, playMarquee, pauseMarquee, orderedProjects]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
-
         const handleWheel = (e: WheelEvent) => {
 
-            // Prevent swipe to go back on horizontal scroll
-            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-                e.preventDefault();
-            }
+            // The slider owns the wheel across the whole viewport: prevent the
+            // page from scrolling, rubber-banding, or triggering swipe-to-go-back.
+            e.preventDefault();
+
+            // Don't scrub the slider while the info overlay is open (it covers
+            // the viewport but the wheel listener lives on window).
+            if (document.documentElement.dataset.infoOverlay === "open") return;
 
             if (!timelineRef.current || activeIndex !== null) {
                 if (activeIndex !== null) {
@@ -321,10 +321,10 @@ export default function Slider() {
             }, 100);
         };
 
-        container.addEventListener("wheel", handleWheel, { passive: false });
+        window.addEventListener("wheel", handleWheel, { passive: false });
 
         return () => {
-            container.removeEventListener("wheel", handleWheel);
+            window.removeEventListener("wheel", handleWheel);
         };
     }, [activeIndex, resetInactivityTimer]);
 

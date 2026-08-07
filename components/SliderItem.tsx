@@ -40,12 +40,19 @@ interface SliderItemProps {
     onToggle: () => void;
 }
 
+// CSS props Flip should record and tween alongside the size/position morph, so
+// they share its duration and ease instead of snapping on the class swap.
+// borderRadius matters for type "full", which goes rounded-none -> rounded-sm.
+// Both getState() calls must pass the same list or the "from" state lacks them.
+const FLIP_PROPS = "padding,borderRadius";
+
 export default function SliderItem({ project, isOpen, onToggle }: SliderItemProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const visualRef = useRef<HTMLDivElement>(null);
     const detailsRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const lastStateRef = useRef<Flip.FlipState | null>(null);
+    const pressedRef = useRef(false);
 
     // Read reduced-motion once. This subtree is client-only (Slider is
     // dynamically imported with ssr:false), so there is no hydration mismatch.
@@ -102,6 +109,23 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
     }, [isIntersecting, reduceMotion]);
 
 
+    // Press feedback runs through GSAP so that GSAP stays the sole owner of this
+    // button's transform. A Tailwind active:scale-* would be silently wiped:
+    // v4 emits the standalone `scale` property, and CSSPlugin nulls scale/rotate/
+    // translate inline the first time it parses an element's transform.
+    // Scale is multiplicative so a press composes with the open state (1.1)
+    // instead of overwriting it.
+    const pressTo = (pressed: boolean) => {
+        pressedRef.current = pressed;
+        if (!buttonRef.current) return;
+        gsap.to(buttonRef.current, {
+            scale: (isOpen ? 1.1 : 1) * (pressed ? 0.95 : 1),
+            duration: reduceMotion ? 0 : pressed ? 0.075 : 0.15,
+            ease: "expo.out",
+            overwrite: "auto",
+        });
+    };
+
     const handleToggle = () => {
         const visual = visualRef.current;
         const details = detailsRef.current;
@@ -109,7 +133,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
         if (!visual || !details || !button) return;
 
-        const state = Flip.getState(visual, { props: "padding" });
+        const state = Flip.getState(visual, { props: FLIP_PROPS });
 
         // Store state immediately to be used as "from" state in effect
         lastStateRef.current = state;
@@ -122,7 +146,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
         if (!visual) return;
 
         // Capture the "Target" state (the layout we just rendered)
-        const state = Flip.getState(visual, { props: "padding" });
+        const state = Flip.getState(visual, { props: FLIP_PROPS });
 
         // If we have a previous state, animate FROM it
         if (lastStateRef.current) {
@@ -145,7 +169,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
         // Animate Button Rotation
         gsap.to(buttonRef.current, {
             rotation: isOpen ? 45 : 0,
-            scale: isOpen ? 1.1 : 1,
+            scale: (isOpen ? 1.1 : 1) * (pressedRef.current ? 0.95 : 1),
             duration: 0.4,
             ease: "expo.inOut"
         });
@@ -173,6 +197,21 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
     // Toggled isOpen: Relative, w-[85%], aspect-[5/4]
 
     const isFull = project.type === "full";
+
+    // The toggle icon is coloured explicitly rather than via mix-blend-difference.
+    // Safari re-resolved the blend backdrop whenever a layer below the button was
+    // promoted — the visual's hover:scale-101 transition, or the <video> itself —
+    // which made the icon invert and flicker on card hover. The blend only ever
+    // produced two fixed colours here anyway (white over zinc-100 -> #0b0b0a,
+    // over zinc-900 -> #e7e7e4), so naming them loses nothing and is stable
+    // across browsers. Matches the treatment on the Nav toggle.
+    //
+    // A closed "full" card is the one case where the visual reaches the card's
+    // top-right corner, so the icon sits over video and stays white there rather
+    // than following the colour scheme. No drop-shadow: it compiles to a filter,
+    // and a filtered element over a playing video makes Safari re-rasterise that
+    // region every frame.
+    const isOverVideo = isFull && !isOpen;
 
     const visualClass = isOpen
         ? isFull
@@ -259,20 +298,24 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
             <button
                 ref={buttonRef}
                 onClick={handleToggle}
-                className="absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-3 mix-blend-difference appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-white focus-visible:rounded"
+                onPointerDown={() => pressTo(true)}
+                onPointerUp={() => pressTo(false)}
+                onPointerLeave={() => pressTo(false)}
+                onPointerCancel={() => pressTo(false)}
+                className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-3 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current focus-visible:rounded ${isOverVideo ? "text-white" : "text-zinc-900 dark:text-zinc-200"}`}
                 aria-label={isOpen ? "Close project details" : "Open project details"}
             >
-                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             </button>
             <div
                 ref={detailsRef}
-                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm tracking-[-0.01em] flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
+                className={`col-span-1 col-start-1 row-span-1 row-start-2 md:row-start-1 md:col-span-2 md:col-start-2 h-full w-[95%] md:w-[90%] -mt-[1px] text-zinc-900 dark:text-zinc-200 text-sm tracking-[-0.005em] flex flex-col gap-4 ${!isOpen ? 'opacity-0' : ''}`}
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex justify-between items-start gap-2">
                         <div className="flex flex-col gap-1">
                             <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">Project</p>
-                            <p className="flex gap-2 font-bold leading-none select-none">
+                            <p className="flex gap-2 leading-none select-none">
                                 {project.title}
                             </p>
                         </div>
@@ -290,7 +333,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                         <div className="flex flex-col gap-1">
                             <p className="text-[9px] uppercase tracking-widest text-zinc-600 dark:text-zinc-400">{project.collaborator.title}</p>
                             <a href={project.collaborator.url} target="_blank" rel="noopener noreferrer" className="w-fit">
-                                <p className="flex gap-2 font-bold leading-none hover:text-zinc-500 dark:hover:text-zinc-500 transition-colors select-none">
+                                <p className="flex gap-2 leading-none hover:text-zinc-500 dark:hover:text-zinc-500 transition-colors select-none">
                                     {project.collaborator.name}
                                 </p>
                             </a>
@@ -394,7 +437,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                     <path d="M10 14 21 3" />
                                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                                 </svg>
-                                <p className="leading-none tracking-tight">{project.link.text}</p>
+                                <p className="leading-none">{project.link.text}</p>
                             </div>
                         </a>
                     </div>
