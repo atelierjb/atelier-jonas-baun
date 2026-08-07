@@ -232,8 +232,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
         >
             <div
                 ref={frameRef}
+                // On md the mini is exactly one column of a SliderItem's
+                // 3-column grid — the width its visual takes when a card is
+                // opened. The 5rem is that card's p-5 on both sides plus its two
+                // gap-5 gutters, so this tracks automatically if the card's
+                // max-width or padding ever changes. Measured against the real
+                // thumbnail: both 206.66px.
+                //
+                // Height won't match the thumbnail's: that is a fixed 7:5, while
+                // the mini carries the viewport's ratio so it stays a true,
+                // uncropped miniature.
                 className={`relative ${open
-                    ? "shrink-0 w-[22vw] md:w-[28vw] max-w-[420px]"
+                    ? "shrink-0 w-[15vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
                     : "w-screen h-dvh sm:h-screen"
                     }`}
                 style={
