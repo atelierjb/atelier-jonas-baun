@@ -47,7 +47,10 @@ export default function InfoPanel() {
             ref={textRef}
             aria-label="Information"
             inert={!open}
-            className="mt-5 md:mt-0 md:flex-1 md:max-w-[275px] opacity-0 text-zinc-900 dark:text-zinc-200"
+            // Columns 3-4 of AppShell's 4-column grid on md, leaving column 2
+            // as a gutter between the miniature and the text. Stacked below the
+            // miniature on mobile, where the two scroll together.
+            className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-zinc-900 dark:text-zinc-200"
         >
             <div className="flex flex-col gap-4 text-sm/[1.3] tracking-[-0.01em]">
                 <div className="flex flex-col gap-1">

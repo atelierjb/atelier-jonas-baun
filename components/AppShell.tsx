@@ -225,8 +225,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
     return (
         <div
             ref={scrollRootRef}
+            // md: a 4-column grid — mini in column 1, text in columns 3-4, with
+            // column 2 left as breathing room. Echoes SliderItem, where the
+            // visual takes the first column and the details take the last two.
+            //
+            // items-start is load-bearing, not a leftover from the flex version:
+            // grid's default align-items:stretch would give the frame a definite
+            // height from the (much taller) text row, and a definite height
+            // overrides aspect-ratio — the miniature would stop being a true
+            // miniature and stretch to the text's height.
             className={`fixed inset-0 ${open
-                ? "overflow-y-auto overscroll-contain p-5 md:flex md:flex-row md:items-start md:gap-5"
+                ? "overflow-y-auto overscroll-contain p-5 md:grid md:grid-cols-4 md:items-start md:gap-5"
                 : "overflow-hidden"
                 }`}
         >
@@ -243,7 +252,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 // the mini carries the viewport's ratio so it stays a true,
                 // uncropped miniature.
                 className={`relative ${open
-                    ? "shrink-0 w-[15vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
+                    ? "w-[15vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
                     : "w-screen h-dvh sm:h-screen"
                     }`}
                 style={
