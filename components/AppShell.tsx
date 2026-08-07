@@ -130,6 +130,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 overwrite: "auto",
             };
 
+            const scrollRoot = scrollRootRef.current;
+
             if (duration === 0 || !prev) {
                 gsap.set(shell, to);
                 gsap.set(shadow, { opacity: open ? 1 : 0 });
@@ -138,10 +140,30 @@ export default function AppShell({ children }: { children: ReactNode }) {
                         clearProps: "transform,borderRadius,willChange",
                     });
                 }
+                // Settled by definition, so hand scrolling back to the classes.
+                // Also covers a resize interrupting a tween: overwrite kills it,
+                // its onComplete never runs, and the lock would otherwise stick.
+                if (scrollRoot) gsap.set(scrollRoot, { clearProps: "overflow" });
                 return;
             }
 
             const fromScale = prev.width / window.innerWidth;
+
+            // Lock scrolling for the life of the tween. Nothing is meant to be
+            // scrollable until the miniature has landed, and mid-transition the
+            // shell's *untransformed* box still sits at the frame's origin at
+            // full size — inset by the scroll root's p-5, so it reads as exactly
+            // 20px of overflow on each axis. Chromium measures the transformed
+            // box and sees none, but Safari promotes the layer for the animation
+            // (that is what the will-change below asks for) and bills the scroll
+            // extent against the untransformed box, flashing both scrollbars for
+            // the duration. Rather than depend on how a given engine accounts
+            // for a composited layer, just make the container non-scrollable
+            // while it cannot legitimately be scrolled.
+            //
+            // Safe to clip: the scroll root is fixed inset-0, so its padding box
+            // is the viewport and anything hidden was off-screen anyway.
+            if (scrollRoot) gsap.set(scrollRoot, { overflow: "hidden" });
 
             // Read as: appear exactly where you visually were, then move to
             // where you now belong. Expressed as the difference of two
@@ -172,6 +194,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
                                 ? "willChange"
                                 : "transform,borderRadius,willChange",
                         });
+                        if (scrollRoot) {
+                            gsap.set(scrollRoot, { clearProps: "overflow" });
+                        }
                     },
                 }
             );
@@ -235,7 +260,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             // overrides aspect-ratio — the miniature would stop being a true
             // miniature and stretch to the text's height.
             className={`fixed inset-0 ${open
-                ? "overflow-y-auto overscroll-contain p-5 md:grid md:grid-cols-4 md:items-start md:gap-5"
+                ? "overflow-x-hidden overflow-y-auto overscroll-contain p-5 md:grid md:grid-cols-4 md:items-start md:gap-5"
                 : "overflow-hidden"
                 }`}
         >
