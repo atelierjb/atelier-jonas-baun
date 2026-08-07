@@ -9,7 +9,6 @@ import {
     useRef,
     useState,
     type ReactNode,
-    type RefObject,
 } from "react";
 
 interface InfoContextValue {
@@ -17,14 +16,19 @@ interface InfoContextValue {
     toggle: () => void;
     close: () => void;
     /**
-     * The empty box InfoPanel lays out where the scaled-down site should land.
-     * AppShell measures it to derive the scale factor and offset.
+     * Register a callback to run immediately *before* the open state flips.
      *
-     * Sharing a ref through context rather than having AppShell query the DOM
-     * keeps the two components decoupled from each other's markup: InfoPanel
-     * owns where the miniature goes, AppShell owns how it gets there.
+     * AppShell uses it to measure the frame while it still holds its old
+     * geometry, so the transform can animate from where the miniature visually
+     * was. React has no pre-commit hook, so the measurement has to be taken in
+     * the event handler — the same trick SliderItem.handleToggle uses when it
+     * calls Flip.getState before onToggle().
+     *
+     * It lives on the context rather than on the button so every way of
+     * changing the state — the toggle, clicking the miniature, Escape — gets
+     * the capture for free.
      */
-    slotRef: RefObject<HTMLElement | null>;
+    registerCapture: (fn: () => void) => void;
 }
 
 const InfoContext = createContext<InfoContextValue | null>(null);
@@ -39,31 +43,43 @@ export function useInfo() {
  * Holds the open/closed state for the info view.
  *
  * This lives in a provider because the pieces that need it are siblings, not
- * ancestor/descendant: the toggle button is inside <header>, the transform
- * target wraps <main>, and the text panel is a third sibling. Threading props
- * between them is not possible without hoisting all three into one component.
+ * ancestor/descendant: the toggle button sits outside the scaled shell, the
+ * shell wraps the whole site, and the text panel is a third element. Threading
+ * props between them is not possible without hoisting all three into one
+ * component.
  */
 export function InfoProvider({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState(false);
-    const slotRef = useRef<HTMLElement | null>(null);
+    const captureRef = useRef<(() => void) | null>(null);
 
-    const toggle = useCallback(() => setOpen((o) => !o), []);
-    const close = useCallback(() => setOpen(false), []);
+    const registerCapture = useCallback((fn: () => void) => {
+        captureRef.current = fn;
+    }, []);
+
+    const toggle = useCallback(() => {
+        captureRef.current?.();
+        setOpen((o) => !o);
+    }, []);
+
+    const close = useCallback(() => {
+        captureRef.current?.();
+        setOpen(false);
+    }, []);
 
     // Escape closes. Registered once here rather than in the panel so the
     // shortcut works no matter which piece of the info view has focus.
     useEffect(() => {
         if (!open) return;
         const handleKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setOpen(false);
+            if (e.key === "Escape") close();
         };
         window.addEventListener("keydown", handleKey);
         return () => window.removeEventListener("keydown", handleKey);
-    }, [open]);
+    }, [open, close]);
 
     const value = useMemo(
-        () => ({ open, toggle, close, slotRef }),
-        [open, toggle, close]
+        () => ({ open, toggle, close, registerCapture }),
+        [open, toggle, close, registerCapture]
     );
 
     return <InfoContext.Provider value={value}>{children}</InfoContext.Provider>;

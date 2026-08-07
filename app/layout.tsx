@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import AppShell from "@/components/AppShell";
-import InfoPanel from "@/components/InfoPanel";
+import InfoToggle from "@/components/InfoToggle";
 import { InfoProvider } from "@/components/InfoContext";
 import Script from "next/script";
 
@@ -54,14 +54,17 @@ export default function RootLayout({
       <body
         className={`${ftKunst.className} antialiased`}
       >
-        {/* Nav and InfoPanel sit outside AppShell deliberately: a transform
-            makes an element the containing block for fixed descendants, so
-            anything inside the shell would scale down with the miniature. The
-            header and the close button have to stay full size. */}
+        {/* Nav goes *inside* AppShell so the header text scales down with the
+            rest of the viewport — the miniature has to be the whole page to
+            read as one. InfoToggle stays outside: a transform makes an element
+            the containing block for fixed descendants, so the button would
+            otherwise shrink along with it. */}
         <InfoProvider>
-          <Nav />
-          <AppShell>{children}</AppShell>
-          <InfoPanel />
+          <AppShell>
+            <Nav />
+            {children}
+          </AppShell>
+          <InfoToggle />
         </InfoProvider>
         <Script async src="https://plausible.io/js/pa-KtlLGX0AQ8a8IJ5L-KADa.js" />
         <Script>

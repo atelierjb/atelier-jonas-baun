@@ -2,8 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { useInfo } from "./InfoContext";
-import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
@@ -11,23 +9,19 @@ function randomChar() {
     return CHARS[Math.floor(Math.random() * CHARS.length)];
 }
 
+/**
+ * The site's header text, rendered *inside* the scaled shell so it shrinks
+ * along with everything else when the info view opens — the miniature has to be
+ * the whole viewport, header included, or it doesn't read as the site.
+ *
+ * The info toggle deliberately does not live here (see InfoToggle.tsx): a
+ * transform makes an element the containing block for fixed descendants, so a
+ * button inside the shell would scale down with the miniature and become
+ * unclickable.
+ */
 export default function Nav() {
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const iconRef = useRef<SVGSVGElement>(null);
-    const { open: infoOpen, toggle: toggleInfo } = useInfo();
-
-    // Rotate the plus into a cross while the info view is open (and back again).
-    // Driven by the shared state, so closing via the miniature or Escape also
-    // rotates it back.
-    useEffect(() => {
-        if (!iconRef.current) return;
-        gsap.to(iconRef.current, {
-            rotation: infoOpen ? 45 : 0,
-            duration: prefersReducedMotion() ? 0 : 0.4,
-            ease: "expo.inOut",
-        });
-    }, [infoOpen]);
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -116,24 +110,14 @@ export default function Nav() {
     }, []);
 
     return (
-        <>
-            <header className="fixed top-0 left-0 right-0 z-50 flex flex-col p-5 gap-5">
-                <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.005em]">
-                    <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun</h1>
-                    <p className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-zinc-400">↳ Development, Design</p>
-                </div>
-                <button
-                    id="info-toggle"
-                    type="button"
-                    onClick={toggleInfo}
-                    aria-controls="info-panel"
-                    aria-expanded={infoOpen}
-                    aria-label={infoOpen ? "Close information" : "Open information"}
-                    className="fixed top-5 right-5 z-50 opacity-0 flex items-center justify-center cursor-pointer appearance-none border-none outline-none text-zinc-900 dark:text-zinc-200 active:scale-95 transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:duration-75 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-current"
-                >
-                    <svg ref={iconRef} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="5 5 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus overflow-visible"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-                </button>
-            </header>
-        </>
+        // absolute, not fixed: fixed inside a transformed ancestor resolves
+        // against that ancestor anyway, and absolute keeps it out of <main>'s
+        // flow (main is min-h-dvh, so a static header would push past the fold).
+        <header className="absolute top-0 left-0 right-0 z-50 p-5">
+            <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.005em]">
+                <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun</h1>
+                <p className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-zinc-400">↳ Development, Design</p>
+            </div>
+        </header>
     )
 }

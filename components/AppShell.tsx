@@ -1,188 +1,287 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from "react";
 import gsap from "gsap";
 import { useInfo } from "./InfoContext";
+import InfoPanel from "./InfoPanel";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 
+/** Tailwind v4 `rounded-sm` = 0.25rem. Matches the open SliderItem thumbnail. */
+const RADIUS = 4;
+
 /**
- * Scales the whole site down into the info panel's slot and back.
+ * Scales the whole site down into a miniature and back.
  *
- * The one rule this component exists to enforce: the mini state changes only
- * the `transform`, never the layout box. The shell keeps its full size at all
- * times, so nothing inside it learns that anything happened. That is what buys
- * us, for free:
+ * Layout:
  *
- *   - Bunny iframes keep playing. Reparenting or resizing an <iframe> would
- *     restart it from frame zero; a transform on an ancestor never touches it.
- *   - Slider's `loopLength` stays valid. It comes from `track.scrollWidth`,
- *     a layout value that transforms do not affect, and it is measured once
- *     at mount with no ResizeObserver.
- *   - No breakpoint flips inside SliderItem, so it needs no changes at all.
+ *   scrollRoot   fixed inset-0. overflow-hidden closed, overflow-y-auto + p-5 open.
+ *   └── frame    in flow. Viewport-sized closed; 22vw / md:28vw at viewport aspect open.
+ *       ├── shadow   absolute inset-0, unscaled, childless, opacity 0 -> 1
+ *       ├── shell    absolute, w-screen h-dvh, overflow-hidden, transformed
+ *       └── close    absolute inset-0, only while open
+ *   └── InfoPanel    below the frame on mobile, beside it on md
  *
- * Note the shell must not contain any `position: fixed` element: a transform
- * makes an element the containing block for fixed descendants, so anything
- * fixed inside here would scale down with the miniature. The header and the
- * info toggle are siblings of <main>, not descendants, which is why they stay
- * full size and clickable.
+ * Two invariants make this work:
+ *
+ * 1. **Resizing the frame cannot reflow the site.** The shell is positioned
+ *    absolutely and sized in *viewport units*, so its box has no dependency on
+ *    the frame's box. Slider's mount-measured `loopLength` stays valid, no
+ *    breakpoints flip inside SliderItem, and no media element is ever
+ *    reparented — which is why the videos keep playing across the toggle.
+ *
+ * 2. **The shell lives in the scrolled content**, so on mobile the miniature
+ *    scrolls with the text for free. Driving a fixed element from a scroll
+ *    listener would lag behind momentum scrolling on iOS.
+ *
+ * Because the shell's natural origin already *is* the frame's origin, the
+ * resting transform is a bare scale — no translation.
  */
 export default function AppShell({ children }: { children: ReactNode }) {
-    const { open, slotRef } = useInfo();
+    const { open, close, registerCapture } = useInfo();
+
+    const scrollRootRef = useRef<HTMLDivElement>(null);
+    const frameRef = useRef<HTMLDivElement>(null);
     const shellRef = useRef<HTMLDivElement>(null);
+    const shadowRef = useRef<HTMLDivElement>(null);
+
+    // The frame's geometry as it was *before* the current state change, so the
+    // transform can start from where the miniature visually was.
+    const prevRectRef = useRef<DOMRect | null>(null);
+    const lastFitRef = useRef<string | null>(null);
     const mountedRef = useRef(false);
 
-    // The geometry the last fit targeted, so a re-fit that would land in exactly
-    // the same place can bail out instead of restarting the transform.
-    const lastFitRef = useRef<string | null>(null);
+    // Drives the frame's aspect ratio, which is what makes the mini a true
+    // miniature: matching the viewport's ratio means one uniform scale factor
+    // covers both axes, with nothing cropped or letterboxed. Starts null so
+    // server and first client render agree.
+    const [viewport, setViewport] = useState<{ w: number; h: number } | null>(null);
 
-    const fit = useCallback(
+    useEffect(() => {
+        let raf = 0;
+        const measure = () =>
+            setViewport({ w: window.innerWidth, h: window.innerHeight });
+        const schedule = () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(measure);
+        };
+        measure();
+        window.addEventListener("resize", schedule);
+        return () => {
+            cancelAnimationFrame(raf);
+            window.removeEventListener("resize", schedule);
+        };
+    }, []);
+
+    // React has no pre-commit hook, so the "before" measurement has to happen in
+    // the event handler. Same trick SliderItem.handleToggle uses when it calls
+    // Flip.getState before onToggle().
+    useEffect(() => {
+        registerCapture(() => {
+            prevRectRef.current = frameRef.current?.getBoundingClientRect() ?? null;
+        });
+    }, [registerCapture]);
+
+    const apply = useCallback(
         (animate: boolean) => {
             const shell = shellRef.current;
-            if (!shell) return;
+            const frame = frameRef.current;
+            const shadow = shadowRef.current;
+            if (!shell || !frame) return;
 
-            const slot = slotRef.current;
+            // Reset scroll *before* measuring. Closing while scrolled would
+            // otherwise land the full-size site wherever the scroll happened to
+            // be; the `prev` rect below keeps the motion visually continuous.
+            if (!open && scrollRootRef.current) scrollRootRef.current.scrollTop = 0;
+
+            const next = frame.getBoundingClientRect();
+            if (next.width === 0 || next.height === 0) return;
+
+            const toScale = next.width / window.innerWidth;
+            // Compensate the radius for the scale so it *renders* at RADIUS.
+            // It has to live on the scaled shell rather than the frame: the
+            // frame snaps to mini size instantly while the shell tweens, so
+            // clipping there would show a tiny window onto a full-size site for
+            // the whole transition.
+            const toRadius = open ? RADIUS / toScale : 0;
+
+            // ResizeObserver fires an initial callback the moment observe() is
+            // called, not only on a real resize. Without this guard it lands one
+            // frame into the opening tween and kills it.
+            const signature = `${open}|${next.width}|${next.height}`;
+            if (!animate && lastFitRef.current === signature) return;
+            lastFitRef.current = signature;
+
             const duration = animate && !prefersReducedMotion() ? 0.6 : 0;
+            const prev = prevRectRef.current;
 
-            // Closed: return to identity and strip the transform entirely, so the
-            // shell stops being a containing block rather than sitting on an
-            // identity matrix forever.
-            if (!open || !slot) {
-                lastFitRef.current = null;
-                const vars: gsap.TweenVars = {
-                    x: 0,
-                    y: 0,
-                    scale: 1,
-                    transformOrigin: "0 0",
-                    overwrite: "auto",
-                };
-                if (duration === 0) {
-                    gsap.set(shell, { ...vars, clearProps: "transform,willChange" });
-                } else {
-                    gsap.to(shell, {
-                        ...vars,
-                        duration,
-                        ease: "expo.inOut",
-                        onStart: () => {
-                            gsap.set(shell, { willChange: "transform" });
-                        },
-                        onComplete: () => {
-                            gsap.set(shell, { clearProps: "transform,willChange" });
-                        },
+            const to: gsap.TweenVars = {
+                x: 0,
+                y: 0,
+                scale: toScale,
+                borderRadius: toRadius,
+                transformOrigin: "0 0",
+                overwrite: "auto",
+            };
+
+            if (duration === 0 || !prev) {
+                gsap.set(shell, to);
+                gsap.set(shadow, { opacity: open ? 1 : 0 });
+                if (!open) {
+                    gsap.set(shell, {
+                        clearProps: "transform,borderRadius,willChange",
                     });
                 }
                 return;
             }
 
-            const rect = slot.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) return;
+            const fromScale = prev.width / window.innerWidth;
 
-            // The slot's aspect ratio tracks the viewport's, so a single factor
-            // covers both axes — this is what makes the mini state a true,
-            // undistorted miniature rather than a stretched or cropped one.
-            const k = rect.width / window.innerWidth;
-
-            // Bail if this fit would land exactly where the last one did.
-            //
-            // ResizeObserver fires an initial callback the moment observe() is
-            // called, not just on an actual resize. Without this guard that
-            // callback lands one frame into the opening tween and, being a
-            // duration-0 fit with overwrite:"auto", kills it — the miniature
-            // would snap into place instead of easing, and the tween's
-            // onComplete would never run to clear will-change.
-            const signature = `${rect.left},${rect.top},${k}`;
-            if (!animate && lastFitRef.current === signature) return;
-            lastFitRef.current = signature;
-
-            // transform-origin 0 0 on a shell whose box starts at viewport (0,0)
-            // means GSAP's translate(x,y) scale(k) maps the shell's top-left
-            // straight onto the slot's top-left.
-            const vars: gsap.TweenVars = {
-                x: rect.left,
-                y: rect.top,
-                scale: k,
-                transformOrigin: "0 0",
-                overwrite: "auto",
-            };
-
-            if (duration === 0) {
-                gsap.set(shell, vars);
-            } else {
-                gsap.to(shell, {
-                    ...vars,
+            // Read as: appear exactly where you visually were, then move to
+            // where you now belong. Expressed as the difference of two
+            // viewport-space rects, so one code path covers open, close,
+            // close-while-scrolled and resize alike.
+            gsap.fromTo(
+                shell,
+                {
+                    x: prev.left - next.left,
+                    y: prev.top - next.top,
+                    scale: fromScale,
+                    borderRadius: open ? 0 : RADIUS / fromScale,
+                    transformOrigin: "0 0",
+                },
+                {
+                    ...to,
                     duration,
                     ease: "expo.inOut",
                     // will-change only for the life of the tween. A permanently
-                    // promoted layer holding N playing video iframes is a real
-                    // memory cost, not a free hint.
+                    // promoted layer holding 36 video elements is a real memory
+                    // cost, not a free hint.
                     onStart: () => {
                         gsap.set(shell, { willChange: "transform" });
                     },
                     onComplete: () => {
-                        gsap.set(shell, { clearProps: "willChange" });
+                        gsap.set(shell, {
+                            clearProps: open
+                                ? "willChange"
+                                : "transform,borderRadius,willChange",
+                        });
                     },
-                });
-            }
+                }
+            );
+
+            gsap.to(shadow, {
+                opacity: open ? 1 : 0,
+                duration,
+                ease: "expo.inOut",
+                overwrite: "auto",
+            });
         },
-        [open, slotRef]
+        [open]
     );
 
     // Animate on toggle, but not on the initial closed mount — the untransformed
-    // shell is already the correct closed state.
-    useEffect(() => {
+    // shell already is the correct closed state.
+    useLayoutEffect(() => {
         if (!mountedRef.current) {
             mountedRef.current = true;
             if (!open) return;
         }
-        fit(true);
-    }, [open, fit]);
+        apply(true);
+    }, [open, apply]);
 
-    // Re-fit without animating whenever the slot's geometry settles somewhere new.
-    //
-    // ResizeObserver rather than a bare resize listener: on resize InfoPanel
-    // re-renders the slot with a new aspect-ratio, and a window listener can run
-    // before React has flushed that, measuring the stale box. ResizeObserver
-    // fires after layout, so it always sees the settled geometry. The window
-    // listener stays for the case where the slot moves without resizing.
+    // Re-fit without animating whenever the frame settles somewhere new.
+    // ResizeObserver rather than a bare resize listener: on resize the frame
+    // re-renders with a new aspect-ratio, and a window listener can run before
+    // React has flushed that, measuring the stale box.
     useEffect(() => {
         if (!open) return;
+        const frame = frameRef.current;
+        if (!frame) return;
 
-        const slot = slotRef.current;
         let raf = 0;
         const schedule = () => {
             cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(() => fit(false));
+            raf = requestAnimationFrame(() => apply(false));
         };
 
-        const observer = slot ? new ResizeObserver(schedule) : null;
-        if (slot && observer) observer.observe(slot);
+        const observer = new ResizeObserver(schedule);
+        observer.observe(frame);
         window.addEventListener("resize", schedule);
 
         return () => {
             cancelAnimationFrame(raf);
-            observer?.disconnect();
+            observer.disconnect();
             window.removeEventListener("resize", schedule);
         };
-    }, [open, fit, slotRef]);
+    }, [open, apply]);
 
-    // h-dvh + overflow-hidden pins the shell to exactly the viewport box.
-    // Without it the shell is as tall as <main>, which on short viewports
-    // outgrows the screen (the mobile card is 90vw at aspect-4/5). body's
-    // overflow:hidden clips that away, but scaling the shell would *render* it,
-    // so the miniature would show content the user cannot see and spill out of
-    // its slot. Clipping here reproduces what body already does: the closed
-    // state is unchanged, and the mini state becomes an honest snapshot of the
-    // viewport. Mirrors page.tsx's own dvh/screen split.
     return (
         <div
-            ref={shellRef}
-            className="h-dvh sm:h-screen overflow-hidden"
-            style={{ transformOrigin: "0 0" }}
+            ref={scrollRootRef}
+            className={`fixed inset-0 ${open
+                ? "overflow-y-auto overscroll-contain p-5 md:flex md:flex-row md:items-start md:gap-5"
+                : "overflow-hidden"
+                }`}
         >
-            {/* While mini the site is an inert snapshot. Killing pointer events on
-                the whole subtree is enough on its own: Draggable's trigger is
-                #slider-section, so it stops receiving pointerdown, and card clicks
-                die with it. No per-handler gating needed. */}
-            <div className={open ? "pointer-events-none" : undefined}>{children}</div>
+            <div
+                ref={frameRef}
+                className={`relative ${open
+                    ? "shrink-0 w-[22vw] md:w-[28vw] max-w-[420px]"
+                    : "w-screen h-dvh sm:h-screen"
+                    }`}
+                style={
+                    open && viewport
+                        ? { aspectRatio: `${viewport.w} / ${viewport.h}` }
+                        : undefined
+                }
+            >
+                {/* Unscaled, childless shadow layer. An outer box-shadow paints
+                    outside the border box, so it rings the miniature without
+                    covering it — and being unscaled, shadow-sm renders at its
+                    real size instead of shrinking with the site. */}
+                <div
+                    ref={shadowRef}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-sm shadow-sm shadow-zinc-900/5 dark:shadow-zinc-400/5 opacity-0 pointer-events-none"
+                />
+
+                {/* h-dvh + overflow-hidden pins the shell to the viewport box.
+                    <main> outgrows the screen on short viewports (the mobile card
+                    is 90vw at aspect-4/5); body's overflow already hides that,
+                    but scaling would otherwise *render* it. Also clips the
+                    content to the compensated border radius.
+
+                    inert and pointer-events-none both: the mini state is an inert
+                    snapshot, and .browserslistrc allows Safari 15, where inert
+                    only landed in 15.5. */}
+                <div
+                    ref={shellRef}
+                    inert={open}
+                    className={`absolute top-0 left-0 w-screen h-dvh sm:h-screen overflow-hidden ${open ? "pointer-events-none" : ""
+                        }`}
+                    style={{ transformOrigin: "0 0" }}
+                >
+                    {children}
+                </div>
+
+                {open && (
+                    <button
+                        type="button"
+                        onClick={close}
+                        aria-label="Close information"
+                        className="absolute inset-0 z-10 cursor-pointer appearance-none bg-transparent border-none outline-none rounded-sm focus-visible:ring-1 focus-visible:ring-current"
+                    />
+                )}
+            </div>
+
+            <InfoPanel />
         </div>
     );
 }
