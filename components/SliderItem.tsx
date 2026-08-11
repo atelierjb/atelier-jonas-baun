@@ -263,7 +263,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                         </div>
                     ) : (
                         // Contained type: aspect-ratio wrapper, unchanged from original
-                        <div className="relative w-full h-full flex justify-center items-center hover:scale-101 transition-transform duration-300">
+                        <div className="relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-100 transition-transform duration-300">
                             {visual.type === "video" && (
                                 isBunnyStream ? (
                                     <div className="relative w-full" style={{ paddingBottom: "71.428%" }}>
@@ -276,7 +276,7 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                                         />
                                     </div>
                                 ) : (
-                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-neutral-900/5 dark:shadow-neutral-400/5" style={{ paddingBottom: "71.428%" }}>
+                                    <div className="relative w-full rounded-sm shadow-sm hover:shadow-md transition-all duration-500 ease-in-out shadow-neutral-900/5 dark:shadow-black/50" style={{ paddingBottom: "71.428%" }}>
                                         <video
                                             src={visual.src}
                                             className="absolute inset-0 w-full h-full object-cover pointer-events-none rounded-sm"
@@ -302,10 +302,19 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
                 onPointerUp={() => pressTo(false)}
                 onPointerLeave={() => pressTo(false)}
                 onPointerCancel={() => pressTo(false)}
-                className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-3 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current focus-visible:rounded ${isOverVideo ? "text-white" : "text-neutral-900 dark:text-neutral-200"}`}
+                // p-4.5 (18px), not p-3: the svg shrank from 30px to 18px, so the
+                // padding grows by the same 12px to keep the button 54x54. That
+                // holds both the hit area and the glyph's inset from the card
+                // corner (was 12 + 6.25 of empty viewBox margin, now 18 flat).
+                className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-4.5 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current focus-visible:rounded ${isOverVideo ? "text-white" : "text-neutral-900 dark:text-neutral-200"}`}
                 aria-label={isOpen ? "Close project details" : "Open project details"}
             >
-                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                {/* Same glyph geometry as InfoToggle and the services accordion:
+                    an 18px box on the tight 14-unit viewBox, so all three pluses
+                    render at 18px with a 1.93px stroke. overflow-visible is
+                    required with this viewBox — the square linecaps extend 0.75
+                    units past each end of the path and would otherwise clip. */}
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="5 5 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" className="lucide lucide-plus overflow-visible"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             </button>
             <div
                 ref={detailsRef}
@@ -322,12 +331,12 @@ export default function SliderItem({ project, isOpen, onToggle }: SliderItemProp
 
                     </div>
 
-                    <div className="hidden sm:flex flex-col gap-1">
+                    {/* <div className="hidden sm:flex flex-col gap-1">
                         <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Description</p>
                         <p className="leading-[1.2] text-wrap">
                             {project.description}
                         </p>
-                    </div>
+                    </div> */}
 
                     {project.collaborator && project.collaborator.title && project.collaborator.name && (
                         <div className="flex flex-col gap-1">

@@ -82,11 +82,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
     // React has no pre-commit hook, so the "before" measurement has to happen in
     // the event handler. Same trick SliderItem.handleToggle uses when it calls
     // Flip.getState before onToggle().
-    useEffect(() => {
-        registerCapture(() => {
-            prevRectRef.current = frameRef.current?.getBoundingClientRect() ?? null;
-        });
-    }, [registerCapture]);
+    // Measure the *shell*, not the frame. Both agree at rest, but the frame is a
+    // layout box that snaps on the flip, so mid-tween it already sits at the
+    // destination while the shell is still travelling. Capturing it there makes
+    // an interrupted toggle restart from a place the shell never reached — it
+    // jumps the rest of the way, then reverses. The shell's rect already carries
+    // its live transform, so it reports where the miniature actually is. This is
+    // what Flip.getState does for SliderItem, which is why interrupting a card
+    // has always looked right.
+    useEffect(
+        () =>
+            registerCapture(() => {
+                prevRectRef.current =
+                    shellRef.current?.getBoundingClientRect() ?? null;
+            }),
+        [registerCapture]
+    );
 
     const apply = useCallback(
         (animate: boolean) => {
@@ -175,7 +186,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
                     x: prev.left - next.left,
                     y: prev.top - next.top,
                     scale: fromScale,
-                    borderRadius: open ? 0 : RADIUS / fromScale,
+                    // The radius the shell is actually carrying, rather than the
+                    // one its resting state implies. Identical at rest — 0 closed,
+                    // RADIUS/scale open — but mid-tween the computed value would
+                    // step the corners a couple of px on an interrupted toggle.
+                    borderRadius: gsap.getProperty(shell, "borderRadius", "px"),
                     transformOrigin: "0 0",
                 },
                 {
@@ -259,7 +274,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
             // height from the (much taller) text row, and a definite height
             // overrides aspect-ratio — the miniature would stop being a true
             // miniature and stretch to the text's height.
-            className={`fixed inset-0 ${open
+            // The SliderItem card colour, unconditionally — the surface the
+            // miniature sits on. Not gated on `open`: the class would flip at
+            // t=0 of the closing tween, while the shell is still mini-sized, and
+            // the surround would pop to the page colour behind a miniature that
+            // has not grown yet. Left permanently on, the growing shell simply
+            // covers it, which is the whole "viewport scaling back up" read.
+            //
+            // Safe because the shell below paints bg-background across the full
+            // viewport whenever it is settled closed — so nothing here is ever
+            // visible in the closed state. No colour is animated anywhere; the
+            // effect is entirely geometric.
+            className={`fixed inset-0 bg-neutral-100 dark:bg-neutral-900 ${open
                 ? "overflow-x-hidden overflow-y-auto overscroll-contain p-5 md:grid md:grid-cols-4 md:items-start md:gap-5"
                 : "overflow-hidden"
                 }`}
@@ -276,7 +302,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 // Height won't match the thumbnail's: that is a fixed 7:5, while
                 // the mini carries the viewport's ratio so it stays a true,
                 // uncropped miniature.
-                className={`relative ${open
+                // Deliberately paints nothing. This box *snaps* between viewport
+                // and mini size on the `open` flip while the shell tweens, so a
+                // background here would appear at the destination instantly and
+                // the site would visibly scale toward it. The page colour lives
+                // on the shell, which is the element that actually moves.
+                //
+                // z-10 so the growing shell covers InfoPanel on the way out.
+                // InfoPanel pins itself with a transform while closing, and a
+                // transform paints in the positioned-descendants step — being a
+                // later sibling it would otherwise win and float the text over
+                // the restored site.
+                className={`relative z-10 ${open
                     ? "w-[10vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
                     : "w-screen h-dvh sm:h-screen"
                     }`}
@@ -286,43 +323,71 @@ export default function AppShell({ children }: { children: ReactNode }) {
                         : undefined
                 }
             >
-                {/* Unscaled, childless shadow layer. An outer box-shadow paints
-                    outside the border box, so it rings the miniature without
-                    covering it — and being unscaled, shadow-sm renders at its
-                    real size instead of shrinking with the site. */}
-                <div
-                    ref={shadowRef}
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-sm shadow-sm shadow-zinc-900/5 dark:shadow-zinc-400/5 opacity-0 pointer-events-none"
-                />
+                {/* The hover lift, matching a SliderItem visual. It has to be an
+                    inner box rather than the frame: apply() sizes the whole
+                    transition from frame.getBoundingClientRect(), which includes
+                    transforms, so a hover scale up there would corrupt every
+                    measurement taken while the pointer is over the miniature.
 
-                {/* h-dvh + overflow-hidden pins the shell to the viewport box.
-                    <main> outgrows the screen on short viewports (the mobile card
-                    is 90vw at aspect-4/5); body's overflow already hides that,
-                    but scaling would otherwise *render* it. Also clips the
-                    content to the compensated border radius.
+                    Only while open — closed, the frame is the whole viewport and
+                    this would scale the entire site on any hover.
 
-                    inert and pointer-events-none both: the mini state is an inert
-                    snapshot, and .browserslistrc allows Safari 15, where inert
-                    only landed in 15.5. */}
+                    The close button lives inside it so :hover and :active still
+                    resolve: the button covers the miniature, and neither
+                    pseudo-class reaches an element the pointer is not inside. */}
                 <div
-                    ref={shellRef}
-                    inert={open}
-                    className={`absolute top-0 left-0 w-screen h-dvh sm:h-screen overflow-hidden ${open ? "pointer-events-none" : ""
+                    className={`absolute inset-0 ${open
+                        ? "transition-transform duration-300 hover:scale-101 active:scale-100"
+                        : ""
                         }`}
-                    style={{ transformOrigin: "0 0" }}
                 >
-                    {children}
-                </div>
-
-                {open && (
-                    <button
-                        type="button"
-                        onClick={close}
-                        aria-label="Close information"
-                        className="absolute inset-0 z-10 cursor-pointer appearance-none bg-transparent border-none outline-none rounded-sm focus-visible:ring-1 focus-visible:ring-current"
+                    {/* Unscaled, childless shadow layer. An outer box-shadow paints
+                        outside the border box, so it rings the miniature without
+                        covering it — and being unscaled, shadow-sm renders at its
+                        real size instead of shrinking with the site. */}
+                    <div
+                        ref={shadowRef}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-sm shadow-sm shadow-neutral-900/5 dark:shadow-black/50 opacity-0 pointer-events-none"
                     />
-                )}
+
+                    {/* h-dvh + overflow-hidden pins the shell to the viewport box.
+                        <main> outgrows the screen on short viewports (the mobile card
+                        is 90vw at aspect-4/5); body's overflow already hides that,
+                        but scaling would otherwise *render* it. Also clips the
+                        content to the compensated border radius.
+
+                        inert and pointer-events-none both: the mini state is an inert
+                        snapshot, and .browserslistrc allows Safari 15, where inert
+                        only landed in 15.5.
+
+                        bg-background belongs here rather than on the frame: this is
+                        the element GSAP scales, so the page colour shrinks and grows
+                        with the content instead of waiting at the destination. It is
+                        also what makes the corners actually round — an element's own
+                        background is clipped by its own border-radius everywhere,
+                        whereas the rounded overflow clip alone had nothing opaque to
+                        bite on (Nav is transparent and the slider section's pb-5
+                        leaves the bottom edge empty), so the corners rendered square. */}
+                    <div
+                        ref={shellRef}
+                        inert={open}
+                        className={`absolute top-0 left-0 w-screen h-dvh sm:h-screen overflow-hidden bg-background ${open ? "pointer-events-none" : ""
+                            }`}
+                        style={{ transformOrigin: "0 0" }}
+                    >
+                        {children}
+                    </div>
+
+                    {open && (
+                        <button
+                            type="button"
+                            onClick={close}
+                            aria-label="Close information"
+                            className="absolute inset-0 z-10 cursor-pointer appearance-none bg-transparent border-none outline-none rounded-sm focus-visible:ring-1 focus-visible:ring-current"
+                        />
+                    )}
+                </div>
             </div>
 
             <InfoPanel />

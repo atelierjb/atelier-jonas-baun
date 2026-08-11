@@ -17,18 +17,20 @@ interface InfoContextValue {
     close: () => void;
     /**
      * Register a callback to run immediately *before* the open state flips.
+     * Returns an unsubscribe.
      *
      * AppShell uses it to measure the frame while it still holds its old
      * geometry, so the transform can animate from where the miniature visually
-     * was. React has no pre-commit hook, so the measurement has to be taken in
-     * the event handler — the same trick SliderItem.handleToggle uses when it
-     * calls Flip.getState before onToggle().
+     * was. InfoPanel uses it to measure its own box before the layout flip
+     * relocates it. React has no pre-commit hook, so the measurement has to be
+     * taken in the event handler — the same trick SliderItem.handleToggle uses
+     * when it calls Flip.getState before onToggle().
      *
      * It lives on the context rather than on the button so every way of
      * changing the state — the toggle, clicking the miniature, Escape — gets
      * the capture for free.
      */
-    registerCapture: (fn: () => void) => void;
+    registerCapture: (fn: () => void) => () => void;
 }
 
 const InfoContext = createContext<InfoContextValue | null>(null);
@@ -50,19 +52,29 @@ export function useInfo() {
  */
 export function InfoProvider({ children }: { children: ReactNode }) {
     const [open, setOpen] = useState(false);
-    const captureRef = useRef<(() => void) | null>(null);
+
+    // A set, not a single ref: both AppShell and InfoPanel need to measure
+    // themselves before the flip, and a last-one-wins ref would silently drop
+    // whichever registered first.
+    const capturesRef = useRef<Set<() => void>>(new Set());
 
     const registerCapture = useCallback((fn: () => void) => {
-        captureRef.current = fn;
+        const captures = capturesRef.current;
+        captures.add(fn);
+        return () => {
+            captures.delete(fn);
+        };
     }, []);
 
+    const runCaptures = () => capturesRef.current.forEach((fn) => fn());
+
     const toggle = useCallback(() => {
-        captureRef.current?.();
+        runCaptures();
         setOpen((o) => !o);
     }, []);
 
     const close = useCallback(() => {
-        captureRef.current?.();
+        runCaptures();
         setOpen(false);
     }, []);
 
