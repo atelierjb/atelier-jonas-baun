@@ -1,0 +1,83 @@
+import projects from "@/data/projects.json";
+import { SERVICES } from "@/data/services";
+import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+
+/**
+ * `/llms.txt` — the site in plain markdown, for a language model reading it.
+ *
+ * A route handler rather than a file in `public/`, for the same reason nothing
+ * else here hardcodes content twice: a static llms.txt is a copy of the site
+ * that silently stops being true the first time a project is added. This one is
+ * generated from `data/projects.json` and `data/services.ts`, so it cannot
+ * describe a portfolio the site does not have.
+ *
+ * The convention (llmstxt.org) is a proposal, not a standard, and no crawler is
+ * obliged to fetch it. It costs one file and it is the only artefact here that
+ * gets to state things in the order a reader needs them rather than the order
+ * the layout wants — so it is worth having even at a low hit rate.
+ *
+ * `force-static` because every input is baked in at build: this is prerendered
+ * to a flat file and served from the CDN like any other static asset.
+ */
+export const dynamic = "force-static";
+
+function body(): string {
+    const services = SERVICES.map(
+        (s) => `- **${s.title}** — ${s.description}`
+    ).join("\n");
+
+    const work = projects
+        .map((p) => {
+            const url = p.link?.url ? ` (${p.link.url})` : "";
+            const roles = p.tags.role.join(", ");
+            const stack = p.tags.stack.join(", ");
+            const desc =
+                p.description.trim().length > 20 ? `\n  ${p.description}` : "";
+            return `- **${p.title}** (${p.year})${url}${desc}\n  Deliverables: ${roles}${stack ? ` · Stack: ${stack}` : ""}`;
+        })
+        .join("\n\n");
+
+    return `# ${SITE_NAME}
+
+> ${SITE_DESCRIPTION}
+
+Atelier Jonas Baun is the independent practice of Jonas Baun, a design engineer
+based in Copenhagen, Denmark. The practice builds bespoke frontend and
+full-stack web solutions, with an emphasis on interaction, motion and the
+details that decide how a product feels to use.
+
+Jonas holds a master's degree from The Royal Danish Academy's School of Design
+and worked in design at e-Types, Playtype and Grilli Type before moving to
+development as a primary focus in 2024.
+
+## Services
+
+${services}
+
+## Selected work
+
+${work}
+
+## Stack
+
+React, Next.js, TypeScript, JavaScript, CSS, Tailwind CSS, GSAP,
+(Framer) Motion, Sanity, WordPress, Shopify Liquid, Figma,
+Adobe After Effects, Blender.
+
+## Contact
+
+- Email: ${CONTACT_EMAIL}
+- Website: ${SITE_URL}
+- Studio: c/o On Display, Tagensvej 94A, Copenhagen, Denmark
+- Availability: currently taking on new projects
+`;
+}
+
+export function GET() {
+    return new Response(body(), {
+        headers: {
+            "content-type": "text/plain; charset=utf-8",
+            "cache-control": "public, max-age=0, must-revalidate",
+        },
+    });
+}

@@ -1,44 +1,159 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------------------
+   Primitive tier — what the values ARE.
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+   This site is monochrome, so the primitive palette is Tailwind's own `neutral`
+   ramp rather than a bespoke one; `var(--color-neutral-*)` below resolves
+   against the variables v4 already emits. Nothing outside this file should
+   reference a numbered step directly — the semantic tier is the public API.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --page: #ffffff;
+
+  --surface: var(--color-neutral-100);
+  --chip: var(--color-neutral-200);
+  --chip-hover: var(--color-neutral-300);
+
+  --foreground: var(--color-neutral-900);
+  --muted: var(--color-neutral-500);
+  --chip-foreground: var(--color-neutral-800);
+  --hover: var(--color-neutral-500);
+
+  /* The toggle glyph where it sits over playing video (a closed "full" card),
+     so it can't follow the colour scheme. */
+  --on-media: #ffffff;
+
+  /* The tint the card lift is drawn in. Barely-there ink in light mode; near
+     -opaque black in dark, where a light shadow would read as a glow. */
+  --shadow-tint: color-mix(in oklab, var(--color-neutral-900) 5%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #0a0a0a;
+
+    --surface: var(--color-neutral-900);
+    --chip: var(--color-neutral-700);
+    --chip-hover: var(--color-neutral-600);
+
+    --foreground: var(--color-neutral-200);
+    --muted: var(--color-neutral-400);
+    --chip-foreground: var(--color-neutral-200);
+    --hover: var(--color-neutral-400);
+
+    --shadow-tint: color-mix(in oklab, #000 50%, transparent);
   }
 }
 
-html,
-body {
-  overflow: hidden;
-  overscroll-behavior: none;
+/* ---------------------------------------------------------------------------
+   Semantic tier — what the values DO. `inline` is required: without it the
+   values are resolved at build time and the dark-scheme override never lands.
+   --------------------------------------------------------------------------- */
+
+@theme inline {
+  /* Surfaces. `page` is the shell — the colour that scales with the site.
+     `surface` is the card and the info backdrop: darker than the page in
+     light mode, lighter in dark, which is why it isn't named "raised". */
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-chip: var(--chip);
+  --color-chip-hover: var(--chip-hover);
+
+  /* Text */
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-chip-foreground: var(--chip-foreground);
+  --color-hover: var(--hover);
+  --color-on-media: var(--on-media);
+
+  /* The lift shared by a contained project visual and the info miniature — the
+     same object at two sizes, so one pair of tokens. Geometry is Tailwind's
+     shadow-sm/shadow-md; only the tint is ours, which is why they're spelled
+     out here rather than composed from `shadow-sm shadow-<colour>`. */
+  --shadow-card: 0 1px 3px 0 var(--shadow-tint), 0 1px 2px -1px var(--shadow-tint);
+  --shadow-card-hover: 0 4px 6px -1px var(--shadow-tint), 0 2px 4px -2px var(--shadow-tint);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@theme {
+  /* Type. Tracking rides on the size token so the two can't drift apart; the
+     scale is small enough that one class per role is the whole decision.
+
+     --text-label carries no line-height on purpose. These 9px labels sit inside
+     a `text-body` parent and inherit its unitless ratio; pinning one here would
+     re-space every label stack for no design reason. */
+  --text-label: 9px;
+  --text-label--letter-spacing: 0.1em;
+
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.3;
+  --text-body--letter-spacing: -0.01em;
+
+  --text-heading: 0.875rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.01em;
+
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.2;
+
+  /* Radius. `card` is shared by the project card visual, the open thumbnail and
+     the info miniature — they read as the same object at different sizes, so
+     they must move together. NOTE: AppShell mirrors this value as `RADIUS = 4`
+     in JS to compensate the miniature's scale; keep the two in sync. */
+  --radius-card: 4px;
+  --radius-chip: 2px;
+
+  /* The shape a project visual is presented in, whether it's the open thumbnail
+     or a contained card's padded visual. Distinct from the *card* ratios, which
+     are viewport-driven and used once each. */
+  --aspect-thumb: 7 / 5;
+
+  /* Motion. The CSS-side ease for press feedback. GSAP's own eases are named
+     strings in the components and are documented in DESIGN.md. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.no-ligatures {
-  font-variant-ligatures: none !important;
+@layer base {
+
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-foreground);
+  }
+
+  ::selection {
+    background-color: #0000ff;
+    color: #ffffff;
+  }
+
+  ::-moz-selection {
+    background-color: #0000ff;
+    color: #ffffff;
+  }
 }
 
-/* custom selection colors: */
-::selection {
-  background-color: rgb(0, 0, 255);
-  color: rgb(255, 255, 255);
+/* The office address renders as a list of proper nouns where the font's default
+   ligatures misread. Scoped to that block; a real utility rather than a bare
+   class so it sorts against other utilities on its own. */
+@utility no-ligatures {
+  font-variant-ligatures: none;
 }
 
-::-moz-selection {
-  background-color: rgb(0, 0, 255);
-  color: rgb(255, 255, 255);
+/* The info view's scroll root is the only scrolling container on the site —
+   everything else is clipped by the `overflow: hidden` on html/body above. A
+   bar there would sit against the miniature and read as chrome the rest of the
+   page never shows, so it scrolls without one. Two declarations because no
+   single property covers both engines; neither disables the scrolling itself. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

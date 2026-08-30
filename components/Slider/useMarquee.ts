@@ -1,18 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Draggable, InertiaPlugin } from "gsap/all";
-import SliderItem from "./SliderItem";
-import { useInfo } from "./InfoContext";
+import { useInfo } from "../InfoContext";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
-import projects from "../data/projects.json";
+import { deltaToCenter, nearestChildDelta, scrubTween, timeDelta } from "./scrub";
 
 if (typeof window !== "undefined") {
     gsap.registerPlugin(Draggable, InertiaPlugin);
 }
 
-export default function Slider() {
+/**
+ * The marquee mechanism, whole.
+ *
+ * This is one concern rather than several sharing a scope, which is why it moved
+ * out as a hook rather than being split further: auto-play, drag, wheel and the
+ * open/close snap are not four behaviours, they are four *inputs* to a single
+ * infinite tween, and every one of them does the same thing — convert a pixel
+ * delta into a time delta and add it to `tl.totalTime()`:
+ *
+ *     p = (deltaX / loopLength) * tl.duration()
+ *
+ * They share `timelineRef`, `loopLengthRef` and `snapTweenRef` because they are
+ * all writing to the same playhead. Separating them would mean handing three
+ * mutable refs across a boundary, which is the coupling made worse, not better.
+ *
+ * State that GSAP callbacks read is mirrored into refs (`activeIndexRef`,
+ * `isInteractingRef`) — the callbacks are created once and would otherwise close
+ * over the values from the render that made them.
+ *
+ * Returns the two refs the markup must attach, the tripled item list, and the
+ * handlers the section binds. See CLAUDE.md for the surrounding architecture.
+ */
+export function useMarquee<T extends { id: number }>(projects: T[]) {
     const { open: infoOpen } = useInfo();
     const containerRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
@@ -31,7 +52,6 @@ export default function Slider() {
     const snapToNearestCenterRef = useRef<(() => void) | null>(null);
     const loopLengthRef = useRef<number>(0);
     const [isClient, setIsClient] = useState(false);
-    const [orderedProjects, setOrderedProjects] = useState(projects);
 
     useEffect(() => {
         setIsClient(true);
@@ -41,59 +61,20 @@ export default function Slider() {
         snapToNearestCenterRef.current = () => {
             if (typeof window === "undefined" || window.innerWidth >= 768 || activeIndex !== null || !trackRef.current || !timelineRef.current || !containerRef.current) return;
 
-            let minDistance = Infinity;
-            let bestDeltaX = 0;
+            const nearest = nearestChildDelta(containerRef.current, trackRef.current);
 
-            const containerRect = containerRef.current.getBoundingClientRect();
-            const containerCenter = containerRect.left + containerRect.width / 2;
+            // 2px dead zone: below that it is already centred, and snapping
+            // would only fight the user's last pixel of drag.
+            if (!nearest || nearest.distance <= 2) return;
 
-            const items = Array.from(trackRef.current.children) as HTMLElement[];
+            const tl = timelineRef.current;
+            const p = timeDelta(tl, nearest.deltaX, loopLengthRef.current);
 
-            items.forEach((item) => {
-                const itemRect = item.getBoundingClientRect();
-                const itemCenter = itemRect.left + itemRect.width / 2;
-                const distance = Math.abs(containerCenter - itemCenter);
-
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    bestDeltaX = containerCenter - itemCenter;
-                }
+            snapTweenRef.current?.kill();
+            snapTweenRef.current = scrubTween(tl, tl.totalTime() - p, {
+                duration: 0.4,
+                ease: "power2.out",
             });
-
-            if (minDistance < Infinity && minDistance > 2) {
-                // Determine future center via delta
-                const tl = timelineRef.current;
-                const loopLength = loopLengthRef.current;
-                const p = (bestDeltaX / loopLength) * tl.duration();
-
-                // Update the center index manually based on the target time
-                const itemsList = Array.from(trackRef.current.children) as HTMLElement[];
-                let closestDist = Infinity;
-                itemsList.forEach((item) => {
-                    const r = item.getBoundingClientRect();
-                    const c = r.left + r.width / 2;
-                    // We simply add bestDeltaX as that's the distance the container will travel
-                    const d = Math.abs(containerCenter - (c + bestDeltaX));
-                    if (d < closestDist) {
-                        closestDist = d;
-                    }
-                });
-
-                const proxy = { time: tl.totalTime() };
-
-                if (snapTweenRef.current) {
-                    snapTweenRef.current.kill();
-                }
-
-                snapTweenRef.current = gsap.to(proxy, {
-                    time: tl.totalTime() - p,
-                    duration: 0.4,
-                    ease: "power2.out",
-                    onUpdate: () => {
-                        tl.totalTime(proxy.time);
-                    }
-                });
-            }
         };
     }, [activeIndex]);
 
@@ -158,30 +139,14 @@ export default function Slider() {
             if (typeof window !== "undefined" && window.innerWidth < 768 && trackRef.current && timelineRef.current && containerRef.current) {
                 const item = trackRef.current.children[index] as HTMLElement;
                 if (item) {
-                    const containerRect = containerRef.current.getBoundingClientRect();
-                    const itemRect = item.getBoundingClientRect();
-
-                    const itemCenter = itemRect.left + itemRect.width / 2;
-                    const containerCenter = containerRect.left + containerRect.width / 2;
-                    const deltaX = containerCenter - itemCenter;
-
                     const tl = timelineRef.current;
-                    const loopLength = loopLengthRef.current;
-                    const p = (deltaX / loopLength) * tl.duration();
+                    const deltaX = deltaToCenter(containerRef.current, item);
+                    const p = timeDelta(tl, deltaX, loopLengthRef.current);
 
-                    const proxy = { time: tl.totalTime() };
-
-                    if (snapTweenRef.current) {
-                        snapTweenRef.current.kill();
-                    }
-
-                    snapTweenRef.current = gsap.to(proxy, {
-                        time: tl.totalTime() - p,
+                    snapTweenRef.current?.kill();
+                    snapTweenRef.current = scrubTween(tl, tl.totalTime() - p, {
                         duration: 0.6,
                         ease: "expo.out",
-                        onUpdate: () => {
-                            tl.totalTime(proxy.time);
-                        }
                     });
                 }
             }
@@ -231,10 +196,8 @@ export default function Slider() {
                     if (snapTweenRef.current) snapTweenRef.current.kill();
                 },
                 onDrag: function () {
-                    if (snapTweenRef.current) snapTweenRef.current.kill();
-                    const time = tl.totalTime();
-                    const p = (this.deltaX / loopLength) * tl.duration();
-                    tl.totalTime(time - p);
+                    snapTweenRef.current?.kill();
+                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLength));
                     // Reset timer on drag
                     if (timeoutRef.current) clearTimeout(timeoutRef.current);
                 },
@@ -256,9 +219,7 @@ export default function Slider() {
                     playMarquee();
                 },
                 onThrowUpdate: function () {
-                    const time = tl.totalTime();
-                    const p = (this.deltaX / loopLength) * tl.duration();
-                    tl.totalTime(time - p);
+                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLength));
                 },
                 onThrowComplete: () => {
                     isInteractingRef.current = false;
@@ -291,7 +252,7 @@ export default function Slider() {
             ctx.revert();
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
-    }, [isClient, playMarquee, pauseMarquee, orderedProjects]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [isClient, playMarquee, pauseMarquee, projects]);
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
@@ -300,6 +261,16 @@ export default function Slider() {
             // *before* preventDefault, or the info panel's own scroll container
             // never receives the event and can't be scrolled with a trackpad.
             if (infoOpen) return;
+
+            // Zoom is not ours to take. Browser zoom — ctrl+wheel, and the
+            // trackpad pinch that Chrome and Safari synthesise as a ctrl+wheel
+            // event — arrives here as an ordinary cancelable WheelEvent, and
+            // this listener is on `window` with `{ passive: false }`. Without
+            // this guard, preventDefault below would kill zoom across the entire
+            // page and scrub the marquee instead: a WCAG 1.4.4 failure, and the
+            // reason it has to come *before* preventDefault rather than merely
+            // before the scrub. metaKey for the Firefox/macOS binding.
+            if (e.ctrlKey || e.metaKey) return;
 
             // The slider owns the wheel across the whole viewport: prevent the
             // page from scrolling, rubber-banding, or triggering swipe-to-go-back.
@@ -318,14 +289,13 @@ export default function Slider() {
 
             if (loopLength === 0) return;
 
-            if (snapTweenRef.current) snapTweenRef.current.kill();
+            snapTweenRef.current?.kill();
             resetInactivityTimer();
 
+            // The one input that adds rather than subtracts: a downward /
+            // rightward scroll advances the marquee the way a leftward drag does.
             const tl = timelineRef.current;
-            const time = tl.totalTime();
-            const p = (delta / loopLength) * tl.duration();
-
-            tl.totalTime(time + p);
+            tl.totalTime(tl.totalTime() + timeDelta(tl, delta, loopLength));
 
             if (wheelTimeoutRef.current) clearTimeout(wheelTimeoutRef.current);
             wheelTimeoutRef.current = setTimeout(() => {
@@ -354,29 +324,15 @@ export default function Slider() {
         }
     }, [infoOpen, pauseMarquee, playMarquee]);
 
-    const displayItems = [...orderedProjects, ...orderedProjects, ...orderedProjects];
+    // Tripled so the seamless wrap has identical content either side of the seam.
+    const items = [...projects, ...projects, ...projects];
 
-    return (
-        <section
-            id="slider-section"
-            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing opacity-0"
-            ref={containerRef}
-
-            onMouseMove={resetInactivityTimer}
-        >
-            <div
-                ref={trackRef}
-                className="flex whitespace-nowrap gap-2 w-max"
-            >
-                {displayItems.map((project, index) => (
-                    <SliderItem
-                        key={`${project.id}-${index}`}
-                        project={project}
-                        isOpen={activeIndex === index}
-                        onToggle={() => handleItemToggle(index)}
-                    />
-                ))}
-            </div>
-        </section>
-    );
+    return {
+        containerRef,
+        trackRef,
+        items,
+        activeIndex,
+        handleItemToggle,
+        resetInactivityTimer,
+    };
 }

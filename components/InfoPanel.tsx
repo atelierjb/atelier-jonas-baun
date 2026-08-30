@@ -5,6 +5,15 @@ import gsap from "gsap";
 import { useInfo } from "./InfoContext";
 import ServicesAccordion from "./ServicesAccordion";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
+import Field from "./ui/Field";
+import TextLink from "./ui/TextLink";
+
+const LINKS = [
+    { label: "Mail", href: "mailto:atelier@jonasbaun.com" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/jonasbaun" },
+    { label: "Instagram", href: "https://www.instagram.com/jonasbaun" },
+    { label: "GitHub", href: "https://github.com/atelierjb" },
+] as const;
 
 /**
  * The info text. A flow sibling of the miniature inside AppShell's scroll root,
@@ -150,185 +159,106 @@ export default function InfoPanel() {
             // Columns 3-4 of AppShell's 4-column grid on md, leaving column 2
             // as a gutter between the miniature and the text. Stacked below the
             // miniature on mobile, where the two scroll together.
-            className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-neutral-900 dark:text-neutral-200"
+            className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-foreground"
         >
-            <div className="flex flex-col gap-6 text-sm/[1.3] tracking-[-0.005em]">
-                <div className="flex flex-col text-lg/[1.2] -mt-0.5">
-                    <p
-                        className="sm:max-w-[80%] indent-8 text-pretty"
-                    >
-                        Jonas Baun is a frontend developer, who thrives at the intersection of design and technology. He excels at turning design concepts into pixel-perfect frontend user experiences.
+            <div className="relative flex flex-col gap-6 text-body sm:max-w-[90%] min-h-[calc(100svh-2.5rem)]">
+                <div className="flex flex-col text-lead indent-5 text-pretty -mt-0.5 mb-2">
+                    {/* <p>
+                        Hey! 👋 I’m a design engineer. I build bespoke frontend and full-stack web solutions, then take them past merely implemented into a cohesive experience.
+                    </p> */}
+                    <p>
+                        Atelier Jonas Baun is the independent practice of, you guessed it, me Jonas Baun! I build bespoke frontend and full-stack web solutions, then take them past merely implemented into a cohesive experience.
                     </p>
-                    <p
-                        className="sm:max-w-[80%] indent-8 text-pretty"
-                    >
-                        Every project emphasises precise attention to detail, while focusing on high performance and smooth usability.
+                    <p>
+                        Simplicity has always been at the core of my practice, being intentional about what’s essential in order to achieve clarity. It isn’t just an aesthetic preference. I apply it the same way to a layout and to a component’s interactions: everything has to earn its place.
                     </p>
-                    <p
-                        className="sm:max-w-[80%] indent-8 text-pretty"
-                    >
-                        Simplicity has always been the core of Jonas’ practice; always striving to be intentional about what’s essential in order to achieve clarity.
-                    </p>
-                    <p
-                        className="sm:max-w-[80%] indent-8 text-pretty"
-                    >
-                        This philosophy doesn’t just translate to an aesthetic preference, but reveals the mindset for how Jonas approach his work across development and interactions.
+                    <p>
+                        My foundation as a designer gives me an intuition for more than how a design looks: it’s knowing which easing curve makes an interaction feel right, and caring enough to adjust it until it does.
                     </p>
                 </div>
-                <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
-                        Contact
-                    </p>
-                    <a
-                        href="mailto:atelier@jonasbaun.com"
-                        className="w-fit text-lg/[1.2] hover:text-neutral-400 dark:hover:text-neutral-400 transition-colors"
-                    >
-                        atelier@jonasbaun.com
-                    </a>
-                </div>
-                <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
-                        Services
-                    </p>
-                    <ServicesAccordion />
-                </div>
-                <div className="flex flex-col gap-2 sm:max-w-[80%]">
-                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
-                        Technologies
-                    </p>
-                    <div className="flex flex-wrap gap-1">
 
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                React
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Next.js
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                HTML5
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                CSS
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                JavaScript
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                TypeScript
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                WordPress
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Shopify Liquid
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Sanity
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Prismic
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Tailwind CSS
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                GSAP
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Motion
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Figma
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                Blender
-                            </p>
-                        </div>
-                        <div
-                            className="flex w-fit h-fit justify-center items-center px-[8px] py-[4px] rounded-xs bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200"
-                        >
-                            <p className="text-[9px] tracking-widest uppercase text-nowrap">
-                                After Effects
-                            </p>
-                        </div>
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-8">
+                    <Field label="Services">
+                        <ServicesAccordion />
+                    </Field>
 
+                    <Field label="Contact">
+                        <div className="flex flex-col gap-2">
+                            <p className="indent-5">
+                                Currently taking on new projects. Feel free to reach out at:{" "}
+                                <TextLink href="mailto:atelier@jonasbaun.com" external={false}>
+                                    atelier@jonasbaun.com
+                                </TextLink>
+                            </p>
+                        </div>
+                    </Field>
+
+                    {/* <Field label="Collaborators">
+                        <p className="w-fit indent-5 align-top">
+                            On Display, OFF.group, RICH&HANC&BOBB, eTypes, Playtype, Grilli Type, William Becker, Kunde&Co, Den Frie Udstillingsbygning, ARENSBAK™, Paw Poulsen, Hey Jack Studio
+                        </p>
+                    </Field> */}
+
+
+
+                    <Field label="Experience">
+                        <div>
+                            <p className="w-fit indent-5">
+                                I hold a master&apos;s degree from The Royal Danish Academy&apos;s School of Design, and have worked in design at e-Types, Playtype and Grilli Type.
+                            </p>
+                            <p className="w-fit indent-5">
+                                Technology ran alongside it the whole time: I taught myself to build the things I designed, and since 2024 that&apos;s been my primary focus.
+                            </p>
+                        </div>
+                    </Field>
+
+                    <Field label="Stack">
+                        {/* Parked: the same list as chips rather than prose.
+                            <div className="flex flex-wrap gap-1 col-span-2">
+                                {STACK.map((name) => <Tag key={name}>{name}</Tag>)}
+                            </div> */}
+                        <p className="indent-5">
+                            React, Next.js, TypeScript, JavaScript, CSS, Tailwind CSS, GSAP, (Framer) Motion, Sanity, WordPress, Shopify Liquid, Figma, Adobe After Effects, Blender.
+                        </p>
+                    </Field>
+
+                    {/* <Field label="Mentions">
+                        <p className="w-fit indent-5">
+                            My work has been featured in Slanted, PAGE, The Brand Identity, Collide24, Klikkentheke and Daily Delights.
+                        </p>
+                    </Field> */}
+
+
+
+                    <div className="xl:col-span-2 grid grid-cols-2 gap-x-5 mb-10">
+                        <Field label="Links">
+                            <ul className="indent-5">
+                                {LINKS.map((link) => (
+                                    <li key={link.label}>
+                                        <TextLink
+                                            href={link.href}
+                                            external={!link.href.startsWith("mailto:")}
+                                        >
+                                            ↳ {link.label}
+                                        </TextLink>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Field>
+
+                        <Field label="Office">
+                            {/* no-ligatures: the font's default ligatures misread
+                                across these proper nouns. */}
+                            <ul className="w-fit no-ligatures indent-5">
+                                <li className="">c/o On Display</li>
+                                <li>Tagensvej 94A</li>
+                                <li>Copenhagen</li>
+                                <li>Denmark</li>
+                            </ul>
+                        </Field>
                     </div>
                 </div>
-                <div className="flex flex-col gap-1">
-                    <p className="text-[9px] uppercase tracking-widest text-neutral-600 dark:text-neutral-400">
-                        Office
-                    </p>
-                    <p
-                        className="w-fit no-ligatures"
-                    >
-                        c/o On Display
-                        <br />
-                        Tagensvej 94A
-                        <br />
-                        Copenhagen
-                        <br />
-                        Denmark
-                    </p>
-                </div>
+                <p className="pt-8 lg:absolute lg:bottom-0 lg:pt-0">© 2026 Atelier Jonas Baun. All rights reserved.</p>
             </div>
         </div>
     );

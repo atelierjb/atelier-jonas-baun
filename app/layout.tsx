@@ -6,6 +6,9 @@ import AppShell from "@/components/AppShell";
 import InfoToggle from "@/components/InfoToggle";
 import { InfoProvider } from "@/components/InfoContext";
 import Script from "next/script";
+import { bunnyZone } from "@/lib/bunny";
+import StructuredData from "@/components/StructuredData";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 const ftKunst = localFont({
   src: "./fonts/FTKunstGrotesk-Bold.woff2",
@@ -14,12 +17,18 @@ const ftKunst = localFont({
   weight: "700",
 })
 
-const title = "© Atelier Jonas Baun – Design & Development";
-const description =
-  "Atelier Jonas Baun is an independent design and development practice based in Copenhagen, Denmark.";
+// The leading "©" is gone on purpose. A <title> opens with the characters a
+// search result and a browser tab have the least room for, and a copyright
+// symbol spends them saying nothing; the location earns them instead. The
+// visible wordmark in Nav still carries the ©.
+const title = SITE_TITLE;
+const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jonasbaun.com"),
+  // `www`, matching the host that actually serves — the apex 307s here, so a
+  // canonical naming the apex points at a redirect rather than a page. Single
+  // source in lib/site.ts.
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   alternates: {
@@ -27,8 +36,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://jonasbaun.com",
-    siteName: "Atelier Jonas Baun",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     title,
     description,
     locale: "en_US",
@@ -48,8 +57,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://vz-4a5cdc65-e19.b-cdn.net" />
-        <link rel="dns-prefetch" href="https://vz-4a5cdc65-e19.b-cdn.net" />
+        {/* Posters are requested on first paint, so the handshake is worth
+            pre-warming. Host comes from lib/bunny.ts — the zone is configured
+            in one place and every media URL is derived from it. */}
+        <link rel="preconnect" href={`https://${bunnyZone()}`} />
+        <link rel="dns-prefetch" href={`https://${bunnyZone()}`} />
       </head>
       <body
         className={`${ftKunst.className} antialiased`}
@@ -66,8 +78,11 @@ export default function RootLayout({
           </AppShell>
           <InfoToggle />
         </InfoProvider>
+        <StructuredData />
         <Script async src="https://plausible.io/js/pa-KtlLGX0AQ8a8IJ5L-KADa.js" />
-        <Script>
+        {/* id is required on an inline next/script — it is the key Next uses to
+            avoid re-executing the snippet on navigation. */}
+        <Script id="plausible-init">
           {`window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
           plausible.init()`}
         </Script>

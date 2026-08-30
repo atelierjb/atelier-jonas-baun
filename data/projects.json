@@ -12,7 +12,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/0bf39825-f58a-40ee-8c5c-8189fef6c9dc/play_720p.mp4"
+        "guid": "0bf39825-f58a-40ee-8c5c-8189fef6c9dc"
       }
     ],
     "collaborator": {
@@ -22,7 +22,7 @@
     },
     "tags": {
       "role": [
-        "Development",
+        "Web Development",
         "Interactions"
       ],
       "stack": [
@@ -46,7 +46,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/27d9a13c-b604-40e3-b565-09b754efdd59/play_720p.mp4"
+        "guid": "27d9a13c-b604-40e3-b565-09b754efdd59"
       }
     ],
     "collaborator": {
@@ -58,7 +58,7 @@
       "role": [
         "Design",
         "Interactions",
-        "Development"
+        "Web Development"
       ],
       "stack": [
         "Next.js",
@@ -81,7 +81,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/89e2c417-378a-417c-a62e-e244af737bb6/play_720p.mp4"
+        "guid": "89e2c417-378a-417c-a62e-e244af737bb6"
       }
     ],
     "collaborator": {
@@ -91,7 +91,7 @@
     },
     "tags": {
       "role": [
-        "Development"
+        "Web Development"
       ],
       "stack": [
         "WordPress",
@@ -114,7 +114,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/9ec15529-8838-441e-a7d0-26ed72cfed6f/play_720p.mp4"
+        "guid": "9ec15529-8838-441e-a7d0-26ed72cfed6f"
       }
     ],
     "collaborator": {
@@ -146,7 +146,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/b875840c-bfc1-4180-af50-dd657bef3fe7/play_720p.mp4"
+        "guid": "b875840c-bfc1-4180-af50-dd657bef3fe7"
       }
     ],
     "collaborator": {
@@ -156,7 +156,7 @@
     },
     "tags": {
       "role": [
-        "Development",
+        "Web Development",
         "Design"
       ],
       "stack": [
@@ -184,7 +184,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/8d5e3242-b105-4f65-89cb-64a59e562dc1/play_720p.mp4"
+        "guid": "8d5e3242-b105-4f65-89cb-64a59e562dc1"
       }
     ],
     "collaborator": {
@@ -194,7 +194,7 @@
     },
     "tags": {
       "role": [
-        "Development",
+        "Web Development",
         "Interactions"
       ],
       "stack": [
@@ -223,7 +223,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/dc3e51a1-4b88-46b9-93e4-b6396765796d/play_720p.mp4"
+        "guid": "dc3e51a1-4b88-46b9-93e4-b6396765796d"
       }
     ],
     "collaborator": {
@@ -234,7 +234,7 @@
     "tags": {
       "role": [
         "Design",
-        "Development"
+        "Web Development"
       ],
       "stack": [
         "SvelteKit",
@@ -257,13 +257,13 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/9596ed8e-0db6-4ddf-bf19-de74c0397857/play_720p.mp4"
+        "guid": "9596ed8e-0db6-4ddf-bf19-de74c0397857"
       }
     ],
     "collaborator": {},
     "tags": {
       "role": [
-        "Development",
+        "Web Development",
         "Design"
       ],
       "stack": [
@@ -292,7 +292,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/dafd5fac-6e8c-412a-b811-7f36ea8d90c1/play_720p.mp4"
+        "guid": "dafd5fac-6e8c-412a-b811-7f36ea8d90c1"
       }
     ],
     "collaborator": {
@@ -302,10 +302,12 @@
     },
     "tags": {
       "role": [
-        "Development"
+        "Web Development",
+        "Custom Shopify Theme"
       ],
       "stack": [
-        "Shopify Liquid"
+        "Shopify Liquid",
+        "GSAP"
       ]
     },
     "features": [],
@@ -324,7 +326,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/843a71fe-1051-42bc-8a44-4a17c33a5ff2/play_720p.mp4"
+        "guid": "843a71fe-1051-42bc-8a44-4a17c33a5ff2"
       }
     ],
     "collaborator": {
@@ -334,7 +336,7 @@
     },
     "tags": {
       "role": [
-        "Development",
+        "Web Development",
         "Interactions"
       ],
       "stack": [
@@ -359,7 +361,7 @@
     "visuals": [
       {
         "type": "video",
-        "src": "https://vz-4a5cdc65-e19.b-cdn.net/bb369e18-9201-4083-9916-df22327fdffb/play_720p.mp4"
+        "guid": "bb369e18-9201-4083-9916-df22327fdffb"
       }
     ],
     "collaborator": {
@@ -369,7 +371,7 @@
     },
     "tags": {
       "role": [
-        "Development"
+        "Web Development"
       ],
       "stack": [
         "WordPress",

@@ -3,65 +3,42 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
+import { PlusIcon } from "./ui/icons";
+import { SERVICES, type Service } from "@/data/services";
 
-interface Service {
-    id: string;
-    title: string;
-    description: string;
-}
-
-// Placeholder copy — replace the descriptions, the structure is what matters.
-const SERVICES: Service[] = [
-    {
-        id: "web-development",
-        title: "Web Development",
-        description:
-            "We offer bespoke development services for projects of any size and complexity, covering everything from frontend and backend development to deployment, support, and maintenance.",
-    },
-    {
-        id: "digital-concepts",
-        title: "Digital Concepts",
-        description:
-            "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    },
-    {
-        id: "interaction-design",
-        title: "Interaction Design",
-        description:
-            "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-    },
-    {
-        id: "consulting",
-        title: "Consulting",
-        description:
-            "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-    },
-];
 
 /**
- * The Services list in the info panel, as a single-open accordion.
+ * The Services list in the info panel.
  *
- * Single-open rather than independent toggles: the panel already scrolls on
- * mobile, and letting every description stand open at once makes the column
- * grow without bound. Collapsing the previous item also gives the reveal a
- * clear focus — one description on screen at a time.
+ * Items open independently — opening one never closes another, so two
+ * descriptions can be read against each other. The parent owns nothing but the
+ * set of open ids; each item animates itself from its own `expanded` prop, so
+ * the number of open items is not something the motion has to know about.
  */
 export default function ServicesAccordion() {
-    const [openId, setOpenId] = useState<string | null>(null);
+    const [openIds, setOpenIds] = useState<Set<string>>(new Set());
 
     return (
         // Not w-fit: a fit-content list sizes to the longest *title*, which
         // would force every description to wrap at that measure.
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-1.5 pl-0.5 col-span-2">
             {SERVICES.map((service) => (
                 <AccordionItem
                     key={service.id}
                     service={service}
-                    expanded={openId === service.id}
+                    expanded={openIds.has(service.id)}
+                    // A fresh Set each time, never a mutation of `cur` —
+                    // React compares by identity, and an in-place add would
+                    // be the same object, so nothing would re-render.
                     onToggle={() =>
-                        setOpenId((cur) =>
-                            cur === service.id ? null : service.id,
-                        )
+                        setOpenIds((cur) => {
+                            const next = new Set(cur);
+                            // delete() reports whether it removed anything, so
+                            // the one call both closes an open item and
+                            // identifies a closed one.
+                            if (!next.delete(service.id)) next.add(service.id);
+                            return next;
+                        })
                     }
                 />
             ))}
@@ -197,7 +174,7 @@ function AccordionItem({
                 // never its descendants, so a plain active: on the svg would
                 // ignore clicks that land on the title. The row itself no longer
                 // scales — see the icon below.
-                className="group flex items-center gap-2 w-fit text-left cursor-pointer appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current text-lg/[1.2]"
+                className="group flex items-center gap-2.75 w-fit text-left cursor-pointer appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current text-lg xl:text-sm"
             >
                 {/* The press scale lives on this wrapper, not on the svg. GSAP
                     writes `translate: none; rotate: none; scale: none` inline on
@@ -207,29 +184,8 @@ function AccordionItem({
                     ever win. The wrapper is untouched by GSAP, so its scale is
                     free, and a parent scale composes with the child's rotation
                     exactly as if they were on one element. */}
-                <span className="inline-flex shrink-0 group-active:scale-95 transition-[scale] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-active:duration-75 motion-reduce:transition-none">
-                    <svg
-                        ref={iconRef}
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        viewBox="5 5 14 14"
-                        // stroke-width is in viewBox units, so it renders scaled by
-                        // width/viewBox. At 14 on a 14-unit box that factor is 1, so
-                        // this number *is* the rendered px — and 1.9286 is what the
-                        // other two pluses paint (1.5 at 18/14). Keeping it means the
-                        // plus gets smaller without getting lighter.
-                        strokeWidth="1.9286"
-                        strokeLinecap="square"
-                        strokeLinejoin="round"
-                        fill="none"
-                        stroke="currentColor"
-                        className="overflow-visible"
-                    >
-                        <path d="M5 12h14"></path>
-                        <path d="M12 5v14"></path>
-                    </svg>
+                <span className="inline-flex shrink-0 group-active:scale-95 transition-[scale] duration-150 ease-out-expo group-active:duration-75 motion-reduce:transition-none">
+                    <PlusIcon size={9} ref={iconRef} />
                 </span>
                 {service.title}
             </button>
@@ -246,14 +202,14 @@ function AccordionItem({
                 role="region"
                 aria-labelledby={buttonId}
                 inert={!expanded}
-                className="h-0 overflow-hidden pl-5.5"
+                className="h-0 overflow-hidden"
             >
                 {/* Same measure as the intro paragraphs and the technologies
                     block, so the descriptions do not run wider than every
                     other prose block in the panel. */}
                 <p
                     ref={textRef}
-                    className="sm:max-w-[80%] text-pretty mt-1 mb-2"
+                    className="text-pretty mt-1 mb-2 indent-5"
                 >
                     {service.description}
                 </p>

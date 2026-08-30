@@ -13,7 +13,12 @@ import { useInfo } from "./InfoContext";
 import InfoPanel from "./InfoPanel";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 
-/** Tailwind v4 `rounded-sm` = 0.25rem. Matches the open SliderItem thumbnail. */
+/**
+ * Mirrors `--radius-card` in globals.css, which the open SliderItem thumbnail
+ * and this miniature both use. It stays a number here because the value gets
+ * divided by the live scale to compensate the transform (see below), so it can
+ * not be expressed as a class — keep the two in sync by hand.
+ */
 const RADIUS = 4;
 
 /**
@@ -125,7 +130,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
             // ResizeObserver fires an initial callback the moment observe() is
             // called, not only on a real resize. Without this guard it lands one
             // frame into the opening tween and kills it.
-            const signature = `${open}|${next.width}|${next.height}`;
+            //
+            // `window.innerWidth` is in here because `toScale` is divided by it.
+            // Above 778px the frame's width is pinned — min(90vw,700px) caps —
+            // so a corner-drag that happens to preserve the viewport's aspect
+            // ratio leaves both `next` dimensions untouched while the divisor
+            // moves. Keyed on the frame alone, that resize would early-return
+            // and the miniature would hold a stale scale, stopping being a 1:1
+            // miniature until some later, non-proportional resize.
+            const signature = `${open}|${next.width}|${next.height}|${window.innerWidth}`;
             if (!animate && lastFitRef.current === signature) return;
             lastFitRef.current = signature;
 
@@ -262,9 +275,36 @@ export default function AppShell({ children }: { children: ReactNode }) {
         };
     }, [open, apply]);
 
+    // Put focus in the scroll root when the panel opens.
+    //
+    // The button that opens it is deliberately *outside* this container —
+    // InfoToggle can't live inside the scaled shell — and `html, body` are
+    // `overflow: hidden`, so the document has no scroller of its own. Leaving
+    // focus on the toggle therefore means PageDown and the arrow keys address a
+    // scroller that cannot scroll: the panel reads as frozen until the user
+    // happens to tab into it. preventScroll so this can't fight the opening
+    // tween.
+    useEffect(() => {
+        const scrollRoot = scrollRootRef.current;
+        if (!scrollRoot) return;
+
+        if (open) {
+            scrollRoot.focus({ preventScroll: true });
+        } else if (document.activeElement === scrollRoot) {
+            // Only when this container is the thing holding focus, so closing
+            // can't steal it on the initial mount or from wherever the user has
+            // since moved to.
+            document.querySelector<HTMLElement>("#info-toggle")?.focus();
+        }
+    }, [open]);
+
     return (
         <div
             ref={scrollRootRef}
+            // Focusable only while it is the scrolling container. -1 rather than
+            // dropping the attribute so the close path above still has something
+            // to compare against, without adding a tab stop to the closed site.
+            tabIndex={open ? 0 : -1}
             // md: a 4-column grid — mini in column 1, text in columns 3-4, with
             // column 2 left as breathing room. Echoes SliderItem, where the
             // visual takes the first column and the details take the last two.
@@ -281,11 +321,20 @@ export default function AppShell({ children }: { children: ReactNode }) {
             // has not grown yet. Left permanently on, the growing shell simply
             // covers it, which is the whole "viewport scaling back up" read.
             //
-            // Safe because the shell below paints bg-background across the full
+            // Safe because the shell below paints bg-page across the full
             // viewport whenever it is settled closed — so nothing here is ever
             // visible in the closed state. No colour is animated anywhere; the
             // effect is entirely geometric.
-            className={`fixed inset-0 bg-neutral-100 dark:bg-neutral-900 ${open
+            // no-scrollbar unconditionally: the class only has anything to
+            // act on while this is the scrolling container, and leaving it on
+            // means the closing tween's overflow lock can't briefly re-expose a
+            // bar between the class flipping and the lock landing.
+            // outline-none: this is a scroll region, not a control, and it is
+            // focused programmatically only so that keys reach it. A UA ring on
+            // a `fixed inset-0` box traces the viewport edge, which reads as a
+            // rendering fault rather than as focus — and the state change it
+            // would be signalling is the entire site shrinking to a thumbnail.
+            className={`fixed inset-0 bg-surface no-scrollbar focus:outline-none ${open
                 ? "overflow-x-hidden overflow-y-auto overscroll-contain p-5 md:grid md:grid-cols-4 md:items-start md:gap-5"
                 : "overflow-hidden"
                 }`}
@@ -348,7 +397,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                     <div
                         ref={shadowRef}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-sm shadow-sm shadow-neutral-900/5 dark:shadow-black/50 opacity-0 pointer-events-none"
+                        className="absolute inset-0 rounded-card shadow-card opacity-0 pointer-events-none"
                     />
 
                     {/* h-dvh + overflow-hidden pins the shell to the viewport box.
@@ -361,7 +410,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                         snapshot, and .browserslistrc allows Safari 15, where inert
                         only landed in 15.5.
 
-                        bg-background belongs here rather than on the frame: this is
+                        bg-page belongs here rather than on the frame: this is
                         the element GSAP scales, so the page colour shrinks and grows
                         with the content instead of waiting at the destination. It is
                         also what makes the corners actually round — an element's own
@@ -372,7 +421,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                     <div
                         ref={shellRef}
                         inert={open}
-                        className={`absolute top-0 left-0 w-screen h-dvh sm:h-screen overflow-hidden bg-background ${open ? "pointer-events-none" : ""
+                        className={`absolute top-0 left-0 w-screen h-dvh sm:h-screen overflow-hidden bg-page ${open ? "pointer-events-none" : ""
                             }`}
                         style={{ transformOrigin: "0 0" }}
                     >
@@ -384,7 +433,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                             type="button"
                             onClick={close}
                             aria-label="Close information"
-                            className="absolute inset-0 z-10 cursor-pointer appearance-none bg-transparent border-none outline-none rounded-sm focus-visible:ring-1 focus-visible:ring-current"
+                            className="absolute inset-0 z-10 cursor-pointer appearance-none bg-transparent border-none outline-none rounded-card focus-visible:ring-1 focus-visible:ring-current"
                         />
                     )}
                 </div>

@@ -5,8 +5,66 @@ import gsap from "gsap";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
+/** The elements the scramble hands over to once it finishes. */
+const REVEAL_TARGETS = ["#slider-section", "#info-toggle"];
+
 function randomChar() {
     return CHARS[Math.floor(Math.random() * CHARS.length)];
+}
+
+/**
+ * Fade in the UI that waits on the scramble, tolerating a target that does not
+ * exist yet.
+ *
+ * `#slider-section` belongs to `Slider`, which arrives through
+ * `dynamic({ ssr: false })` — a separate chunk carrying the whole of `gsap/all`
+ * (Draggable, Inertia, Flip) and not preloaded in the document. The heading is
+ * one short line, so this runs barely a second after hydration; on a cold dev
+ * compile or a slow connection the chunk has not mounted by then.
+ *
+ * That is the failure this guards. `gsap.to(selector)` against an empty target
+ * set is not an error — it runs happily and animates nothing, so the section
+ * would keep its markup `opacity-0` **forever**: a header over an empty page,
+ * with no retry path. Tying a reveal to a wall-clock guess at when a lazy chunk
+ * will have mounted is the bug; the length of the heading copy only decided how
+ * often it bites.
+ *
+ * So: tween whatever is already here, and watch for whatever is not. Returns a
+ * teardown for both halves.
+ */
+function revealWhenPresent(duration: number, delay = 0) {
+    const tweens: gsap.core.Tween[] = [];
+    const pending = new Set(REVEAL_TARGETS);
+
+    const reveal = (selector: string) => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        pending.delete(selector);
+        tweens.push(
+            gsap.to(el, { opacity: 1, duration, ease: "power2.out", delay })
+        );
+    };
+
+    [...pending].forEach(reveal);
+
+    // One-shot: it only exists while something is still missing, and
+    // disconnects the moment the last target has been claimed.
+    let observer: MutationObserver | null = null;
+    if (pending.size > 0) {
+        observer = new MutationObserver(() => {
+            [...pending].forEach(reveal);
+            if (pending.size === 0) {
+                observer?.disconnect();
+                observer = null;
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+        observer?.disconnect();
+        tweens.forEach((t) => t.kill());
+    };
 }
 
 /**
@@ -35,35 +93,36 @@ export default function Nav() {
         // Store originals (elements are already hidden via CSS opacity-0 class)
         const originals = elements.map(el => el.textContent?.trim() ?? "");
 
+        let cancelled = false;
+        let currentRafId = 0;
+        let cancelReveal: (() => void) | null = null;
+
+        const restore = () => {
+            elements.forEach((el, i) => {
+                el.textContent = originals[i];
+                el.style.opacity = "0";
+            });
+        };
+
         // Respect reduced-motion: skip the scramble, reveal final text immediately.
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             elements.forEach((el, i) => {
                 el.textContent = originals[i];
                 el.style.opacity = "1";
             });
-            gsap.to("#slider-section, #info-toggle", {
-                opacity: 1,
-                duration: 0.5,
-                ease: "power2.out",
-            });
-            return;
+            cancelReveal = revealWhenPresent(0.5);
+            return () => {
+                cancelReveal?.();
+                restore();
+            };
         }
-
-        let cancelled = false;
-        let currentRafId: number;
-        let revealTween: ReturnType<typeof gsap.to> | null = null;
 
         // Exact port of updateText() from the original script
         function updateText(index: number) {
             if (cancelled) return;
 
             if (index >= elements.length) {
-                revealTween = gsap.to("#slider-section, #info-toggle", {
-                    opacity: 1,
-                    duration: 1,
-                    ease: "power2.out",
-                    delay: 0.25,
-                });
+                cancelReveal = revealWhenPresent(1, 0.25);
                 return;
             }
 
@@ -101,11 +160,8 @@ export default function Nav() {
         return () => {
             cancelled = true;
             cancelAnimationFrame(currentRafId);
-            revealTween?.kill();
-            elements.forEach((el, i) => {
-                el.textContent = originals[i];
-                el.style.opacity = "0";
-            });
+            cancelReveal?.();
+            restore();
         };
     }, []);
 
@@ -114,10 +170,10 @@ export default function Nav() {
         // against that ancestor anyway, and absolute keeps it out of <main>'s
         // flow (main is min-h-dvh, so a static header would push past the fold).
         <header className="absolute top-0 left-0 right-0 z-50 p-5">
-            <div ref={containerRef} className="text-sm/[1.3] tracking-[-0.005em]">
-                <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun</h1>
+            <div ref={containerRef} className="text-heading">
+                <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun.</h1>
+                {/* <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-muted">↳ Design Engineer</h1> */}
             </div>
         </header>
     )
 }
-
