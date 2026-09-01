@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { Draggable, InertiaPlugin } from "gsap/all";
 import { useInfo } from "../InfoContext";
@@ -41,9 +41,23 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
 
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const activeIndexRef = useRef<number | null>(activeIndex);
-    useEffect(() => {
-        activeIndexRef.current = activeIndex;
-    }, [activeIndex]);
+
+    /**
+     * The only writer. The ref goes first and synchronously, because the GSAP
+     * callbacks below are created once and read it directly — `playMarquee`'s 30s
+     * timer at minimum, and `handleItemToggle`, which needs the current value to
+     * stay a stable `[]`-dep callback (which is what lets `SliderItem` memoise).
+     *
+     * This replaces a `useEffect` that mirrored the state into the ref after
+     * paint. Same intent as the doc comment above, but correct by construction
+     * rather than by timing: two of the three call sites are native handlers
+     * (Draggable's onDragStart, the wheel listener) that used to write the state
+     * directly, leaving the ref a commit behind for the rest of that frame.
+     */
+    const setActive = useCallback((next: number | null) => {
+        activeIndexRef.current = next;
+        setActiveIndex(next);
+    }, []);
 
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const isInteractingRef = useRef<boolean>(false);
@@ -102,39 +116,68 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
         }
     }, []);
 
-    const pauseMarquee = useCallback((immediate = false) => {
+    const pauseMarquee = useCallback(() => {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        if (!timelineRef.current) return;
 
-        if (timelineRef.current) {
-            if (immediate) {
-                timelineRef.current.pause();
-                gsap.set(timelineRef.current, { timeScale: 0 });
-            } else {
-                gsap.to(timelineRef.current, {
-                    timeScale: 0,
-                    duration: 0.5,
-                    ease: "power2.out",
-                    onComplete: () => {
-                        timelineRef.current?.pause();
-                    }
-                });
-            }
-        }
+        // Kill the ease-in from playMarquee before anything else, or an interaction
+        // that lands *during* that 2s ramp leaves it running. GSAP defaults to
+        // `overwrite: false` and a gsap.set is a zero-duration tween, so the set
+        // below does not stop it.
+        //
+        // What makes that worse than it looks is that the orphan outlives this
+        // pause. timeScale() records into `_rts` but leaves the functional `_ts`
+        // at 0 while paused, so nothing moves and the ramp is invisible — it just
+        // keeps writing, and lands on `_rts === 1` a second or so *after* the
+        // `timeScale: 0` below was set, undoing it. The next auto-play is then a
+        // 1 -> 1 no-op whose onStart calls play(), and the marquee resumes at
+        // `_ts = _rts = 1`: full speed, no ease-in.
+        //
+        // Measured: interrupt a live ramp and `_rts` reads 0 at the pause, then 1
+        // once the orphan finishes; the following auto-play starts at full speed
+        // instead of ramping from 0. With this line, `_rts` stays 0 throughout.
+        //
+        // Only reaches the timeScale ramp: the snap tweens animate a proxy object,
+        // not the timeline (see scrub.ts).
+        gsap.killTweensOf(timelineRef.current);
+        timelineRef.current.pause();
+        gsap.set(timelineRef.current, { timeScale: 0 });
     }, []);
 
+    /**
+     * Leading-edge throttled, because this is bound to `onMouseMove` over the
+     * whole slider section and React does not throttle mousemove — so it ran a
+     * Tween allocation and a timer pair per pointer event, at up to 120Hz, for
+     * writes that both early-out inside GSAP. The wheel handler calls it too, and
+     * trackpad wheel streams are denser still.
+     *
+     * Safe at any interval well under the inactivity threshold: the leading edge
+     * always runs, so the pause is still immediate on the first move, and every
+     * reset re-arms a 30_000ms timer — so no auto-play can fire inside a 250ms
+     * suppression window. The only observable difference is that auto-play may
+     * begin up to 250ms later than it otherwise would.
+     */
+    const lastResetRef = useRef(0);
     const resetInactivityTimer = useCallback(() => {
-        pauseMarquee(true);
+        const now = performance.now();
+        if (now - lastResetRef.current < 250) return;
+        lastResetRef.current = now;
+
+        pauseMarquee();
         playMarquee();
     }, [pauseMarquee, playMarquee]);
 
 
+    // `[]` deps, reading the ref rather than the state, so this is the same
+    // function on every render — which is what lets Slider hand it straight to a
+    // memoised SliderItem instead of wrapping it in a fresh closure per card.
     const handleItemToggle = useCallback((index: number) => {
-        if (activeIndex === index) {
-            setActiveIndex(null);
+        if (activeIndexRef.current === index) {
+            setActive(null);
             playMarquee();
         } else {
-            setActiveIndex(index);
-            pauseMarquee(true);
+            setActive(index);
+            pauseMarquee();
 
             if (typeof window !== "undefined" && window.innerWidth < 768 && trackRef.current && timelineRef.current && containerRef.current) {
                 const item = trackRef.current.children[index] as HTMLElement;
@@ -151,7 +194,7 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
                 }
             }
         }
-    }, [activeIndex, pauseMarquee, playMarquee]);
+    }, [setActive, pauseMarquee, playMarquee]);
 
     useEffect(() => {
         if (!isClient || !trackRef.current) return;
@@ -188,11 +231,11 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
                 onPress: () => {
                     isInteractingRef.current = true;
                     // Pause marquee on interaction
-                    pauseMarquee(true);
+                    pauseMarquee();
                 },
                 onDragStart: () => {
                     // Close active item only when dragging actually starts
-                    setActiveIndex(null);
+                    setActive(null);
                     if (snapTweenRef.current) snapTweenRef.current.kill();
                 },
                 onDrag: function () {
@@ -252,7 +295,7 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
             ctx.revert();
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
-    }, [isClient, playMarquee, pauseMarquee, projects]);
+    }, [isClient, playMarquee, pauseMarquee, setActive, projects]);
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
@@ -276,11 +319,10 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
             // page from scrolling, rubber-banding, or triggering swipe-to-go-back.
             e.preventDefault();
 
-            if (!timelineRef.current || activeIndex !== null) {
-                if (activeIndex !== null) {
-                    setActiveIndex(null);
-                }
-            }
+            // The outer guard used to repeat the inner one; only the close
+            // matters. Read through the ref so this listener no longer depends on
+            // activeIndex and stops being torn down on every card toggle.
+            if (activeIndexRef.current !== null) setActive(null);
 
             if (!timelineRef.current) return;
 
@@ -310,22 +352,29 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
         return () => {
             window.removeEventListener("wheel", handleWheel);
         };
-    }, [activeIndex, resetInactivityTimer, infoOpen]);
+        // infoOpen stays a real dependency rather than another ref: the listener
+        // is then re-created in the same commit that flips it, so there is no
+        // window in which a stale value could preventDefault over the opening
+        // panel. See the guard at the top of the handler.
+    }, [setActive, resetInactivityTimer, infoOpen]);
 
     // Freeze the carousel wherever it stands while the info view is open, so the
     // miniature is a snapshot of the moment it was opened rather than a marquee
-    // that drifts on behind the text. pauseMarquee(true) hard-stops (pause() +
+    // that drifts on behind the text. pauseMarquee hard-stops (pause() +
     // timeScale 0); playMarquee restarts the 30s inactivity countdown.
     useEffect(() => {
         if (infoOpen) {
-            pauseMarquee(true);
+            pauseMarquee();
         } else {
             playMarquee();
         }
     }, [infoOpen, pauseMarquee, playMarquee]);
 
     // Tripled so the seamless wrap has identical content either side of the seam.
-    const items = [...projects, ...projects, ...projects];
+    const items = useMemo(
+        () => [...projects, ...projects, ...projects],
+        [projects]
+    );
 
     return {
         containerRef,

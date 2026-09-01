@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useInfo } from "./InfoContext";
 import ServicesAccordion from "./ServicesAccordion";
@@ -25,7 +25,7 @@ const LINKS = [
  * from creating a scrollbar. That means its fade-out can actually run, and it
  * needs no scroll container of its own.
  */
-export default function InfoPanel() {
+function InfoPanel() {
     const { open, registerCapture } = useInfo();
     const textRef = useRef<HTMLDivElement>(null);
 
@@ -263,3 +263,15 @@ export default function InfoPanel() {
         </div>
     );
 }
+
+/**
+ * Memoised, and it takes no props, so this bails on every parent render.
+ *
+ * That matters because AppShell renders it as JSX directly while holding
+ * `viewport` state that it re-measures on every rAF-scheduled resize — a value
+ * only read while the panel is open. Without this, dragging the window edge with
+ * the panel *closed* re-rendered this whole subtree, accordion included, once a
+ * frame. Context still propagates through memo, so `open` drives the layout
+ * effect above exactly as before.
+ */
+export default memo(InfoPanel);

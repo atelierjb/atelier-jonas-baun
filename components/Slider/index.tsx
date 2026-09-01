@@ -34,8 +34,12 @@ export default function Slider() {
                     <SliderItem
                         key={`${project.id}-${index}`}
                         project={project}
+                        index={index}
                         isOpen={activeIndex === index}
-                        onToggle={() => handleItemToggle(index)}
+                        // The same function for every card, not a closure over
+                        // `index` — SliderItem is memoised and passes the index
+                        // back itself.
+                        onToggle={handleItemToggle}
                     />
                 ))}
             </div>

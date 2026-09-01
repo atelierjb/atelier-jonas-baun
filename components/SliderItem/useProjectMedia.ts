@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { bunnyMp4, bunnyPoster } from "@/lib/bunny";
-import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
+import {
+    getReducedMotionServerSnapshot,
+    getReducedMotionSnapshot,
+    subscribeReducedMotion,
+} from "@/lib/prefersReducedMotion";
 import type { Project, ProjectMedia } from "./types";
 
 /**
@@ -50,17 +54,20 @@ export function useProjectMedia(project: Project): {
     const videoRef = useRef<HTMLVideoElement>(null);
     const srcAssignedRef = useRef(false);
 
-    // This subtree is client-only (Slider is imported with ssr:false), so there
-    // is no hydration mismatch to guard against. Tracked rather than read once:
-    // the OS setting can change mid-session.
-    const [reduceMotion, setReduceMotion] = useState(prefersReducedMotion);
-
-    useEffect(() => {
-        const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const onChange = () => setReduceMotion(query.matches);
-        query.addEventListener("change", onChange);
-        return () => query.removeEventListener("change", onChange);
-    }, []);
+    // Tracked rather than read once: the OS setting can change mid-session. This
+    // subtree is client-only (Slider is imported with ssr:false), so there is no
+    // hydration mismatch to guard against and the server snapshot is unreachable.
+    //
+    // Through the shared store rather than a matchMedia of its own, because this
+    // hook runs once per card and the marquee mounts 33 of them. Per-card, that
+    // was 66 matchMedia() calls at mount, 33 retained listeners on one query, and
+    // 33 independent setStates racing each other on a single OS flip. One list
+    // with one listener collapses that to a single render pass.
+    const reduceMotion = useSyncExternalStore(
+        subscribeReducedMotion,
+        getReducedMotionSnapshot,
+        getReducedMotionServerSnapshot
+    );
 
     const visual = project.visuals?.[0] ?? null;
     const isVideo = visual?.type === "video";

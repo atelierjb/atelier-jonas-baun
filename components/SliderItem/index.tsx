@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { Flip } from "gsap/all";
 import { PlusIcon } from "../ui/icons";
@@ -28,14 +28,21 @@ const FLIP_PROPS = "padding,borderRadius";
  * toggle's press feedback, and the pre-commit state capture. Media loading is in
  * `useProjectMedia`; the two halves of the card render themselves.
  */
-export default function SliderItem({
+function SliderItem({
     project,
+    index,
     isOpen,
     onToggle,
 }: {
     project: Project;
+    index: number;
+    /**
+     * Takes the index rather than closing over it, so the parent can pass one
+     * stable function to all 33 cards. An inline `() => onToggle(index)` there
+     * would be a fresh prop per card per render and would defeat the memo below.
+     */
+    onToggle: (index: number) => void;
     isOpen: boolean;
-    onToggle: () => void;
 }) {
     const { containerRef, videoRef, media } = useProjectMedia(project);
 
@@ -69,7 +76,7 @@ export default function SliderItem({
     const handleToggle = () => {
         if (!visualRef.current) return;
         lastStateRef.current = Flip.getState(visualRef.current, { props: FLIP_PROPS });
-        onToggle();
+        onToggle(index);
     };
 
     useLayoutEffect(() => {
@@ -161,3 +168,18 @@ export default function SliderItem({
         </div>
     );
 }
+
+/**
+ * Memoised because the marquee mounts 33 of these and the list re-renders for
+ * reasons that have nothing to do with any individual card: `Slider` reads the
+ * info context, so opening the info panel used to re-render all 33 — and each
+ * card render rebuilds `media`, which re-renders `ProjectVisual` and makes React
+ * diff 33 <video> elements. That landed on the exact frame AppShell's 0.6s scale
+ * tween starts.
+ *
+ * The props bail cleanly: `project` is one of the eleven objects from the JSON
+ * module (the tripled array copies references, not values), and the rest are
+ * primitives plus one stable callback. The card whose `isOpen` actually changed
+ * still re-renders, so the Flip morph is untouched.
+ */
+export default memo(SliderItem);
