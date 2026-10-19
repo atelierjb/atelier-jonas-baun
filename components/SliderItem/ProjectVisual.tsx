@@ -24,9 +24,9 @@ function boxClass(isFull: boolean, isOpen: boolean): string {
     }
     return isFull
         // Full – closed: full-bleed, sharp corners
-        ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-surface z-10"
+        ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-surface z-10 cursor-pointer"
         // Contained – closed
-        : "absolute p-5 opacity-100 aspect-thumb w-full h-full bg-surface z-10 flex justify-center items-center";
+        : "absolute p-5 opacity-100 aspect-thumb w-full h-full bg-surface z-10 flex justify-center items-center cursor-pointer";
 }
 
 export default function ProjectVisual({
@@ -42,7 +42,7 @@ export default function ProjectVisual({
     project: Project;
     media: ProjectMedia;
     isOpen: boolean;
-    onClick?: () => void;
+    onClick: () => void;
 }) {
     const { visual, poster } = media;
     const isFull = project.type === "full";

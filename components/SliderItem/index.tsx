@@ -144,7 +144,7 @@ function SliderItem({
                 project={project}
                 media={media}
                 isOpen={isOpen}
-                onClick={isOpen ? handleToggle : undefined}
+                onClick={handleToggle}
             />
 
             <button
