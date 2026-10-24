@@ -55,7 +55,8 @@ export default function BunnyVideoInput(props: ObjectInputProps<Value>) {
 
     const videoRef = useRef<HTMLVideoElement>(null);
     const [draft, setDraft] = useState(guid ?? "");
-    const [status, setStatus] = useState<Status>("idle");
+    const [syncedGuid, setSyncedGuid] = useState(guid);
+    const [check, setCheck] = useState<{ guid: string; status: Status } | null>(null);
     const [duration, setDuration] = useState(0);
     const [time, setTime] = useState(0);
     const [playing, setPlaying] = useState(false);
@@ -64,28 +65,32 @@ export default function BunnyVideoInput(props: ObjectInputProps<Value>) {
 
     // Keep the field in step with changes made elsewhere — another editor, an
     // undo — without clobbering a paste that has not resolved to a guid yet.
-    useEffect(() => {
+    // Adjusted during render rather than in an effect, so the stale draft is
+    // never committed.
+    if (guid !== syncedGuid) {
+        setSyncedGuid(guid);
         setDraft((current) => (extractGuid(current) === guid ? current : guid ?? ""));
-    }, [guid]);
+    }
 
     // The same check CLAUDE.md asks for by hand with curl. A guid from another
     // library 404s on this zone, and that is far easier to catch here than as
     // a blank card on the site. A 403 is a different failure entirely — the
     // hotlink protection refusing a request with no Referer — so it gets its
     // own message rather than being reported as a missing video.
+    //
+    // A result belongs to the guid it was checked for, so a new guid reads as
+    // "checking" until its own answer lands, with nothing to reset.
+    const status: Status = !guid ? "idle" : check?.guid === guid ? check.status : "checking";
     useEffect(() => {
-        if (!guid) {
-            setStatus("idle");
-            return;
-        }
+        if (!guid) return;
         const controller = new AbortController();
-        setStatus("checking");
+        const settle = (status: Status) => setCheck({ guid, status });
         fetch(bunnyMp4(guid), { method: "HEAD", signal: controller.signal })
             .then((res) =>
-                setStatus(res.ok ? "found" : res.status === 404 ? "missing" : res.status === 403 ? "blocked" : "error")
+                settle(res.ok ? "found" : res.status === 404 ? "missing" : res.status === 403 ? "blocked" : "error")
             )
             .catch(() => {
-                if (!controller.signal.aborted) setStatus("error");
+                if (!controller.signal.aborted) settle("error");
             });
         return () => controller.abort();
     }, [guid]);

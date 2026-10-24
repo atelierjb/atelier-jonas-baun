@@ -65,11 +65,6 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
     const wheelTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const snapToNearestCenterRef = useRef<(() => void) | null>(null);
     const loopLengthRef = useRef<number>(0);
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
 
     useEffect(() => {
         snapToNearestCenterRef.current = () => {
@@ -196,8 +191,10 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
         }
     }, [setActive, pauseMarquee, playMarquee]);
 
+    // No "mounted" guard: effects only run in the browser, and this hook only
+    // mounts inside SliderClient's ssr:false chunk.
     useEffect(() => {
-        if (!isClient || !trackRef.current) return;
+        if (!trackRef.current) return;
 
         const ctx = gsap.context(() => {
             const track = trackRef.current!;
@@ -295,7 +292,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             ctx.revert();
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
-    }, [isClient, playMarquee, pauseMarquee, setActive, projects]);
+    }, [playMarquee, pauseMarquee, setActive, projects]);
 
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
