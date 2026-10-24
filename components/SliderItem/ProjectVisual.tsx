@@ -53,13 +53,17 @@ export default function ProjectVisual({
      * reduced motion show the poster and fetch nothing. `preload` therefore does
      * nothing until that assignment, and buys the buffering runway after it.
      *
-     * `poster` is the whole point — it is painted before any video byte arrives,
-     * so a card entering the marquee never shows an undecoded frame. It is
-     * 1008x720, exactly the 7/5 of `aspect-thumb`, so `object-cover` never crops
-     * and it registers with the video pixel for pixel. A cover picked in the
-     * Studio is also the frame playback starts on, so handover is seamless;
-     * Bunny's own thumbnail is not frame 0, so without one it is a cut (see
-     * `lib/bunny.ts`).
+     * The poster is an <img> *under* the video, not its `poster` attribute. A
+     * `<video>` is transparent until it has a frame, so the image shows through
+     * whenever there is nothing decoded — before the first frame, and through any
+     * gap a browser leaves later. The attribute left that to each engine, and
+     * Firefox and Safari can drop it before the first frame paints, flashing
+     * `bg-surface`. It is 1008x720, exactly the 7/5 of `aspect-thumb`, so
+     * `object-cover` never crops and it registers with the video pixel for
+     * pixel. A cover picked in the Studio is also the frame playback starts on,
+     * so handover is seamless; Bunny's own thumbnail is not frame 0, so without
+     * one it is a cut (see `lib/bunny.ts`). Same URL as the page's preload, so
+     * the first screen's posters are already fetched.
      *
      * `muted` is safe as a JSX attribute *here specifically*: this subtree is
      * client-only (Slider is imported with ssr:false), so React sets the DOM
@@ -74,16 +78,31 @@ export default function ProjectVisual({
      * protection 403s a request with no `Referer`. See `lib/bunny.ts`.
      */
     const video = (
-        <video
-            ref={videoRef}
-            poster={poster ?? undefined}
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            disablePictureInPicture
-        />
+        <>
+            {poster && (
+                // Unnamed and hidden: the card's title names the work, and the
+                // image is a stand-in for the video, not content of its own.
+                // pointer-events-none also keeps the browser's native image drag
+                // from stealing a press meant for the marquee's Draggable.
+                // eslint-disable-next-line @next/next/no-img-element -- a fixed-size CDN still, swapped for video; next/image would add a loader round trip for nothing
+                <img
+                    src={poster}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                />
+            )}
+            <video
+                ref={videoRef}
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                disablePictureInPicture
+            />
+        </>
     );
 
     return (

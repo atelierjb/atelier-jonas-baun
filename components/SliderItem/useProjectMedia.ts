@@ -10,9 +10,10 @@ import {
 import type { Project, ProjectMedia } from "./types";
 
 /**
- * Horizontal `rootMargin`s for the two bands. Cards are ~700px wide against a
- * viewport, so WARM is roughly one card-width of travel ahead of PLAY — enough
- * to fetch `moov` and buffer before anything is asked to start.
+ * Horizontal `rootMargin`s for the two bands, as shares of the slider
+ * section's width (the observers' root, which spans the viewport). Cards are
+ * ~700px wide, so WARM is roughly one card-width of travel ahead of PLAY —
+ * enough to fetch `moov` and buffer before anything is asked to start.
  */
 const WARM_BAND = "0px 100% 0px 100%";
 const PLAY_BAND = "0px 20% 0px 20%";
@@ -112,10 +113,18 @@ export function useProjectMedia(project: Project): {
             }
         };
 
+        // The slider section, not the viewport, is the root. It is
+        // `overflow-hidden`, and an observer clips its target by every
+        // clipping ancestor *before* applying `rootMargin`, which only grows the
+        // root — so against the viewport both bands collapsed to the visible
+        // strip: no runway, and play and pause on the same edge. As the root,
+        // the section's own clip is what the margins grow.
+        const root = container.closest<HTMLElement>("#slider-section");
+
         const observe = (rootMargin: string, set: (v: boolean) => void) => {
             const observer = new IntersectionObserver(
                 ([entry]) => { set(entry.isIntersecting); sync(); },
-                { threshold: 0, rootMargin }
+                { root, threshold: 0, rootMargin }
             );
             observer.observe(container);
             return observer;
