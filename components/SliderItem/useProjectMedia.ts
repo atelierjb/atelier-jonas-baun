@@ -29,7 +29,7 @@ const PLAY_BAND = "0px 20% 0px 20%";
  *
  * 1. **Playback never touches React state.** The marquee never stops, so cards
  *    cross the observer boundary continuously; routing that through `setState`
- *    re-rendered all 33 cards several times a second. Which frames are painted
+ *    re-rendered every card several times a second. Which frames are painted
  *    is a DOM concern — the observer drives the element through a ref.
  * 2. **Two disjoint bands, so nothing sits on a boundary.** A card warms on
  *    entering the outer band and plays on entering the inner one; it stops only
@@ -60,7 +60,7 @@ export function useProjectMedia(project: Project): {
     // hydration mismatch to guard against and the server snapshot is unreachable.
     //
     // Through the shared store rather than a matchMedia of its own, because this
-    // hook runs once per card and the marquee mounts 33 of them. Per-card, that
+    // hook runs once per card. Per-card, with the 33 cards the marquee mounted then, that
     // was 66 matchMedia() calls at mount, 33 retained listeners on one query, and
     // 33 independent setStates racing each other on a single OS flip. One list
     // with one listener collapses that to a single render pass.

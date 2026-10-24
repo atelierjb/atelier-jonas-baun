@@ -38,7 +38,7 @@ function SliderItem({
     index: number;
     /**
      * Takes the index rather than closing over it, so the parent can pass one
-     * stable function to all 33 cards. An inline `() => onToggle(index)` there
+     * stable function to every card. An inline `() => onToggle(index)` there
      * would be a fresh prop per card per render and would defeat the memo below.
      */
     onToggle: (index: number) => void;
@@ -170,15 +170,15 @@ function SliderItem({
 }
 
 /**
- * Memoised because the marquee mounts 33 of these and the list re-renders for
+ * Memoised because the marquee mounts a card per case and the list re-renders for
  * reasons that have nothing to do with any individual card: `Slider` reads the
- * info context, so opening the info panel used to re-render all 33 — and each
+ * info context, so opening the info panel used to re-render every card — and each
  * card render rebuilds `media`, which re-renders `ProjectVisual` and makes React
- * diff 33 <video> elements. That landed on the exact frame AppShell's 0.6s scale
+ * diff every <video> element. That landed on the exact frame AppShell's 0.6s scale
  * tween starts.
  *
- * The props bail cleanly: `project` is one of the eleven objects from the JSON
- * module (the tripled array copies references, not values), and the rest are
+ * The props bail cleanly: `project` is one of the fetched case objects (a
+ * repeat for too few cases copies references, not values), and the rest are
  * primitives plus one stable callback. The card whose `isOpen` actually changed
  * still re-renders, so the Flip morph is untouched.
  */

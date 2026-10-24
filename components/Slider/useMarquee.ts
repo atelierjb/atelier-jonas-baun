@@ -12,6 +12,14 @@ if (typeof window !== "undefined") {
 }
 
 /**
+ * Fewest cards the loop may hold. A card can only wrap unseen if the loop is at
+ * least the viewport plus a card and a gap long. Cards are at most 708px apart
+ * (700 wide, 8 gap) and shrink with the viewport below that, so ten span a
+ * viewport of about 6300px; fewer cases than this are repeated.
+ */
+const MIN_CARDS = 10;
+
+/**
  * The marquee mechanism, whole.
  *
  * This is one concern rather than several sharing a scope, which is why it moved
@@ -30,7 +38,7 @@ if (typeof window !== "undefined") {
  * `isInteractingRef`) — the callbacks are created once and would otherwise close
  * over the values from the render that made them.
  *
- * Returns the two refs the markup must attach, the tripled item list, and the
+ * Returns the two refs the markup must attach, the item list, and the
  * handlers the section binds. See CLAUDE.md for the surrounding architecture.
  */
 export function useMarquee<T extends { id: string }>(projects: T[]) {
@@ -196,29 +204,83 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
     useEffect(() => {
         if (!trackRef.current) return;
 
-        const ctx = gsap.context(() => {
-            const track = trackRef.current!;
-            const totalWidth = track.scrollWidth;
-            const loopLength = totalWidth / 3;
-            loopLengthRef.current = loopLength;
+        const track = trackRef.current;
+        let resizeObserver: ResizeObserver | null = null;
 
-            // Simple horizontal loop using a single tween and modifiers
-            const tl = gsap.to(track, {
-                x: `-=${loopLength}`,
+        const ctx = gsap.context(() => {
+            // Each card wraps on its own, rather than the whole track jumping by
+            // a loop. A jumping track swaps every card on screen for its copy
+            // a loop away — the same picture but a different <video>, paused or
+            // unloaded, so playback cut back to the cover on every wrap. Here a
+            // card only ever jumps while it is fully off screen, so the element
+            // on screen is always the one that has been playing.
+            //
+            // Geometry, measured rather than assumed (it follows the viewport):
+            // `lefts` is each card's resting x in the track, and the window a
+            // card's x wraps within is one loop long, starting a card-width
+            // plus a gap left of the edge — so the jump off the left lands off
+            // the right, which `MIN_CARDS` guarantees is past the viewport.
+            let lefts: number[] = [];
+            let setX: ((x: number) => void)[] = [];
+            let wrapX = (x: number) => x;
+
+            const measure = () => {
+                const cards = Array.from(track.children) as HTMLElement[];
+                if (cards.length === 0) return;
+                gsap.set(cards, { x: 0 });
+                // Rects for sub-pixel precision (offsetLeft rounds, and the
+                // error would show as a seam), divided back out of AppShell's
+                // miniature scale in case this runs while the info view is open.
+                const trackRect = track.getBoundingClientRect();
+                const scale = trackRect.width / track.offsetWidth || 1;
+                const rects = cards.map((card) => card.getBoundingClientRect());
+                lefts = rects.map((rect) => (rect.left - trackRect.left) / scale);
+                const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+                const last = rects.length - 1;
+                // From the first card's left to where it comes round again: the
+                // first card's margin is in `lefts`, not in the period.
+                const loopLength = lefts[last] + rects[last].width / scale + gap - lefts[0];
+                const reach = Math.max(...rects.map((rect) => rect.width)) / scale + gap;
+                loopLengthRef.current = loopLength;
+                wrapX = gsap.utils.wrap(-reach, loopLength - reach);
+                setX = cards.map((card) => gsap.quickSetter(card, "x", "px") as (x: number) => void);
+            };
+
+            // One infinite tween still owns the playhead, so drag, wheel, snaps
+            // and auto-play scrub it exactly as before. It tweens a progress
+            // rather than a pixel distance, so a resize that changes the loop's
+            // length needs no new tween.
+            const proxy = { progress: 0 };
+            const render = () => {
+                const offset = -proxy.progress * loopLengthRef.current;
+                for (let i = 0; i < lefts.length; i++) {
+                    setX[i](wrapX(lefts[i] + offset) - lefts[i]);
+                }
+            };
+
+            const tl = gsap.to(proxy, {
+                progress: 1,
                 duration: 400, // Speed control
                 repeat: -1,
                 ease: "none",
                 paused: true,
-                modifiers: {
-                    x: gsap.utils.unitize(gsap.utils.wrap(0, -loopLength))
-                }
+                onUpdate: render,
             });
 
             timelineRef.current = tl as unknown as gsap.core.Timeline;
 
-            // Start far into the timeline to allow scrolling backwards immediately without hitting 0
-            // The modifiers handles the visual wrapping, so the large time value is fine.
+            measure();
+            // Start far into the timeline to allow scrolling backwards
+            // immediately without hitting 0. The wrap makes the value invisible.
             tl.totalTime(tl.duration() * 100);
+            render();
+
+            // Card widths follow the viewport (90vw below md).
+            resizeObserver = new ResizeObserver(() => {
+                measure();
+                render();
+            });
+            resizeObserver.observe(track);
 
             // Draggable Integration
             Draggable.create(document.createElement("div"), {
@@ -237,7 +299,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
                 },
                 onDrag: function () {
                     snapTweenRef.current?.kill();
-                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLength));
+                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLengthRef.current));
                     // Reset timer on drag
                     if (timeoutRef.current) clearTimeout(timeoutRef.current);
                 },
@@ -259,7 +321,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
                     playMarquee();
                 },
                 onThrowUpdate: function () {
-                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLength));
+                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLengthRef.current));
                 },
                 onThrowComplete: () => {
                     isInteractingRef.current = false;
@@ -289,7 +351,11 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
         }, containerRef);
 
         return () => {
+            resizeObserver?.disconnect();
             ctx.revert();
+            // quickSetter writes aren't recorded by the context, so its revert
+            // leaves the cards where they were.
+            gsap.set(track.children, { clearProps: "transform" });
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
     }, [playMarquee, pauseMarquee, setActive, projects]);
@@ -368,11 +434,15 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
     }, [infoOpen, pauseMarquee, playMarquee]);
 
     // Tripled so the seamless wrap has identical content either side of the seam.
-    // Tripled so the seamless wrap has identical content either side of the seam.
-    const items = useMemo(
-        () => [...projects, ...projects, ...projects],
-        [projects]
-    );
+    // Each case once, unless there are too few to span the viewport plus the
+    // card waiting off each edge; then repeated whole. A repeat is a separate
+    // card at a different position, never swapped in for one on screen, so it
+    // costs elements but not the seamlessness.
+    const items = useMemo(() => {
+        if (projects.length === 0) return [];
+        const copies = Math.ceil(MIN_CARDS / projects.length);
+        return Array.from({ length: copies }, () => projects).flat();
+    }, [projects]);
 
     return {
         containerRef,
