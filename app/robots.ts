@@ -16,11 +16,14 @@ import { SITE_URL } from "@/lib/site";
  * To opt out later, move a name into its own rule with `disallow: "/"`. Note
  * Google splits the two: `Googlebot` is search, `Google-Extended` is Gemini
  * training — blocking the latter does not affect ranking.
+ *
+ * `/studio` is the Sanity Studio — a login screen to anyone but the editor. Its
+ * page already carries `noindex`; the disallow just saves crawlers the fetch.
  */
 export default function robots(): MetadataRoute.Robots {
     return {
         rules: [
-            { userAgent: "*", allow: "/" },
+            { userAgent: "*", allow: "/", disallow: "/studio" },
             {
                 userAgent: [
                     "GPTBot",
@@ -34,6 +37,7 @@ export default function robots(): MetadataRoute.Robots {
                     "CCBot",
                 ],
                 allow: "/",
+                disallow: "/studio",
             },
         ],
         sitemap: `${SITE_URL}/sitemap.xml`,

@@ -1,27 +1,30 @@
+import type { BunnyVideo } from "@/lib/bunny";
+
 /**
- * The shape of one entry in `data/projects.json`.
+ * The shape of one case, as `PROJECTS_QUERY` in `sanity/lib/queries.ts`
+ * projects it.
  *
  * Kept in a `.ts` module, not beside a component: a type file cannot contain
  * JSX, so the compiler enforces that the content shape stays free of markup.
- * Add a field here and in the JSON together — nothing validates them at runtime.
+ * Change a field here and in the query together — nothing validates the
+ * projection against this at runtime.
  */
 export interface Project {
-    id: number;
+    /** The Sanity document `_id`. */
+    id: string;
     title: string;
     description: string;
     year: number;
     /** "full" — full-bleed, sharp corners · "contained" — padded, 7:5. */
     type: string;
-    visuals?: {
-        type: string;
-        /**
-         * Bunny Stream guid, not a URL. Every path is built from it by
-         * `lib/bunny.ts`, so the pull zone lives in exactly one place.
-         */
-        guid: string;
-    }[];
+    /**
+     * A Bunny Stream guid and its picked cover, not URLs. Every path is built
+     * by `lib/bunny.ts`, so the pull zone lives in exactly one place. The query
+     * only returns cases that have one, but the type stays honest.
+     */
+    video: BunnyVideo | null;
     link: { text?: string; url?: string };
-    /** Flags a recent project; present on every entry in the JSON. */
+    /** Flags a recent project. Not read by any component yet. */
     new?: boolean;
     collaborator?: {
         title?: string;
@@ -38,9 +41,9 @@ export interface Project {
     }[];
 }
 
-/** What `useProjectMedia` resolves for a card's first visual. */
+/** What `useProjectMedia` resolves for a card's video. */
 export interface ProjectMedia {
-    visual: { type: string; guid: string } | null;
+    video: BunnyVideo | null;
     /**
      * The poster, painted immediately and never removed. It is what the card
      * shows before the video has decoded a frame — without it, that gap paints

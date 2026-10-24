@@ -33,7 +33,7 @@ if (typeof window !== "undefined") {
  * Returns the two refs the markup must attach, the tripled item list, and the
  * handlers the section binds. See CLAUDE.md for the surrounding architecture.
  */
-export function useMarquee<T extends { id: number }>(projects: T[]) {
+export function useMarquee<T extends { id: string }>(projects: T[]) {
     const { open: infoOpen } = useInfo();
     const containerRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
@@ -370,6 +370,7 @@ export function useMarquee<T extends { id: number }>(projects: T[]) {
         }
     }, [infoOpen, pauseMarquee, playMarquee]);
 
+    // Tripled so the seamless wrap has identical content either side of the seam.
     // Tripled so the seamless wrap has identical content either side of the seam.
     const items = useMemo(
         () => [...projects, ...projects, ...projects],

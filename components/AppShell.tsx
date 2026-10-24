@@ -10,7 +10,6 @@ import {
 } from "react";
 import gsap from "gsap";
 import { useInfo } from "./InfoContext";
-import InfoPanel from "./InfoPanel";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 
 /**
@@ -47,8 +46,14 @@ const RADIUS = 4;
  *
  * Because the shell's natural origin already *is* the frame's origin, the
  * resting transform is a bare scale — no translation.
+ *
+ * `panel` is the InfoPanel, built by the server layout with the info content
+ * already in it. A slot rather than an `info` prop, so this file stays ignorant
+ * of what the panel says — and because the element arrives once from the
+ * server, its identity never changes, so this component's per-frame `viewport`
+ * re-renders skip the panel's subtree outright.
  */
-export default function AppShell({ children }: { children: ReactNode }) {
+export default function AppShell({ children, panel }: { children: ReactNode; panel: ReactNode }) {
     const { open, close, registerCapture } = useInfo();
 
     const scrollRootRef = useRef<HTMLDivElement>(null);
@@ -439,7 +444,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 </div>
             </div>
 
-            <InfoPanel />
+            {panel}
         </div>
     );
 }

@@ -1,4 +1,4 @@
-import projects from "@/data/projects.json";
+import type { Project } from "@/components/SliderItem/types";
 
 /**
  * The portfolio as text — a server-rendered list of every project.
@@ -38,10 +38,10 @@ import projects from "@/data/projects.json";
  * clip of its own, and the section collapses to nothing because every child is
  * out of flow.
  *
- * `data/projects.json` is the single source for both this and the marquee, so
- * the two cannot describe different portfolios.
+ * The page fetches the cases once and hands the same array to both this and
+ * the marquee, so the two cannot describe different portfolios.
  */
-export default function ProjectIndex() {
+export default function ProjectIndex({ projects }: { projects: Project[] }) {
     return (
         <section
             aria-labelledby="project-index-heading"

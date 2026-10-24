@@ -9,13 +9,17 @@ npm run dev      # Next.js dev server at http://localhost:3000
 npm run build    # Production build (also the main type/lint gate — there are no tests)
 npm run start    # Serve the production build
 npm run lint     # ESLint (flat config: next core-web-vitals + next typescript)
+npx sanity documents validate -y   # Check every document in the dataset against the local schema
+npx sanity cors add <origin> --credentials   # Allow the embedded Studio on a new origin
 ```
+
+The Studio is at http://localhost:3000/studio (log in with a Sanity account that is a member of project `pvrqvvv0`). `npx sanity …` commands read `sanity.cli.ts` and use your CLI login.
 
 There is no test suite. `npm run build` is the de facto correctness check, since it runs the TypeScript compiler (`strict` mode) and Next's production optimizations.
 
 ## What this is
 
-A single-page portfolio site for "Atelier Jonas Baun" (Copenhagen design & development practice). Next.js 16 App Router, React 19, Tailwind CSS v4, GSAP for all motion. The entire site is `app/page.tsx` → a fixed `Nav` + a draggable, auto-playing project marquee. There is no backend, routing, or data fetching — content lives in `data/projects.json`.
+A single-page portfolio site for "Atelier Jonas Baun" (Copenhagen design & development practice). Next.js 16 App Router, React 19, Tailwind CSS v4, GSAP for all motion. The entire site is `app/(site)/page.tsx` → a fixed `Nav` + a draggable, auto-playing project marquee. All content — the cases and the info panel — lives in **Sanity** (project `pvrqvvv0`, dataset `production`, public read), edited in an embedded Studio at `/studio`.
 
 ## Architecture
 
@@ -27,6 +31,27 @@ A single-page portfolio site for "Atelier Jonas Baun" (Copenhagen design & devel
 - **Everything scrubs the same timeline via `tl.totalTime()`** — auto-play, drag (GSAP `Draggable` + `InertiaPlugin`), and wheel events all add/subtract time on that one tween rather than running separate animations. When changing interaction behavior, you are almost always converting a pixel delta to a time delta — that conversion is `timeDelta()` in `Slider/scrub.ts`, along with the nearest-centre maths and the proxy-tween helper. Drag and the snaps subtract; the wheel adds.
 - Auto-play ("marquee") starts after 30s of inactivity and is paused on any interaction; `playMarquee`/`pauseMarquee`/`resetInactivityTimer` manage this. State that must be read inside GSAP callbacks (e.g. `activeIndex`, interaction flags) is mirrored into refs (`activeIndexRef`, `isInteractingRef`) because the callbacks close over stale values otherwise.
 - On mobile (`< 768px`) only, releasing a drag/wheel snaps the nearest item to center (`snapToNearestCenterRef`).
+
+**Content flow.** `sanity/lib/fetch.ts` is the only thing that reads Sanity: `getProjects()` and `getInfo()`, both with `next: { revalidate: 60 }`, so a published edit is live within a minute and there is no webhook. There is deliberately no `<SanityLive>` — one page edited by one person does not need a client subscription on every visit. The GROQ in `sanity/lib/queries.ts` projects editor field names onto the `Project` interface (`components/SliderItem/types.ts`) and the `Info` interface (`sanity/lib/fetch.ts`), coalescing every array, so components never guard `.length`/`.join` against null.
+- `app/(site)/page.tsx` fetches the cases once and passes the same array to `ProjectIndex` and to `SliderClient` → `Slider` → `useMarquee`. Fetched once as a prop is what keeps each `project`'s identity stable for SliderItem's memo.
+- `app/(site)/layout.tsx` fetches the info and hands `<InfoPanel info={info} />` to AppShell as its `panel` slot. `StructuredData` and `/llms.txt` read the same documents (Next dedupes identical fetches within a render).
+- Marquee order is drag-and-drop in the Studio's "Cases" list (`@sanity/orderable-document-list`, stored in `orderRank`).
+
+**Two root layouts.** `app/(site)/layout.tsx` is the site; `app/studio/layout.tsx` is a bare `<html><body>` for the Studio. The Studio cannot share the site layout: AppShell would scale it into the miniature, and `globals.css` sets `overflow: hidden` on `html, body`. `robots.ts`, `sitemap.ts` and `llms.txt/` sit outside both groups. Moving between `/` and `/studio` is a full page load — that is the cost of two root layouts and it is fine.
+
+**The Studio** is mounted by `app/studio/[[...tool]]/page.tsx` (`<NextStudio>`, `force-static`). Where things live:
+
+| File | Role |
+|---|---|
+| `sanity.config.ts` | Studio config. `"use client"` is required. Singleton rules for `info`. |
+| `sanity.cli.ts` | Lets `npx sanity …` run from the repo root. |
+| `sanity/env.ts` | Project id, dataset, API version. Env vars override; live values are the fallback (same pattern as `lib/bunny.ts`), so nothing needs setting on Vercel. |
+| `sanity/structure.ts` | Desk: "Cases" (orderable) and "Info" (pinned to the id `info`). |
+| `sanity/schemaTypes/` | `project`, `info`, `bunnyVideo`. |
+| `sanity/components/BunnyVideoInput.tsx` | The video field's custom input and cover picker. |
+| `sanity/lib/` | `client.ts` (tokenless, `useCdn`), `queries.ts` (GROQ), `fetch.ts` (the only reader, plus the `Info` type). |
+
+`info` is a singleton: filtered out of "create new", and stripped of delete/duplicate/unpublish actions.
 
 **SSR boundary.** `Slider` is imported through `components/SliderClient.tsx` with `dynamic(..., { ssr: false })` and a fixed-height placeholder. This is required — GSAP plugins (`Draggable`, `InertiaPlugin`, `Flip`) reference `window` at module scope. Do not import `Slider` directly into a server component.
 
@@ -42,28 +67,48 @@ A single-page portfolio site for "Atelier Jonas Baun" (Copenhagen design & devel
   - **`src` is assigned once, on approach, and never unloaded.** The element renders with no `src` at all, so its `preload="metadata"` has nothing to act on until the warm band assigns one; the `poster` carries the card until a frame decodes. That poster is the flicker fix — without it the decode gap paints `bg-surface`.
   - Under reduced motion `src` stays null, so a card paints its poster and fetches **zero** video bytes.
 
-**`lib/bunny.ts`** is the only thing that knows the pull zone (`NEXT_PUBLIC_BUNNY_PULL_ZONE`, with the live zone as a fallback default). `data/projects.json` stores a **guid**, not a URL — the guid is the last segment of a Bunny player link (`.../play/<libraryId>/<guid>`), and the pull zone encodes the library, so a video from another library needs its own zone. Check a new guid before wiring it up:
+**Cover frames.** A case's `video` is a `bunnyVideo` object: `guid`, plus `poster` (a Sanity image) and `posterTime` (seconds). The two cover fields are always written and cleared together, and pasting a new guid clears both.
+- **The input** (`BunnyVideoInput.tsx`) takes any Bunny link and extracts the guid, `HEAD`-checks it against the zone (the curl check below, done for the editor: 404 = wrong library, 403 = no referer), and lets the editor scrub. "Use this frame as cover" draws the painted frame into a canvas and uploads it as a Sanity image.
+- **Why it can capture at all:** the zone answers `Access-Control-Allow-Origin: *`, so a `crossOrigin="anonymous"` video does not taint the canvas. No Bunny API key exists anywhere.
+- **Why the Studio page overrides `referrer`:** next-sanity's studio metadata sets `same-origin`, which sends *no* `Referer` cross-origin — and the zone 403s exactly that, so the input could neither check nor play a video. The page spreads next-sanity's metadata and sets `strict-origin-when-cross-origin` (origin only, never the Studio path). Do not drop it.
+- **On the site,** `videoPoster()` uses the picked cover (else `thumbnail_1.jpg`) and `videoSource()` appends `#t=<posterTime>`, so the first play starts on the cover frame and the poster hands over without a cut. `loop` still wraps to 0.
+
+**`lib/bunny.ts`** is the only thing that knows the pull zone (`NEXT_PUBLIC_BUNNY_PULL_ZONE`, with the live zone as a fallback default). A case stores a **guid**, not a URL — the guid is the last segment of a Bunny player link (`.../play/<libraryId>/<guid>`), and the pull zone encodes the library, so a video from another library needs its own zone. Check a new guid before wiring it up:
 
 ```bash
 curl -I -H 'Referer: http://localhost:3000/' https://<zone>/<guid>/play_720p.mp4
 ```
 
-Four facts about this zone, all verified against the live CDN:
+Five facts about this zone, all verified against the live CDN:
 
 - **Hotlink protection rejects a *missing* referer, not a foreign one.** No `Referer` header → 403; any referer → 200. Never set `referrerPolicy="no-referrer"` on a media request.
 - **The poster is `thumbnail_1.jpg`, not `thumbnail.jpg`.** The latter does not exist for these videos and returns an HTML 404, which Chrome then blocks via ORB — a broken poster rather than a missing one.
 - **720p is the only rendition.** `play_{240,360,480,1080}p.mp4` all 404, and `playlist.m3u8` resolves but its master manifest carries a single variant. There is no bitrate for a player to adapt between, which is why there is no hls.js here: it would buy nothing and cost up to 33 MSE instances.
 - Sources run 0.8–16.2 MB, so lazy `src` assignment is what keeps first paint cheap.
+- **CORS is `*`**, which is what the cover picker relies on (see above). Bunny's own thumbnail is not frame 0, and Bunny has no URL for a thumbnail at an arbitrary time — hence capturing in the browser.
 
 **`components/Nav.tsx`** runs a `requestAnimationFrame` text-scramble reveal on the heading line, then fades in `#info-toggle` and `#slider-section` (both start at `opacity-0` in markup and are revealed by GSAP — so the slider section's initial hidden state is intentional, not a bug). The reveal goes through `revealWhenPresent`, which tweens what is in the DOM and watches for what is not: `#slider-section` belongs to the `ssr:false` chunk, and a plain `gsap.to(selector)` that resolves to nothing is a silent no-op that would strand the section at `opacity-0` forever. Never re-tie that reveal to a timer.
 
 ## Conventions
 
-- **Data shape:** all content is in `data/projects.json`; the `Project` interface is in `components/SliderItem/types.ts`. Keep them in sync when adding fields — nothing validates them at runtime. Optional fields (`collaborator`, `features`, `visuals`) are guarded before render.
+- **Data shape:** the schema in `sanity/schemaTypes/` is what editors write; the queries in `sanity/lib/queries.ts` are what components receive. Adding a field means the schema, the query projection and the TS interface together — nothing validates the projection against the interface at runtime. `collaborator` and `features` are optional and guarded before render.
+- **Info prose** (`intro`, `contact`, `experience`) is Portable Text limited to paragraphs and links, rendered by `components/ui/RichText.tsx`. The wrapper sets type and indent; `text-indent` inherits into each `<p>`.
 - **Path alias:** `@/*` maps to repo root (e.g. `@/components/Nav`).
-- **Styling:** Tailwind v4 via `@import "tailwindcss"` in `app/globals.css` (no `tailwind.config`). **`DESIGN.md` is the source of truth** — a two-tier token layer (primitive `neutral` ramp → semantic `surface`/`foreground`/`chip`…) exposed through `@theme inline`, which is what makes the `prefers-color-scheme` flip work. Components consume semantic tokens only; a raw `neutral-*` or a hex outside `globals.css` is a bug.
-- **Primitives:** `components/ui/` holds `Label`, `Field`, `Tag`, `TagList`, `TextLink` and the icons, each with a closed variant set — see `PATTERNS.md`. Only `Field` accepts `className`, and only for position.
+- **Styling:** Tailwind v4 via `@import "tailwindcss"` in `app/(site)/globals.css` (no `tailwind.config`). **`DESIGN.md` is the source of truth** — a two-tier token layer (primitive `neutral` ramp → semantic `surface`/`foreground`/`chip`…) exposed through `@theme inline`, which is what makes the `prefers-color-scheme` flip work. Components consume semantic tokens only; a raw `neutral-*` or a hex outside `globals.css` is a bug.
+- **Primitives:** `components/ui/` holds `Label`, `Field`, `Tag`, `TagList`, `TextLink`, `RichText` and the icons, each with a closed variant set — see `PATTERNS.md`. Only `Field` accepts `className`, and only for position.
 - **Font:** single local font `FTKunstGrotesk-Bold` loaded via `next/font/local`, exposed as `--font-ftkunst`.
-- **Analytics:** Plausible, via an inline `<Script>` in `app/layout.tsx`.
-- The Bunny pull zone is preconnected in the layout `<head>`, with the host read from `bunnyZone()` so it is configured in exactly one place.
+- **Analytics:** Plausible, via an inline `<Script>` in `app/(site)/layout.tsx`.
+- The Bunny pull zone is preconnected in the layout `<head>`, with the host read from `bunnyZone()` so it is configured in exactly one place. `cdn.sanity.io` is preconnected beside it for picked covers.
+- **CORS:** the embedded Studio authenticates from the site's own origin, so every origin it runs on needs a credentialed CORS entry in Sanity (`npx sanity cors add <origin> --credentials`). `http://localhost:3000` and `https://www.jonasbaun.com` are set.
 - `next.config.ts` is empty.
+
+## Sanity gotchas
+
+- **`@sanity/icons` v5 has no named exports at its root at runtime** (the types claim otherwise, and the build fails). Import each icon from its subpath: `import { PlayIcon } from "@sanity/icons/Play"`.
+- **`@sanity/ui` v4 `Stack` takes `gap`, not `space`** (`space` is typed `never`).
+- **Never render `<SanityLive>` or `<VisualEditing>` in the Studio's layout** — and if they are ever added to the site, read next-sanity v13's Next 16 notes first; v12 + Next 16 multiplied request counts.
+- **A new origin needs CORS before the Studio will log in on it** — including Vercel preview URLs.
+
+## Legacy files
+
+`data/projects.json`, `data/services.ts` and `scripts/seedSanity.ts` are the pre-Sanity content and the one-off script that imported it (`npx sanity exec scripts/seedSanity.ts --with-user-token`). Nothing in the app reads them. Rerunning the script **overwrites** the 12 seeded documents with the old copy — including any Studio edits — so do not run it against a live dataset; delete all three once nobody needs the reference.

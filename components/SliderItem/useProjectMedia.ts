@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { bunnyMp4, bunnyPoster } from "@/lib/bunny";
+import { videoPoster, videoSource } from "@/lib/bunny";
 import {
     getReducedMotionServerSnapshot,
     getReducedMotionSnapshot,
@@ -69,12 +69,11 @@ export function useProjectMedia(project: Project): {
         getReducedMotionServerSnapshot
     );
 
-    const visual = project.visuals?.[0] ?? null;
-    const isVideo = visual?.type === "video";
-    const poster = isVideo ? bunnyPoster(visual!.guid) : null;
+    const video = project.video;
+    const poster = video ? videoPoster(video) : null;
     // Null under reduced motion: the poster is already painted, so a source
     // that will never play would be bytes spent on nothing.
-    const src = isVideo && !reduceMotion ? bunnyMp4(visual!.guid) : null;
+    const src = video && !reduceMotion ? videoSource(video) : null;
 
     useEffect(() => {
         const container = containerRef.current;
@@ -145,6 +144,6 @@ export function useProjectMedia(project: Project): {
     return {
         containerRef,
         videoRef,
-        media: { visual, poster, src, reduceMotion },
+        media: { video, poster, src, reduceMotion },
     };
 }

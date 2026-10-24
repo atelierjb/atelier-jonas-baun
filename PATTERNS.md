@@ -74,6 +74,12 @@ would explain more than the map it replaced.
 
 `external={false}` for `mailto:`, which should not get `target="_blank"`.
 
+### `RichText`
+**Role:** info-panel prose from Sanity. Takes `value` (Portable Text) and nothing
+else. Renders paragraphs as bare `<p>` and links through `TextLink`, choosing
+`external` from the `mailto:` prefix. No styling of its own — the wrapper sets
+type and indent, which is why the same blocks work at `text-lead` and `text-body`.
+
 ### `PlusIcon` / `ExternalLinkIcon`
 **Role:** the two glyphs used in more than one place.
 
@@ -87,7 +93,10 @@ decision, so it lives in the icon file rather than at a call site.
 ## Features
 
 These know the content shape. `Project` is defined in
-`components/SliderItem/types.ts` and mirrors `data/projects.json`.
+`components/SliderItem/types.ts` and is what `PROJECTS_QUERY` in
+`sanity/lib/queries.ts` projects the `project` documents onto; `Info` is in
+`sanity/lib/fetch.ts`. The schema in `sanity/schemaTypes/` is the editor's side of
+the same contract.
 
 ### `Slider` — `components/Slider/`
 **Role:** browse the work. The site's main view.
@@ -127,15 +136,14 @@ Four files, by what owns what:
   `lib/bunny.ts`; the `poster` is what removes the flicker.
 
 ### `ServicesAccordion` — `components/ServicesAccordion.tsx`
-**Role:** the services list, as a single-open accordion. Content is the local
-`SERVICES` array — a `.ts`-style constant, not markup, so it can't drift into
-holding JSX.
-
-Single-open rather than independent toggles: the panel already scrolls on mobile,
-and every description open at once makes the column grow without bound.
+**Role:** the services list, as an accordion whose items open independently, so
+two descriptions can be read against each other. Content is `info.services`
+from Sanity, passed in as a prop; each item's array `_key` is its id.
 
 ### `InfoPanel` — `components/InfoPanel.tsx`
-**Role:** who the practice is. Composed almost entirely of `Field`s.
+**Role:** who the practice is. Composed almost entirely of `Field`s, with the
+prose sections rendered through `RichText`. Takes the `info` document as a prop
+from the layout; a section with no content is omitted, label and all.
 
 Stays mounted and in flow when closed — it simply lands off-screen past the
 viewport-sized frame, which is what lets its fade-out actually run.
@@ -186,10 +194,13 @@ decomposed components, no open styling APIs, names that survive a redesign.
 
 - a second content route appears (a case study page, a journal, an index);
 - a third `*Card` or `*Panel` shows up;
-- someone other than a developer needs to publish — that's an editing-workflow
-  question, and the point at which a CMS earns its place. It is decided
-  separately from component architecture, and this file becomes the schema
-  specification when it is.
+- a second editor, or a need for page-level layout control in the Studio.
+
+**The CMS is in, the page builder is not.** Content moved to Sanity so it can
+be published without a deploy, but the schema mirrors these contracts rather
+than offering blocks: a case is one fixed shape, the info panel is one fixed
+document, and its prose allows paragraphs and links only. Editors change words,
+order and covers — never layout.
 
 **Known naming caveat.** `Slider` / `SliderItem` / `SliderClient` are named for
 the mechanism rather than the content. They pass the redesign test as a

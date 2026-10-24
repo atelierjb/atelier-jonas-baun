@@ -44,9 +44,8 @@ export default function ProjectVisual({
     isOpen: boolean;
     onClick: () => void;
 }) {
-    const { visual, poster } = media;
+    const { video: hasVideo, poster } = media;
     const isFull = project.type === "full";
-    const isVideo = visual?.type === "video";
 
     /**
      * Deliberately carries no `src` and no `autoPlay`: `useProjectMedia` assigns
@@ -57,8 +56,10 @@ export default function ProjectVisual({
      * `poster` is the whole point — it is painted before any video byte arrives,
      * so a card entering the marquee never shows an undecoded frame. It is
      * 1008x720, exactly the 7/5 of `aspect-thumb`, so `object-cover` never crops
-     * and it registers with the video pixel for pixel. Note it is not frame 0
-     * (see `lib/bunny.ts`), so handover is a cut rather than a dissolve.
+     * and it registers with the video pixel for pixel. A cover picked in the
+     * Studio is also the frame playback starts on, so handover is seamless;
+     * Bunny's own thumbnail is not frame 0, so without one it is a cut (see
+     * `lib/bunny.ts`).
      *
      * `muted` is safe as a JSX attribute *here specifically*: this subtree is
      * client-only (Slider is imported with ssr:false), so React sets the DOM
@@ -87,7 +88,7 @@ export default function ProjectVisual({
 
     return (
         <div ref={ref} className={boxClass(isFull, isOpen)} onClick={onClick}>
-            {visual && isVideo && (
+            {hasVideo && (
                 isFull ? (
                     // Inner content is ALWAYS absolute inset-0 regardless of open
                     // state, so Flip animates only the outer box's size and

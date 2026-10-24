@@ -1,7 +1,6 @@
 "use client";
 
-import SliderItem from "../SliderItem";
-import projects from "../../data/projects.json";
+import SliderItem, { type Project } from "../SliderItem";
 import { useMarquee } from "./useMarquee";
 
 /**
@@ -10,7 +9,7 @@ import { useMarquee } from "./useMarquee";
  * Composition only. Every moving part lives in `useMarquee`, which owns the
  * single GSAP tween that drag, wheel and auto-play all scrub.
  */
-export default function Slider() {
+export default function Slider({ projects }: { projects: Project[] }) {
     const {
         containerRef,
         trackRef,

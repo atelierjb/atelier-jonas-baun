@@ -7,13 +7,8 @@ import ServicesAccordion from "./ServicesAccordion";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 import Field from "./ui/Field";
 import TextLink from "./ui/TextLink";
-
-const LINKS = [
-    { label: "Mail", href: "mailto:atelier@jonasbaun.com" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/jonasbaun" },
-    { label: "Instagram", href: "https://www.instagram.com/jonasbaun" },
-    { label: "GitHub", href: "https://github.com/atelierjb" },
-] as const;
+import RichText from "./ui/RichText";
+import type { Info } from "@/sanity/lib/fetch";
 
 /**
  * The info text. A flow sibling of the miniature inside AppShell's scroll root,
@@ -24,8 +19,12 @@ const LINKS = [
  * the viewport-sized frame, where the scroll root's overflow-hidden keeps it
  * from creating a scrollbar. That means its fade-out can actually run, and it
  * needs no scroll container of its own.
+ *
+ * The words come from the `info` document in Sanity; the layout fetches it and
+ * passes this in as AppShell's `panel`. Empty sections are left out rather
+ * than rendered as a label with nothing under it.
  */
-function InfoPanel() {
+function InfoPanel({ info }: { info: Info }) {
     const { open, registerCapture } = useInfo();
     const textRef = useRef<HTMLDivElement>(null);
 
@@ -163,99 +162,67 @@ function InfoPanel() {
         >
             <div className="relative flex flex-col gap-6 text-body sm:max-w-[90%] min-h-[calc(100svh-2.5rem)]">
                 <div className="flex flex-col text-lead indent-5 text-pretty -mt-0.5 mb-2">
-                    {/* <p>
-                        Hey! 👋 I’m a design engineer. I build bespoke frontend and full-stack web solutions, then take them past merely implemented into a cohesive experience.
-                    </p> */}
-                    <p>
-                        Atelier Jonas Baun is the independent practice of, you guessed it, me Jonas Baun! I build bespoke frontend and full-stack web solutions, then take them past merely implemented into a cohesive experience.
-                    </p>
-                    <p>
-                        Simplicity has always been at the core of my practice, being intentional about what’s essential in order to achieve clarity. It isn’t just an aesthetic preference. I apply it the same way to a layout and to a component’s interactions: everything has to earn its place.
-                    </p>
-                    <p>
-                        My foundation as a designer gives me an intuition for more than how a design looks: it’s knowing which easing curve makes an interaction feel right, and caring enough to adjust it until it does.
-                    </p>
+                    <RichText value={info.intro} />
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-8">
-                    <Field label="Services">
-                        <ServicesAccordion />
-                    </Field>
+                    {info.services.length > 0 && (
+                        <Field label="Services">
+                            <ServicesAccordion services={info.services} />
+                        </Field>
+                    )}
 
-                    <Field label="Contact">
-                        <div className="flex flex-col gap-2">
-                            <p className="indent-5">
-                                Currently taking on new projects. Feel free to reach out at:{" "}
-                                <TextLink href="mailto:atelier@jonasbaun.com" external={false}>
-                                    atelier@jonasbaun.com
-                                </TextLink>
-                            </p>
-                        </div>
-                    </Field>
+                    {info.contact.length > 0 && (
+                        <Field label="Contact">
+                            <div className="flex flex-col gap-2 indent-5">
+                                <RichText value={info.contact} />
+                            </div>
+                        </Field>
+                    )}
 
-                    {/* <Field label="Collaborators">
-                        <p className="w-fit indent-5 align-top">
-                            On Display, OFF.group, RICH&HANC&BOBB, eTypes, Playtype, Grilli Type, William Becker, Kunde&Co, Den Frie Udstillingsbygning, ARENSBAK™, Paw Poulsen, Hey Jack Studio
-                        </p>
-                    </Field> */}
+                    {info.experience.length > 0 && (
+                        <Field label="Experience">
+                            <div className="indent-5">
+                                <RichText value={info.experience} />
+                            </div>
+                        </Field>
+                    )}
 
-
-
-                    <Field label="Experience">
-                        <div>
-                            <p className="w-fit indent-5">
-                                I hold a master&apos;s degree from The Royal Danish Academy&apos;s School of Design, and have worked in design at e-Types, Playtype and Grilli Type.
-                            </p>
-                            <p className="w-fit indent-5">
-                                Technology ran alongside it the whole time: I taught myself to build the things I designed, and since 2024 that&apos;s been my primary focus.
-                            </p>
-                        </div>
-                    </Field>
-
-                    <Field label="Stack">
-                        {/* Parked: the same list as chips rather than prose.
-                            <div className="flex flex-wrap gap-1 col-span-2">
-                                {STACK.map((name) => <Tag key={name}>{name}</Tag>)}
-                            </div> */}
-                        <p className="indent-5">
-                            React, Next.js, TypeScript, JavaScript, CSS, Tailwind CSS, GSAP, (Framer) Motion, Sanity, WordPress, Shopify Liquid, Figma, Adobe After Effects, Blender.
-                        </p>
-                    </Field>
-
-                    {/* <Field label="Mentions">
-                        <p className="w-fit indent-5">
-                            My work has been featured in Slanted, PAGE, The Brand Identity, Collide24, Klikkentheke and Daily Delights.
-                        </p>
-                    </Field> */}
-
-
+                    {info.stack && (
+                        <Field label="Stack">
+                            <p className="indent-5">{info.stack}</p>
+                        </Field>
+                    )}
 
                     <div className="xl:col-span-2 grid grid-cols-2 gap-x-5 mb-10">
-                        <Field label="Links">
-                            <ul className="indent-5">
-                                {LINKS.map((link) => (
-                                    <li key={link.label}>
-                                        <TextLink
-                                            href={link.href}
-                                            external={!link.href.startsWith("mailto:")}
-                                        >
-                                            ↳ {link.label}
-                                        </TextLink>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Field>
+                        {info.links.length > 0 && (
+                            <Field label="Links">
+                                <ul className="indent-5">
+                                    {info.links.map((link) => (
+                                        <li key={link.url}>
+                                            <TextLink
+                                                href={link.url}
+                                                external={!link.url.startsWith("mailto:")}
+                                            >
+                                                ↳ {link.label}
+                                            </TextLink>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </Field>
+                        )}
 
-                        <Field label="Office">
-                            {/* no-ligatures: the font's default ligatures misread
-                                across these proper nouns. */}
-                            <ul className="w-fit no-ligatures indent-5">
-                                <li className="">c/o On Display</li>
-                                <li>Tagensvej 94A</li>
-                                <li>Copenhagen</li>
-                                <li>Denmark</li>
-                            </ul>
-                        </Field>
+                        {info.office.length > 0 && (
+                            <Field label="Office">
+                                {/* no-ligatures: the font's default ligatures misread
+                                    across these proper nouns. */}
+                                <ul className="w-fit no-ligatures indent-5">
+                                    {info.office.map((line, i) => (
+                                        <li key={i}>{line}</li>
+                                    ))}
+                                </ul>
+                            </Field>
+                        )}
                     </div>
                 </div>
                 <p className="pt-8 lg:absolute lg:bottom-0 lg:pt-0">© 2026 Atelier Jonas Baun. All rights reserved.</p>
@@ -265,13 +232,15 @@ function InfoPanel() {
 }
 
 /**
- * Memoised, and it takes no props, so this bails on every parent render.
+ * Memoised, and its one prop is the server-fetched `info`, which never changes
+ * identity on the client — so this bails on every parent render.
  *
- * That matters because AppShell renders it as JSX directly while holding
- * `viewport` state that it re-measures on every rAF-scheduled resize — a value
- * only read while the panel is open. Without this, dragging the window edge with
- * the panel *closed* re-rendered this whole subtree, accordion included, once a
- * frame. Context still propagates through memo, so `open` drives the layout
- * effect above exactly as before.
+ * That matters because AppShell holds `viewport` state that it re-measures on
+ * every rAF-scheduled resize — a value only read while the panel is open.
+ * Without this, dragging the window edge with the panel *closed* re-rendered
+ * this whole subtree, accordion included, once a frame. (Arriving as a slot
+ * element already skips it; the memo keeps that true if it is ever rendered
+ * inline again.) Context still propagates through memo, so `open` drives the
+ * layout effect above exactly as before.
  */
 export default memo(InfoPanel);

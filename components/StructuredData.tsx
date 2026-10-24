@@ -1,12 +1,10 @@
-import projects from "@/data/projects.json";
-import { SERVICES } from "@/data/services";
 import {
     CONTACT_EMAIL,
-    SAME_AS,
     SITE_DESCRIPTION,
     SITE_NAME,
     SITE_URL,
 } from "@/lib/site";
+import { getProjects, type Info } from "@/sanity/lib/fetch";
 
 /**
  * The JSON-LD graph — the machine-readable version of who this is.
@@ -24,7 +22,9 @@ import {
  * Everything here is sourced from what the site already says out loud. Nothing
  * is asserted that a visitor could not read for themselves — a graph that
  * overstates is worse than no graph, because it is the claim a machine trusts
- * most.
+ * most. Services, profiles and works come from the same Sanity documents the
+ * page renders; the address and education below are structured facts the
+ * panel's prose cannot be parsed into, so they stay here.
  */
 
 /** Tracking params are attribution, not identity — strip them for the graph. */
@@ -42,7 +42,16 @@ const PERSON_ID = `${SITE_URL}/#person`;
 const ORG_ID = `${SITE_URL}/#organization`;
 const SITE_ID = `${SITE_URL}/#website`;
 
-export default function StructuredData() {
+export default async function StructuredData({ info }: { info: Info }) {
+    const projects = await getProjects();
+
+    // The profile half of the panel's Links — the same claim made to people
+    // there and to machines here. `sameAs` is matched as a string, so these
+    // should be canonical profile URLs rather than ones that redirect.
+    const sameAs = info.links
+        .map((link) => link.url)
+        .filter((url) => !url.startsWith("mailto:"));
+
     const graph = {
         "@context": "https://schema.org",
         "@graph": [
@@ -76,7 +85,7 @@ export default function StructuredData() {
                 hasOfferCatalog: {
                     "@type": "OfferCatalog",
                     name: "Services",
-                    itemListElement: SERVICES.map((service) => ({
+                    itemListElement: info.services.map((service) => ({
                         "@type": "Offer",
                         itemOffered: {
                             "@type": "Service",
@@ -85,7 +94,7 @@ export default function StructuredData() {
                         },
                     })),
                 },
-                ...(SAME_AS.length > 0 && { sameAs: SAME_AS }),
+                ...(sameAs.length > 0 && { sameAs }),
             },
             {
                 "@type": "Person",
@@ -121,7 +130,7 @@ export default function StructuredData() {
                         addressCountry: "DK",
                     },
                 },
-                ...(SAME_AS.length > 0 && { sameAs: SAME_AS }),
+                ...(sameAs.length > 0 && { sameAs }),
             },
             {
                 "@type": "ItemList",
@@ -152,10 +161,10 @@ export default function StructuredData() {
     return (
         <script
             type="application/ld+json"
-            // The graph is built from local data, never user input, so there is
-            // nothing here to inject. JSON.stringify also escapes the one
-            // character that would matter.
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+            // Built from the site's own CMS, never visitor input — but an
+            // editor's text could still contain "</script>", so `<` is escaped
+            // to keep the JSON from closing the tag it sits in.
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }}
         />
     );
 }

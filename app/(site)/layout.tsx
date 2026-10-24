@@ -3,12 +3,14 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import AppShell from "@/components/AppShell";
+import InfoPanel from "@/components/InfoPanel";
 import InfoToggle from "@/components/InfoToggle";
 import { InfoProvider } from "@/components/InfoContext";
 import Script from "next/script";
 import { bunnyZone } from "@/lib/bunny";
 import StructuredData from "@/components/StructuredData";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { getInfo } from "@/sanity/lib/fetch";
 
 const ftKunst = localFont({
   src: "./fonts/FTKunstGrotesk-Bold.woff2",
@@ -49,11 +51,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const info = await getInfo();
+
   return (
     <html lang="en">
       <head>
@@ -62,6 +66,8 @@ export default function RootLayout({
             in one place and every media URL is derived from it. */}
         <link rel="preconnect" href={`https://${bunnyZone()}`} />
         <link rel="dns-prefetch" href={`https://${bunnyZone()}`} />
+        {/* Covers picked in the Studio are served from Sanity's image CDN. */}
+        <link rel="preconnect" href="https://cdn.sanity.io" />
       </head>
       <body
         className={`${ftKunst.className} antialiased`}
@@ -72,13 +78,13 @@ export default function RootLayout({
             the containing block for fixed descendants, so the button would
             otherwise shrink along with it. */}
         <InfoProvider>
-          <AppShell>
+          <AppShell panel={<InfoPanel info={info} />}>
             <Nav />
             {children}
           </AppShell>
           <InfoToggle />
         </InfoProvider>
-        <StructuredData />
+        <StructuredData info={info} />
         <Script async src="https://plausible.io/js/pa-KtlLGX0AQ8a8IJ5L-KADa.js" />
         {/* id is required on an inline next/script — it is the key Next uses to
             avoid re-executing the snippet on navigation. */}

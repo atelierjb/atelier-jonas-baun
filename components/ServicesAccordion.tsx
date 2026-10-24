@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { prefersReducedMotion } from "@/lib/prefersReducedMotion";
 import { PlusIcon } from "./ui/icons";
-import { SERVICES, type Service } from "@/data/services";
+import type { Service } from "@/sanity/lib/fetch";
 
 
 /**
@@ -15,14 +15,14 @@ import { SERVICES, type Service } from "@/data/services";
  * set of open ids; each item animates itself from its own `expanded` prop, so
  * the number of open items is not something the motion has to know about.
  */
-export default function ServicesAccordion() {
+export default function ServicesAccordion({ services }: { services: Service[] }) {
     const [openIds, setOpenIds] = useState<Set<string>>(new Set());
 
     return (
         // Not w-fit: a fit-content list sizes to the longest *title*, which
         // would force every description to wrap at that measure.
         <ul className="flex flex-col gap-1.5 pl-0.5 col-span-2">
-            {SERVICES.map((service) => (
+            {services.map((service) => (
                 <AccordionItem
                     key={service.id}
                     service={service}
