@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev      # Next.js dev server at http://localhost:3000
 npm run build    # Production build (also the main type/lint gate — there are no tests)
 npm run start    # Serve the production build
+npm run typecheck   # next typegen + tsc --noEmit — the build's type check, in seconds
 npm run lint     # ESLint (flat config: next core-web-vitals + next typescript)
 npx sanity documents validate -y   # Check every document in the dataset against the local schema
 npx sanity cors add <origin> --credentials   # Allow the embedded Studio on a new origin
@@ -34,6 +35,7 @@ A single-page portfolio site for "Atelier Jonas Baun" (Copenhagen design & devel
 
 **Content flow.** `sanity/lib/fetch.ts` is the only thing that reads Sanity: `getProjects()` and `getInfo()`, both with `next: { revalidate: 60 }`, so a published edit is live within a minute and there is no webhook. There is deliberately no `<SanityLive>` — one page edited by one person does not need a client subscription on every visit. The GROQ in `sanity/lib/queries.ts` projects editor field names onto the `Project` interface (`components/SliderItem/types.ts`) and the `Info` interface (`sanity/lib/fetch.ts`), coalescing every array, so components never guard `.length`/`.join` against null.
 - `app/(site)/page.tsx` fetches the cases once and passes the same array to `ProjectIndex` and to `SliderClient` → `Slider` → `useMarquee`. Fetched once as a prop is what keeps each `project`'s identity stable for SliderItem's memo.
+- The same page `preload`s the first three cases' posters (`fetchPriority: "high"`) into the server `<head>`. The marquee is `ssr:false` and starts at `x = 0`, so without it the first screen's posters wait for the chunk to hydrate. The URL must stay exactly `videoPoster()`, or the `<video>` fetches its poster a second time.
 - `app/(site)/layout.tsx` fetches the info and hands `<InfoPanel info={info} />` to AppShell as its `panel` slot. `StructuredData` and `/llms.txt` read the same documents (Next dedupes identical fetches within a render).
 - Marquee order is drag-and-drop in the Studio's "Cases" list (`@sanity/orderable-document-list`, stored in `orderRank`).
 
