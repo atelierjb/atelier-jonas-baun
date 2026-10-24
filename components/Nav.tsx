@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { useInfo } from "./InfoContext";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
@@ -80,13 +81,16 @@ function revealWhenPresent(duration: number, delay = 0) {
 export default function Nav() {
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const { open, toggle } = useInfo();
 
     useEffect(() => {
         if (!containerRef.current) return;
 
-        // Target the same elements the old script did — each short text node
+        // Each short text the scramble reveals. Marked rather than matched by
+        // tag: it rewrites `textContent`, so pointed at the <h1> it would wipe
+        // the button inside it.
         const elements = Array.from(
-            containerRef.current.querySelectorAll<HTMLElement>("h1, p")
+            containerRef.current.querySelectorAll<HTMLElement>("[data-scramble]")
         );
         if (elements.length === 0) return;
 
@@ -171,8 +175,22 @@ export default function Nav() {
         // flow (main is min-h-dvh, so a static header would push past the fold).
         <header className="absolute top-0 left-0 right-0 z-50 p-5">
             <div ref={containerRef} className="text-heading">
-                <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0">© Atelier Jonas Baun.</h1>
-                {/* <h1 className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-muted">↳ Design Engineer</h1> */}
+                {/* The wordmark opens the info view, as the + does. Only ever
+                    opens: while the view is open the shell is inert and its own
+                    close button covers the miniature, so this can't be reached. */}
+                <h1 className="horizontal overflow-hidden whitespace-nowrap">
+                    <button
+                        type="button"
+                        data-scramble
+                        onClick={toggle}
+                        aria-controls="info-panel"
+                        aria-expanded={open}
+                        className="opacity-0 cursor-pointer appearance-none bg-transparent border-none p-0 text-inherit outline-none focus-visible:ring-1 focus-visible:ring-current"
+                    >
+                        © Atelier Jonas Baun.
+                    </button>
+                </h1>
+                {/* <h1 data-scramble className="horizontal overflow-hidden whitespace-nowrap opacity-0 text-muted">↳ Design Engineer</h1> */}
             </div>
         </header>
     )
