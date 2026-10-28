@@ -6,6 +6,78 @@ One page: a draggable, auto-playing marquee of project videos, and an info view 
 
 **Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · GSAP · Sanity (Studio at `/studio`) · Bunny Stream · Plausible
 
+## Overview
+
+Where the content comes from, and how it reaches a visitor:
+
+```mermaid
+flowchart LR
+    editor([Editor]) -->|"writes text, orders cases,<br/>picks cover frames"| studio["Sanity Studio<br/>/studio"]
+    editor -->|uploads screen recordings| bunny[("Bunny Stream<br/>MP4 videos")]
+    studio --> sanity[("Sanity<br/>cases + info")]
+
+    sanity --> fetch["sanity/fetch.ts<br/>getProjects() · getInfo()"]
+    fetch --> layout["app/(site)/layout.tsx<br/>info view, header, JSON-LD"]
+    fetch --> page["app/(site)/page.tsx<br/>the marquee"]
+    fetch --> files["llms.txt · robots · sitemap"]
+
+    layout --> html["HTML, rendered on the server<br/>refreshed every 60s"]
+    page --> html
+    html --> visitor([Visitor])
+
+    bunny -->|"videos (URLs from lib/bunny.ts)"| visitor
+    sanity -->|cover images, resized| visitor
+```
+
+What renders what, grouped by folder:
+
+```mermaid
+flowchart LR
+    layout["app/(site)/layout.tsx"]
+
+    subgraph info["components/info/"]
+        direction TB
+        provider["InfoProvider<br/>open/closed state"]
+        shell["InfoShell<br/>shrinks the site"]
+        toggle["InfoToggle<br/>the + button"]
+        panel["InfoPanel<br/>the info text"]
+        services["ServicesAccordion"]
+    end
+
+    subgraph site["components/site/"]
+        direction TB
+        header["Header<br/>wordmark + scramble"]
+        jsonld["StructuredData<br/>JSON-LD"]
+    end
+
+    page["app/(site)/page.tsx"]
+
+    subgraph projects["components/projects/"]
+        direction TB
+        index["ProjectIndex<br/>hidden text list"]
+        marquee["ProjectMarquee<br/>+ useMarquee"]
+        card["ProjectCard × 12"]
+        visual["ProjectVisual<br/>+ useProjectMedia"]
+        details["ProjectDetails"]
+    end
+
+    layout --> provider
+    layout --> jsonld
+    provider --> shell
+    provider --> toggle
+    shell --> header
+    shell --> panel
+    panel --> services
+    shell --> page
+    page --> index
+    page --> marquee
+    marquee --> card
+    card --> visual
+    card --> details
+```
+
+`components/ui.tsx` (the small shared building blocks) is used by the info panel and the cards. *Project structure* and *How it works* below explain each piece.
+
 ## Getting started
 
 ```bash
