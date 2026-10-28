@@ -61,6 +61,8 @@ Tracking rides on the size token, so the two cannot drift apart.
 | `--shadow-card` | 1px blur, tinted | The lift on a contained visual and on the miniature |
 | `--shadow-card-hover` | 4px blur, tinted | Same, hovered |
 | `--ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | CSS press feedback |
+| `--ease-out-quad` | `cubic-bezier(0.333, 0.667, 0.667, 1)` | The on-load reveal; GSAP's `power2.out` exactly |
+| `--animate-reveal` | `reveal` 1s, 0.25s lead-in | The on-load fade of the cards and the info toggle, via `reveal-on-load` |
 | `--shadow-tint` | neutral-900 @ 5% / black @ 50% | Consumed only by the two shadow tokens |
 
 `--radius-card` is the one value duplicated outside CSS: `AppShell.tsx` holds `RADIUS = 4` because it divides the radius by the live scale to compensate the miniature's transform, which no class can express. **Change one, change both.**
@@ -128,7 +130,7 @@ Where the hatch does exist it is narrow by construction, not by convention. `cn(
 
 ## Motion
 
-GSAP owns all motion; CSS transitions are limited to press feedback and colour fades. This is not a token layer — the vocabulary is GSAP ease *names*, kept consistent by convention:
+GSAP owns all motion; CSS transitions are limited to press feedback and colour fades. The one exception is the on-load reveal of the cards and the info toggle (`reveal-on-load`): it is a CSS animation so it starts at first paint rather than at hydration, which is what the page's LCP waits on. It uses `--ease-out-quad`, the same curve as the `power2.out` that reveals use everywhere else. This is not a token layer — the vocabulary is GSAP ease *names*, kept consistent by convention:
 
 | Ease | Used for |
 |---|---|

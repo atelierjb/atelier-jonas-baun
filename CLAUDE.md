@@ -97,7 +97,11 @@ Five facts about this zone, all verified against the live CDN:
 - Sources run 0.8–16.2 MB, so lazy `src` assignment is what keeps first paint cheap.
 - **CORS is `*`**, which is what the cover picker relies on (see above). Bunny's own thumbnail is not frame 0, and Bunny has no URL for a thumbnail at an arbitrary time — hence capturing in the browser.
 
-**`components/Nav.tsx`** runs a `requestAnimationFrame` text-scramble reveal on the heading line and, alongside it, fades in `#info-toggle` and `#slider-section` (both start at `opacity-0` in markup and are revealed by GSAP — so the slider section's initial hidden state is intentional, not a bug). The reveal goes through `revealWhenPresent`, which tweens what is in the DOM and watches for what is not: `#slider-section` is server-rendered now, but it used to arrive in a client-only chunk, and a plain `gsap.to(selector)` that resolves to nothing is a silent no-op that would strand the section at `opacity-0` forever. The watcher stays as that guard. Never re-tie that reveal to a timer. Do not move it back to after the scramble either: a transparent element is no LCP candidate, so that put the whole scramble into the page's LCP.
+**`components/Nav.tsx`** runs a `requestAnimationFrame` text-scramble reveal on the heading line, which needs JavaScript and so starts at hydration.
+
+**The cards and the info toggle fade in from CSS, not from Nav.** `#slider-section` and `#info-toggle` carry the `reveal-on-load` utility (`globals.css`): a 1s fade after a 0.25s lead-in, on `--ease-out-quad` (GSAP's `power2.out` exactly), starting at first paint straight from the server HTML. Under reduced motion it is a 0.5s fade with no lead-in. Two rules:
+- **Never move this reveal back into JavaScript.** A transparent element is no LCP candidate, so the page's LCP (the first card's cover) waits for whatever starts the fade. Started from a hydration effect, it waited on the whole main bundle; started after the scramble, it waited on that too. On a slow connection the cards can lead the scramble, which is the accepted trade.
+- **The fill mode is `backwards`, never `forwards`/`both`.** It holds opacity 0 through the lead-in and then lets go, so the elements end on their own (default) opacity. A forwards fill outranks inline styles in the cascade, so any later GSAP opacity tween on either element would silently do nothing.
 
 ## Conventions
 

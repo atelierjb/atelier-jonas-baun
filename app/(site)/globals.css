@@ -109,9 +109,27 @@
      are viewport-driven and used once each. */
   --aspect-thumb: 7 / 5;
 
-  /* Motion. The CSS-side ease for press feedback. GSAP's own eases are named
-     strings in the components and are documented in DESIGN.md. */
+  /* Motion. The CSS-side eases. GSAP's own eases are named strings in the
+     components and are documented in DESIGN.md.
+
+     --ease-out-expo is press feedback, the same curve as `expo.out`.
+     --ease-out-quad is GSAP's `power2.out` exactly, not an approximation: a
+     quadratic ease-out is the cubic bezier (1/3, 2/3, 2/3, 1). */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quad: cubic-bezier(0.333, 0.667, 0.667, 1);
+
+  /* The on-load reveal of the cards and the info toggle (see `reveal-on-load`).
+     `from` only, so it ends on the element's own opacity; `backwards`, so it
+     holds 0 through the delay and then lets go — a `forwards` fill would beat
+     any later inline opacity, GSAP's included. */
+  --animate-reveal: reveal 1s var(--ease-out-quad) 0.25s backwards;
+  --animate-reveal-reduced: reveal 0.5s var(--ease-out-quad) backwards;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -143,6 +161,23 @@
    class so it sorts against other utilities on its own. */
 @utility no-ligatures {
   font-variant-ligatures: none;
+}
+
+/* The fade-in of what the page opens on: the marquee and the info toggle. In
+   CSS rather than GSAP because a CSS animation starts at first paint, straight
+   from the server HTML. Driven from a hydration effect, it waited on the whole
+   main bundle — and a transparent element is no LCP candidate, so the page's
+   LCP (the first card's cover) waited with it. The heading's scramble still
+   needs JavaScript, so on a slow connection the cards can lead it.
+
+   Reduced motion keeps a short fade with no lead-in, as the GSAP version did:
+   it is an opacity change, not movement. */
+@utility reveal-on-load {
+  animation: var(--animate-reveal);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: var(--animate-reveal-reduced);
+  }
 }
 
 /* The info view's scroll root is the only scrolling container on the site —

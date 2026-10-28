@@ -20,11 +20,11 @@ export default function Slider({ projects }: { projects: Project[] }) {
     } = useMarquee(projects);
 
     return (
-        // opacity-0 is intentional: Nav's scramble effect reveals this section by
-        // id once the heading has finished. See CLAUDE.md.
+        // reveal-on-load fades the section in from first paint, without waiting
+        // for hydration — it is what the page's LCP waits on. See globals.css.
         <section
             id="slider-section"
-            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing opacity-0"
+            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing reveal-on-load"
             ref={containerRef}
             onMouseMove={resetInactivityTimer}
         >

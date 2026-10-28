@@ -42,7 +42,7 @@ export default function InfoToggle() {
             aria-controls="info-panel"
             aria-expanded={open}
             aria-label={open ? "Close information" : "Open information"}
-            className="fixed top-5 right-5 z-50 opacity-0 flex items-center justify-center cursor-pointer appearance-none border-none outline-none text-foreground active:scale-95 transition-transform duration-150 ease-out-expo active:duration-75 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-current"
+            className="fixed top-5 right-5 z-50 reveal-on-load flex items-center justify-center cursor-pointer appearance-none border-none outline-none text-foreground active:scale-95 transition-transform duration-150 ease-out-expo active:duration-75 motion-reduce:transition-none focus-visible:ring-1 focus-visible:ring-current"
         >
             <PlusIcon ref={iconRef} />
         </button>

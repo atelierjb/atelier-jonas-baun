@@ -1,70 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import { useInfo } from "./InfoContext";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
-/** The elements faded in alongside the scramble. */
-const REVEAL_TARGETS = ["#slider-section", "#info-toggle"];
-
 function randomChar() {
     return CHARS[Math.floor(Math.random() * CHARS.length)];
-}
-
-/**
- * Fade in the UI that starts hidden, tolerating a target that does not exist
- * yet.
- *
- * `#slider-section` is server-rendered now, so it is in the DOM by the time
- * this runs, at hydration. It used to arrive in a client-only chunk that had
- * usually not mounted yet, and the watcher below stays as a guard against that
- * ever coming back.
- *
- * That is the failure this guards. `gsap.to(selector)` against an empty target
- * set is not an error — it runs happily and animates nothing, so the section
- * would keep its markup `opacity-0` **forever**: a header over an empty page,
- * with no retry path. Tying a reveal to a wall-clock guess at when a lazy chunk
- * will have mounted is the bug; the length of the heading copy only decided how
- * often it bites.
- *
- * So: tween whatever is already here, and watch for whatever is not. Returns a
- * teardown for both halves.
- */
-function revealWhenPresent(duration: number, delay = 0) {
-    const tweens: gsap.core.Tween[] = [];
-    const pending = new Set(REVEAL_TARGETS);
-
-    const reveal = (selector: string) => {
-        const el = document.querySelector(selector);
-        if (!el) return;
-        pending.delete(selector);
-        tweens.push(
-            gsap.to(el, { opacity: 1, duration, ease: "power2.out", delay })
-        );
-    };
-
-    [...pending].forEach(reveal);
-
-    // One-shot: it only exists while something is still missing, and
-    // disconnects the moment the last target has been claimed.
-    let observer: MutationObserver | null = null;
-    if (pending.size > 0) {
-        observer = new MutationObserver(() => {
-            [...pending].forEach(reveal);
-            if (pending.size === 0) {
-                observer?.disconnect();
-                observer = null;
-            }
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
-    }
-
-    return () => {
-        observer?.disconnect();
-        tweens.forEach((t) => t.kill());
-    };
 }
 
 /**
@@ -98,7 +40,6 @@ export default function Nav() {
 
         let cancelled = false;
         let currentRafId = 0;
-        let cancelReveal: (() => void) | null = null;
 
         const restore = () => {
             elements.forEach((el, i) => {
@@ -113,11 +54,7 @@ export default function Nav() {
                 el.textContent = originals[i];
                 el.style.opacity = "1";
             });
-            cancelReveal = revealWhenPresent(0.5);
-            return () => {
-                cancelReveal?.();
-                restore();
-            };
+            return restore;
         }
 
         // Exact port of updateText() from the original script
@@ -155,17 +92,15 @@ export default function Nav() {
             currentRafId = requestAnimationFrame(frame);
         }
 
-        // Alongside the scramble, not after it. A transparent element is no
-        // LCP candidate, so the first card's cover only counted once this fade
-        // began: waiting out the scramble (~70 frames) plus the lead-in put
-        // most of a second of animation into the page's LCP.
-        cancelReveal = revealWhenPresent(1, 0.25);
+        // The cards and the info toggle are not revealed here: `reveal-on-load`
+        // fades them in from first paint, in CSS (see globals.css). Started
+        // from this effect, the fade — and with it the page's LCP — waited on
+        // hydration.
         updateText(0);
 
         return () => {
             cancelled = true;
             cancelAnimationFrame(currentRafId);
-            cancelReveal?.();
             restore();
         };
     }, []);
