@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { videoPoster, videoPosterSrcSet, videoSource, type BunnyVideo } from "@/lib/bunny";
+import {
+    getReducedMotionServerSnapshot,
+    getReducedMotionSnapshot,
+    subscribeReducedMotion,
+} from "@/lib/reducedMotion";
+import type { Project } from "@/sanity/fetch";
+
+/** What a card needs to render its cover and video. */
+export interface ProjectMedia {
+    video: BunnyVideo | null;
+    /** The cover image, shown until the video has painted a frame. */
+    poster: string | null;
+    /** Resized versions of `poster`, or null when it can't be resized. */
+    posterSrcSet: string | null;
+    /** The video URL; null under reduced motion, so no video is downloaded. */
+    src: string | null;
+    reduceMotion: boolean;
+}
+
+/**
+ * The two "bands" around the visible marquee, as `rootMargin`s. A card gets its
+ * video `src` when it enters WARM (a screen-width either side) and starts
+ * playing when it enters PLAY (just outside the screen). It pauses only when it
+ * leaves WARM, so play and pause never share an edge and a drag resting on a
+ * boundary can't flicker between them.
+ */
+const WARM_BAND = "0px 100% 0px 100%";
+const PLAY_BAND = "0px 20% 0px 20%";
+
+/**
+ * Hide the cover once the video has painted a frame. Left under a playing
+ * video, it showed through the anti-aliased edges as a faint outline. One extra
+ * animation frame makes sure the video frame is really on screen first.
+ */
+function retirePosterOnFirstFrame(video: HTMLVideoElement, poster: HTMLImageElement | null) {
+    if (!poster) return;
+    const retire = () => requestAnimationFrame(() => { poster.style.visibility = "hidden"; });
+    if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(retire);
+    else video.addEventListener("playing", retire, { once: true });
+}
+
+/**
+ * Decides when a card's video loads and plays.
+ *
+ * - An IntersectionObserver is needed because the marquee scrolls sideways,
+ *   and native lazy-loading only looks at vertical position.
+ * - Playback is driven through refs, never React state: cards cross the
+ *   bands constantly, and state updates re-rendered every card.
+ * - `src` is set once and never removed, so a card that comes back around
+ *   doesn't download its video again.
+ */
+export function useProjectMedia(project: Project): {
+    containerRef: React.RefObject<HTMLDivElement | null>;
+    videoRef: React.RefObject<HTMLVideoElement | null>;
+    posterRef: React.RefObject<HTMLImageElement | null>;
+    media: ProjectMedia;
+} {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const posterRef = useRef<HTMLImageElement>(null);
+    const srcAssignedRef = useRef(false);
+
+    // Live, since the OS setting can change mid-visit. Server and hydration
+    // renders read `false`; React re-renders with the real value before the
+    // observers fire, so reduced motion never assigns a source.
+    const reduceMotion = useSyncExternalStore(
+        subscribeReducedMotion,
+        getReducedMotionSnapshot,
+        getReducedMotionServerSnapshot
+    );
+
+    const video = project.video;
+    const poster = video ? videoPoster(video) : null;
+    const posterSrcSet = video ? videoPosterSrcSet(video) : null;
+    const src = video && !reduceMotion ? videoSource(video) : null;
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container || !src) return;
+
+        // Kept for the cleanup, where the ref may already be detached.
+        const mounted = videoRef.current;
+
+        let isWarm = false;
+        let isNear = false;
+
+        const sync = () => {
+            const video = videoRef.current;
+            if (!video) return;
+
+            if (isWarm && !srcAssignedRef.current) {
+                srcAssignedRef.current = true;
+                video.src = src;
+                retirePosterOnFirstFrame(video, posterRef.current);
+            }
+
+            // Play on entering PLAY, pause only on leaving WARM (see the bands).
+            if (isNear && srcAssignedRef.current && video.paused) {
+                // Rejects if the browser declines autoplay; nothing to do.
+                video.play().catch(() => { });
+            } else if (!isWarm && !video.paused) {
+                video.pause();
+            }
+        };
+
+        // The root is the marquee, not the viewport: the marquee clips
+        // (`overflow-hidden`), and against the viewport the bands collapsed to
+        // the visible strip.
+        const root = container.closest<HTMLElement>("#marquee");
+
+        const observe = (rootMargin: string, set: (v: boolean) => void) => {
+            const observer = new IntersectionObserver(
+                ([entry]) => { set(entry.isIntersecting); sync(); },
+                { root, threshold: 0, rootMargin }
+            );
+            observer.observe(container);
+            return observer;
+        };
+
+        const warm = observe(WARM_BAND, (v) => { isWarm = v; });
+        const near = observe(PLAY_BAND, (v) => { isNear = v; });
+
+        return () => {
+            warm.disconnect();
+            near.disconnect();
+            // Only the observers ever pause a card, so stop it here: this also
+            // runs when "Reduce motion" is switched on mid-visit.
+            mounted?.pause();
+        };
+    }, [src]);
+
+    return {
+        containerRef,
+        videoRef,
+        posterRef,
+        media: { video, poster, posterSrcSet, src, reduceMotion },
+    };
+}

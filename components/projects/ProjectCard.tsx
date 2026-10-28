@@ -1,0 +1,153 @@
+"use client";
+
+import { memo, useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+import { Flip } from "gsap/all";
+import { PlusIcon } from "../ui";
+import type { Project } from "@/sanity/fetch";
+import ProjectVisual from "./ProjectVisual";
+import ProjectDetails from "./ProjectDetails";
+import { useProjectMedia } from "./useProjectMedia";
+
+if (typeof window !== "undefined") {
+    gsap.registerPlugin(Flip);
+}
+
+// Extra CSS props Flip animates with the morph (radius matters for "full"
+// cards). Both getState() calls must pass the same list.
+const FLIP_PROPS = "padding,borderRadius";
+
+/**
+ * One project card: the visual, the +/× button and the details, plus the GSAP
+ * Flip morph between closed (big visual) and open (thumbnail + details).
+ * Video loading lives in `useProjectMedia`.
+ */
+function ProjectCard({
+    project,
+    index,
+    isOpen,
+    onToggle,
+}: {
+    project: Project;
+    index: number;
+    /** Takes the index, so the marquee can pass one stable function to every card. */
+    onToggle: (index: number) => void;
+    isOpen: boolean;
+}) {
+    const { containerRef, videoRef, posterRef, media } = useProjectMedia(project);
+
+    const visualRef = useRef<HTMLDivElement>(null);
+    const detailsRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const lastStateRef = useRef<Flip.FlipState | null>(null);
+    const pressedRef = useRef(false);
+
+    const { reduceMotion } = media;
+
+    // Press feedback through GSAP, not `active:scale-*`: GSAP owns this
+    // button's transform and would wipe a Tailwind scale. Multiplied, so a
+    // press composes with the open state's 1.1.
+    const pressTo = (pressed: boolean) => {
+        pressedRef.current = pressed;
+        if (!buttonRef.current) return;
+        gsap.to(buttonRef.current, {
+            scale: (isOpen ? 1.1 : 1) * (pressed ? 0.95 : 1),
+            duration: reduceMotion ? 0 : pressed ? 0.075 : 0.15,
+            ease: "expo.out",
+            overwrite: "auto",
+        });
+    };
+
+    // Flip needs the "before" layout, so capture it here, before React re-renders.
+    const handleToggle = () => {
+        if (!visualRef.current) return;
+        lastStateRef.current = Flip.getState(visualRef.current, { props: FLIP_PROPS });
+        onToggle(index);
+    };
+
+    useLayoutEffect(() => {
+        const visual = visualRef.current;
+        if (!visual) return;
+
+        // The layout just rendered: the Flip target, and the next "before".
+        const state = Flip.getState(visual, { props: FLIP_PROPS });
+
+        if (lastStateRef.current) {
+            Flip.from(lastStateRef.current, {
+                duration: 0.6,
+                ease: "expo.inOut",
+                absolute: true,
+                onStart: () => {
+                    gsap.set(visual, { zIndex: 20 });
+                },
+                onComplete: () => {
+                    gsap.set(visual, { clearProps: "zIndex" });
+                },
+            });
+        }
+
+        lastStateRef.current = state;
+
+        gsap.to(buttonRef.current, {
+            rotation: isOpen ? 45 : 0,
+            scale: (isOpen ? 1.1 : 1) * (pressedRef.current ? 0.95 : 1),
+            duration: 0.4,
+            ease: "expo.inOut",
+        });
+
+        if (isOpen) {
+            gsap.fromTo(
+                detailsRef.current,
+                { opacity: 0, y: 50 },
+                { opacity: 1, y: 0, duration: 0.4, delay: 0.25 }
+            );
+        } else if (detailsRef.current) {
+            gsap.to(detailsRef.current, { opacity: 0, y: 0, duration: 0.2 });
+        }
+    }, [isOpen]);
+
+    // On a closed "full" card the button sits over the video, so it stays white
+    // in both colour schemes. (Not mix-blend or a drop-shadow: both made Safari
+    // flicker or repaint over playing video.)
+    const isOverVideo = project.type === "full" && !isOpen;
+
+    return (
+        <div
+            ref={containerRef}
+            className="p-5 relative grid grid-cols-1 grid-rows-[4rem_1fr] md:grid-rows-1 h-auto md:grid-cols-3 gap-5 w-[90vw] md:max-w-[700px] aspect-[4/5] md:!aspect-[12/11] bg-surface first:ml-5 overflow-hidden"
+        >
+            <ProjectVisual
+                ref={visualRef}
+                videoRef={videoRef}
+                posterRef={posterRef}
+                project={project}
+                media={media}
+                isOpen={isOpen}
+                onClick={handleToggle}
+            />
+
+            <button
+                ref={buttonRef}
+                onClick={handleToggle}
+                onPointerDown={() => pressTo(true)}
+                onPointerUp={() => pressTo(false)}
+                onPointerLeave={() => pressTo(false)}
+                onPointerCancel={() => pressTo(false)}
+                // p-4.5 around the 18px icon: a 54×54 hit area.
+                className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-4.5 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current ${isOverVideo ? "text-on-media" : "text-foreground"}`}
+                aria-label={isOpen ? "Close project details" : "Open project details"}
+            >
+                <PlusIcon />
+            </button>
+
+            <ProjectDetails ref={detailsRef} project={project} isOpen={isOpen} />
+        </div>
+    );
+}
+
+/**
+ * Memoised: the marquee re-renders for reasons unrelated to any one card (it
+ * reads the info context), and re-rendering every card re-diffs every <video>
+ * right as the info view animates. Only the card whose `isOpen` changes renders.
+ */
+export default memo(ProjectCard);

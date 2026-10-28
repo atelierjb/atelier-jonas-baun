@@ -2,9 +2,9 @@
 
 The portfolio site for Atelier Jonas Baun, a design and development practice in Copenhagen — [jonasbaun.com](https://www.jonasbaun.com).
 
-One page: a draggable, auto-playing marquee of cases, and an info view that scales the whole site down into a miniature beside the text. Content is edited in Sanity, videos are served from Bunny Stream.
+One page: a draggable, auto-playing marquee of project videos, and an info view that shrinks the whole site into a miniature beside the text. Content is edited in Sanity; videos are served from Bunny Stream.
 
-**Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · GSAP · Sanity (Studio embedded at `/studio`) · Bunny Stream · Plausible
+**Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · GSAP · Sanity (Studio at `/studio`) · Bunny Stream · Plausible
 
 ## Getting started
 
@@ -14,9 +14,9 @@ npm run dev
 ```
 
 - Site: http://localhost:3000
-- Studio: http://localhost:3000/studio — log in with a Sanity account that is a member of the project.
+- Studio: http://localhost:3000/studio (log in with a Sanity account that is a member of project `pvrqvvv0`)
 
-No `.env` is needed. The Sanity project and the Bunny pull zone fall back to the live values; to point elsewhere, set any of:
+No `.env` is needed: the Sanity project and the Bunny pull zone fall back to the live values. To point elsewhere, set any of:
 
 | Variable | Default |
 |---|---|
@@ -29,55 +29,139 @@ No `.env` is needed. The Sanity project and the Bunny pull zone fall back to the
 | Command | |
 |---|---|
 | `npm run dev` | Dev server |
-| `npm run build` | Production build — also the type check; there is no test suite |
-| `npm run start` | Serve the production build |
+| `npm run build` | Production build. There is no test suite, so this (with `typecheck` and `lint`) is the correctness check |
+| `npm run typecheck` | TypeScript only, in seconds |
 | `npm run lint` | ESLint |
-| `npx sanity documents validate -y` | Validate every document in the dataset against the schema |
+| `npm run start` | Serve the production build |
+| `npx sanity documents validate -y` | Check every document in the dataset against the schema |
+
+## Project structure
+
+```
+app/
+  (site)/
+    layout.tsx        page shell: fonts, metadata, info view, analytics
+    page.tsx          the home page: fetches the cases, renders the marquee
+    globals.css       design tokens (colours, type, radius) and the few CSS utilities
+  studio/             the Sanity Studio route, with its own bare layout
+  llms.txt/  robots.ts  sitemap.ts       generated text files for crawlers
+
+components/
+  projects/            everything about the cases
+    ProjectMarquee.tsx   the marquee's markup
+    useMarquee.ts        everything that moves it: auto-play, drag, wheel, snapping
+    ProjectCard.tsx      one card, and its open/close animation
+    ProjectVisual.tsx    a card's cover image + video
+    ProjectDetails.tsx   a card's text (shown when open)
+    useProjectMedia.ts   when a card's video loads and plays
+    ProjectIndex.tsx     the cases as hidden text, for keyboards, screen readers and crawlers
+  info/                the info view
+    InfoContext.tsx      its open/closed state, shared with the header and marquee
+    InfoShell.tsx        shrinks the whole site into the miniature
+    InfoPanel.tsx        the info text
+    InfoToggle.tsx       the + button that opens it
+    ServicesAccordion.tsx  the services list inside the info text
+  site/                rendered once by the layout
+    Header.tsx           the wordmark and its text-scramble intro
+    StructuredData.tsx   schema.org JSON-LD for search engines
+  ui.tsx               small building blocks shared by all: Field, Tag, TagList, TextLink, RichText, icons
+
+lib/
+  bunny.ts            every video and cover URL (Bunny Stream + Sanity images)
+  reducedMotion.ts    the "reduce motion" setting, readable from GSAP and React
+  site.ts             site name, URL, description
+
+sanity/
+  fetch.ts            the client, the queries, the data types, getProjects() and getInfo()
+  schemas/            what editors can write: project, info, bunnyVideo
+  structure.ts        the Studio's sidebar ("Cases", "Info")
+  BunnyVideoInput.tsx the Studio's video field, with the cover-frame picker
+  env.ts              project id, dataset, API version
+
+sanity.config.ts      Studio config
+```
+
+## How it works
+
+### A page load
+
+1. `app/(site)/layout.tsx` fetches the **info** document and `app/(site)/page.tsx` fetches the **cases**, both through `sanity/fetch.ts`. Fetches are cached and refreshed every 60 seconds, so a published edit is live within a minute (no webhook, no redeploy).
+2. Everything is rendered on the server, including the marquee's cards, cover images and (source-less) videos, so the first screen arrives in the HTML.
+3. The marquee and the + fade in from CSS (`reveal-on-load` in `globals.css`), so they don't wait for JavaScript. The header's text scramble starts once JavaScript has loaded.
+4. After hydration, GSAP takes over the marquee, and each card loads its video as it approaches the screen.
+
+### The marquee (`components/projects/`)
+
+One infinite GSAP tween drives a `progress` value from 0 to 1, and each card is positioned from it. Every input moves that same tween: auto-play (after 30 seconds without interaction), dragging (GSAP `Draggable` with momentum), the mouse wheel, and the snap that centres a card on phones. Each converts a distance in pixels into a distance on the timeline (`timeDelta`).
+
+Each card wraps around on its own once it is fully off screen, so the video you are watching is never swapped for a copy. With fewer than 10 cases, the list repeats so the loop is always wider than the screen.
+
+### A card (`components/projects/ProjectCard.tsx`)
+
+A card is closed (a big visual) or open (a thumbnail plus text). The switch is a GSAP **Flip** animation: the card records its layout before the change and animates from it.
+
+A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, rounded, 7:5).
+
+### Videos (`useProjectMedia.ts`, `lib/bunny.ts`)
+
+Videos are plain MP4s from Bunny Stream in a `<video>` tag, with no player library. Sanity stores only each video's **guid**; `lib/bunny.ts` builds every URL from it.
+
+- **Loading:** a card gets its video `src` when it comes within a screen-width of view, starts playing just before it's visible, and pauses when it's a screen-width away again. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
+- **The cover:** an `<img>` sits under the video and shows until the video has drawn its first frame, then hides. Covers are picked in the Studio (see *Editing content*), and the video starts on that same frame, so there's no visible jump.
+- **Reduced motion:** no video is ever downloaded; the covers stay.
+
+### The info view (`components/info/`)
+
+Opening it shrinks the entire site into a miniature beside the info text, with one GSAP scale animation. The site is never re-laid out (it stays screen-sized and is only scaled), so the marquee keeps running and the videos keep playing. The + button lives outside the scaled area, or it would shrink too. `InfoContext` holds the open state, because the button, the shell and the panel don't share a parent.
+
+### The Studio (`app/studio/`, `sanity/`)
+
+The Sanity Studio runs inside the site at `/studio`, with its own root layout (the site's layout would scale it and stop it scrolling), so moving between `/` and `/studio` is a full page load. `info` is a singleton: it can't be created, deleted or duplicated.
+
+### Styling
+
+Tailwind CSS v4, configured in `app/(site)/globals.css` (there is no `tailwind.config`). Colours, type sizes and radii are tokens there, used as normal classes (`bg-surface`, `text-body`, `rounded-card`), and the colours switch automatically in dark mode. **[`DESIGN.md`](DESIGN.md)** lists the tokens, the components in `ui.tsx`, and the rules.
+
+Almost all animation is GSAP. The exceptions are small CSS transitions (button presses, hover) and the load fade.
 
 ## Editing content
 
-Everything on the site is in the Studio at `/studio`. Published changes reach the live site within about a minute — no deploy needed.
+Everything on the site is edited in the Studio at `/studio`. Published changes are live within about a minute; no deploy is needed.
 
 **Cases** are the cards in the marquee. Their order in the Studio list is the order on the site; drag to reorder.
 
 **Adding a case**
 
 1. Upload the screen recording to the Bunny Stream library.
-2. In the Studio, create a case and paste the video's Bunny link (the player or embed link, or just the guid) into **Video**. If the video is in a different Bunny library, the field says so — the site can only play videos from its own library.
-3. Scrub to the frame you want on the card and click **Use this frame as cover**. Playback on the site starts from that frame, so the cover hands over to the video without a jump. Skip this and Bunny's generated thumbnail is used instead.
+2. In the Studio, create a case and paste the video's Bunny link (the player or embed link, or just the guid) into **Video**. If the video is in a different Bunny library, the field says so: the site can only play videos from its own library.
+3. Scrub to the frame you want on the card and click **Use this frame as cover**. Skip this and Bunny's generated thumbnail is used instead (and the video jumps when it starts).
 4. Fill in the rest and publish.
 
 The description is not shown on the card; it is read by search engines, screen readers and `/llms.txt`.
 
-**Info** is the single document behind the info view: intro, services, contact, experience, stack, links and office address. Its text fields allow paragraphs and links only, so the panel's typography stays intact.
-
-## How it fits together
-
-```
-app/
-  (site)/           the site — layout, page, globals.css, font, icons
-  studio/           the Sanity Studio route, with its own bare layout
-  llms.txt/  robots.ts  sitemap.ts
-components/         Slider (the marquee), SliderItem (a card), AppShell, InfoPanel, ui/ primitives
-lib/bunny.ts        every Bunny URL, built from a video's guid
-sanity/             schema, Studio structure, the cover-picker input, client and queries
-sanity.config.ts    Studio config
-```
-
-The site and the Studio have separate root layouts: the site's layout scales everything into the miniature and blocks page scrolling, neither of which the Studio can live inside.
-
-Deeper documentation:
-
-- [`CLAUDE.md`](CLAUDE.md) — architecture, the marquee and video-loading rules, and the facts about the Bunny zone that the code depends on.
-- [`DESIGN.md`](DESIGN.md) — design tokens and theming. The source of truth for styling.
-- [`PATTERNS.md`](PATTERNS.md) — the contract for every component and primitive.
+**Info** is the single document behind the info view: intro, services, contact, experience, stack, links and office address. Its text fields allow paragraphs and links only, so the layout stays intact.
 
 ## Deploying
 
-A standard Next.js build (`npm run build`), so any Next host works; no environment variables are required.
+A standard Next.js build (`npm run build`), deployed on Vercel from `main`. No environment variables are required.
 
-The embedded Studio logs in from whatever origin serves it, so each origin needs a credentialed CORS entry in Sanity. `http://localhost:3000` and `https://www.jonasbaun.com` are set; add others (e.g. a Vercel preview URL) with:
+The embedded Studio logs in from whatever domain serves it, so each domain needs a CORS entry in Sanity. `http://localhost:3000` and `https://www.jonasbaun.com` are set; add others (e.g. a Vercel preview URL) with:
 
 ```bash
 npx sanity cors add https://<origin> --credentials
 ```
+
+## Things that break if changed
+
+Each of these was learned the hard way; the comment at the code explains why.
+
+- **Never set `referrerPolicy="no-referrer"` on a video or image.** Bunny rejects requests with no `Referer` (403). This is also why the Studio route overrides next-sanity's referrer policy.
+- **The cover preload must match the card's `<img>`.** `page.tsx` preloads the first covers with the same `src`, `srcset` and `sizes` as the card; if they differ, each cover downloads twice.
+- **`POSTER_SIZES` (`lib/bunny.ts`) mirrors the card's width classes** (`ProjectCard.tsx`). Change them together.
+- **`RADIUS` in `InfoShell.tsx` mirrors `--radius-card`.** Change them together.
+- **Keep the load fade in CSS, with `backwards` fill.** Moved into JavaScript, the page's largest paint waits for the scripts. A `forwards` fill would block GSAP from ever changing the element's opacity.
+- **Adding a content field means three edits:** the schema (`sanity/schemas/`), the query and the type (`sanity/fetch.ts`). Nothing checks them against each other.
+- **Anything that reads `window`, `document` or layout goes in an effect or event handler**, never in render or at the top of a file: the marquee is rendered on the server.
+- **Playback state never goes through React state.** Cards cross the observer bands constantly; state updates re-rendered every card.
+- **A new domain needs a Sanity CORS entry** before the Studio can log in on it (see *Deploying*).
+- **Sanity package quirks:** import icons from their subpaths (`@sanity/icons/Play`, not the package root, which breaks the build); `@sanity/ui`'s `Stack` takes `gap`, not `space`. Don't add `<SanityLive>` or `<VisualEditing>` without reading next-sanity's Next 16 notes.

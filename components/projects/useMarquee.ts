@@ -1,0 +1,402 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { Draggable, InertiaPlugin } from "gsap/all";
+import { useInfo } from "../info/InfoContext";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
+
+if (typeof window !== "undefined") {
+    gsap.registerPlugin(Draggable, InertiaPlugin);
+}
+
+/**
+ * Fewest cards the loop may hold. A card can only wrap unseen if the loop is
+ * at least the viewport plus a card long, so with fewer cases they repeat.
+ */
+const MIN_CARDS = 10;
+
+// ---------------------------------------------------------------------------
+// Geometry helpers
+// ---------------------------------------------------------------------------
+
+/** Viewport-x of an element's horizontal centre. */
+function centerOf(el: Element): number {
+    const r = el.getBoundingClientRect();
+    return r.left + r.width / 2;
+}
+
+/** How far the track must travel for `el` to sit centred in `container`. */
+function deltaToCenter(container: Element, el: Element): number {
+    return centerOf(container) - centerOf(el);
+}
+
+/** The child of `track` nearest the centre of `container`, as the distance it must travel. */
+function nearestChildDelta(
+    container: Element,
+    track: Element
+): { deltaX: number; distance: number } | null {
+    const containerCenter = centerOf(container);
+    let best: { deltaX: number; distance: number } | null = null;
+
+    for (const item of Array.from(track.children)) {
+        const deltaX = containerCenter - centerOf(item);
+        const distance = Math.abs(deltaX);
+        if (!best || distance < best.distance) best = { deltaX, distance };
+    }
+
+    return best;
+}
+
+/**
+ * A distance in pixels, as a distance on the timeline. One loop of travel is
+ * one `duration` of timeline, so every input — drag, wheel, snaps — converts
+ * through this. Drag and the snaps subtract the result; the wheel adds it.
+ */
+function timeDelta(
+    tl: gsap.core.Animation,
+    deltaX: number,
+    loopLength: number
+): number {
+    return (deltaX / loopLength) * tl.duration();
+}
+
+/**
+ * Animate the playhead to `toTime`. GSAP can't tween `totalTime` directly, so
+ * this tweens a proxy and writes the playhead on each update.
+ */
+function scrubTween(
+    tl: gsap.core.Animation,
+    toTime: number,
+    vars: gsap.TweenVars
+): gsap.core.Tween {
+    const proxy = { time: tl.totalTime() };
+    return gsap.to(proxy, {
+        ...vars,
+        time: toTime,
+        onUpdate: () => {
+            tl.totalTime(proxy.time);
+        },
+    });
+}
+
+// ---------------------------------------------------------------------------
+// The hook
+// ---------------------------------------------------------------------------
+
+/**
+ * The marquee: one infinite GSAP tween that every input scrubs.
+ *
+ * Auto-play, drag, wheel and the open/close snap are all inputs to the same
+ * playhead: each converts a pixel distance to a time distance (`timeDelta`)
+ * and moves `tl.totalTime()`.
+ *
+ * Values that GSAP callbacks read live in refs (`activeIndexRef`,
+ * `isInteractingRef`), because the callbacks are created once and would
+ * otherwise see stale state.
+ */
+export function useMarquee<T extends { id: string }>(projects: T[]) {
+    const { open: infoOpen } = useInfo();
+    const containerRef = useRef<HTMLDivElement>(null);
+    const trackRef = useRef<HTMLDivElement>(null);
+    const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const activeIndexRef = useRef<number | null>(activeIndex);
+
+    // Always set the open card through this, so the ref is never a render behind.
+    const setActive = useCallback((next: number | null) => {
+        activeIndexRef.current = next;
+        setActiveIndex(next);
+    }, []);
+
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const isInteractingRef = useRef<boolean>(false);
+    const snapTweenRef = useRef<gsap.core.Tween | null>(null);
+    const wheelTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const snapToNearestCenterRef = useRef<(() => void) | null>(null);
+    const loopLengthRef = useRef<number>(0);
+
+    // Phones only: after a drag or scroll, centre the nearest card.
+    useEffect(() => {
+        snapToNearestCenterRef.current = () => {
+            if (typeof window === "undefined" || window.innerWidth >= 768 || activeIndex !== null || !trackRef.current || !timelineRef.current || !containerRef.current) return;
+
+            const nearest = nearestChildDelta(containerRef.current, trackRef.current);
+
+            // Within 2px it is already centred; snapping would fight the drag.
+            if (!nearest || nearest.distance <= 2) return;
+
+            const tl = timelineRef.current;
+            const p = timeDelta(tl, nearest.deltaX, loopLengthRef.current);
+
+            snapTweenRef.current?.kill();
+            snapTweenRef.current = scrubTween(tl, tl.totalTime() - p, {
+                duration: 0.4,
+                ease: "power2.out",
+            });
+        };
+    }, [activeIndex]);
+
+    // Start auto-play after 30s without interaction (never under reduced motion).
+    const playMarquee = useCallback(() => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+        if (prefersReducedMotion()) return;
+
+        if (!isInteractingRef.current) {
+            timeoutRef.current = setTimeout(() => {
+                if (activeIndexRef.current === null && !isInteractingRef.current && timelineRef.current) {
+                    gsap.to(timelineRef.current, {
+                        timeScale: 1,
+                        duration: 2,
+                        ease: "power2.inOut",
+                        onStart: () => {
+                            timelineRef.current?.play();
+                        }
+                    });
+                }
+            }, 30000);
+        }
+    }, []);
+
+    const pauseMarquee = useCallback(() => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        if (!timelineRef.current) return;
+
+        // Kill a running ease-in first. Left alone, it finishes after this
+        // pause and sets timeScale back to 1, so the next auto-play would
+        // start at full speed instead of easing in.
+        gsap.killTweensOf(timelineRef.current);
+        timelineRef.current.pause();
+        gsap.set(timelineRef.current, { timeScale: 0 });
+    }, []);
+
+    // Throttled to once per 250ms: it runs on every mousemove and wheel event.
+    const lastResetRef = useRef(0);
+    const resetInactivityTimer = useCallback(() => {
+        const now = performance.now();
+        if (now - lastResetRef.current < 250) return;
+        lastResetRef.current = now;
+
+        pauseMarquee();
+        playMarquee();
+    }, [pauseMarquee, playMarquee]);
+
+    // Stable (no deps), so every memoised card gets the same function.
+    const handleItemToggle = useCallback((index: number) => {
+        if (activeIndexRef.current === index) {
+            setActive(null);
+            playMarquee();
+        } else {
+            setActive(index);
+            pauseMarquee();
+
+            // Phones: centre the card being opened.
+            if (typeof window !== "undefined" && window.innerWidth < 768 && trackRef.current && timelineRef.current && containerRef.current) {
+                const item = trackRef.current.children[index] as HTMLElement;
+                if (item) {
+                    const tl = timelineRef.current;
+                    const deltaX = deltaToCenter(containerRef.current, item);
+                    const p = timeDelta(tl, deltaX, loopLengthRef.current);
+
+                    snapTweenRef.current?.kill();
+                    snapTweenRef.current = scrubTween(tl, tl.totalTime() - p, {
+                        duration: 0.6,
+                        ease: "expo.out",
+                    });
+                }
+            }
+        }
+    }, [setActive, pauseMarquee, playMarquee]);
+
+    useEffect(() => {
+        if (!trackRef.current) return;
+
+        const track = trackRef.current;
+        let resizeObserver: ResizeObserver | null = null;
+
+        const ctx = gsap.context(() => {
+            // Each card wraps on its own, a card-width past the left edge, so a
+            // card only ever jumps while it is fully off screen. (Moving the
+            // whole track over copies swapped every visible card for a copy
+            // with a different, unloaded <video>.)
+            let lefts: number[] = [];
+            let setX: ((x: number) => void)[] = [];
+            let wrapX = (x: number) => x;
+
+            // Measured, not assumed: card widths follow the viewport.
+            const measure = () => {
+                const cards = Array.from(track.children) as HTMLElement[];
+                if (cards.length === 0) return;
+                gsap.set(cards, { x: 0 });
+                // Rects (not offsetLeft, which rounds and leaves a seam), divided
+                // by InfoShell's scale in case the info view is open.
+                const trackRect = track.getBoundingClientRect();
+                const scale = trackRect.width / track.offsetWidth || 1;
+                const rects = cards.map((card) => card.getBoundingClientRect());
+                lefts = rects.map((rect) => (rect.left - trackRect.left) / scale);
+                const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+                const last = rects.length - 1;
+                const loopLength = lefts[last] + rects[last].width / scale + gap - lefts[0];
+                const reach = Math.max(...rects.map((rect) => rect.width)) / scale + gap;
+                loopLengthRef.current = loopLength;
+                wrapX = gsap.utils.wrap(-reach, loopLength - reach);
+                setX = cards.map((card) => gsap.quickSetter(card, "x", "px") as (x: number) => void);
+            };
+
+            // The tween animates a 0→1 progress, not pixels, so a resize that
+            // changes the loop length needs no new tween.
+            const proxy = { progress: 0 };
+            const render = () => {
+                const offset = -proxy.progress * loopLengthRef.current;
+                for (let i = 0; i < lefts.length; i++) {
+                    setX[i](wrapX(lefts[i] + offset) - lefts[i]);
+                }
+            };
+
+            const tl = gsap.to(proxy, {
+                progress: 1,
+                duration: 400, // Auto-play speed: one loop per 400s.
+                repeat: -1,
+                ease: "none",
+                paused: true,
+                onUpdate: render,
+            });
+
+            timelineRef.current = tl as unknown as gsap.core.Timeline;
+
+            measure();
+            // Start far into the timeline so scrolling backwards never hits 0.
+            tl.totalTime(tl.duration() * 100);
+            render();
+
+            resizeObserver = new ResizeObserver(() => {
+                measure();
+                render();
+            });
+            resizeObserver.observe(track);
+
+            Draggable.create(document.createElement("div"), {
+                trigger: containerRef.current,
+                type: "x",
+                inertia: true,
+                onPress: () => {
+                    isInteractingRef.current = true;
+                    pauseMarquee();
+                },
+                onDragStart: () => {
+                    // Close an open card only once a drag really starts.
+                    setActive(null);
+                    if (snapTweenRef.current) snapTweenRef.current.kill();
+                },
+                onDrag: function () {
+                    snapTweenRef.current?.kill();
+                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLengthRef.current));
+                    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+                },
+                // A tap never fires onDragEnd, so this is what clears the press
+                // flag after one. Without it, a single tap would stop auto-play
+                // and wheel snapping for the rest of the visit.
+                onClick: () => {
+                    isInteractingRef.current = false;
+                    playMarquee();
+                },
+                onThrowUpdate: function () {
+                    tl.totalTime(tl.totalTime() - timeDelta(tl, this.deltaX, loopLengthRef.current));
+                },
+                onThrowComplete: () => {
+                    isInteractingRef.current = false;
+                    if (snapToNearestCenterRef.current) snapToNearestCenterRef.current();
+                    playMarquee();
+                },
+                // A drag released without a throw.
+                onDragEnd: function () {
+                    if (!this.isThrowing) {
+                        isInteractingRef.current = false;
+                        if (snapToNearestCenterRef.current) snapToNearestCenterRef.current();
+                        playMarquee();
+                    }
+                }
+            });
+
+            playMarquee();
+
+            if (snapToNearestCenterRef.current) snapToNearestCenterRef.current();
+        }, containerRef);
+
+        return () => {
+            resizeObserver?.disconnect();
+            ctx.revert();
+            // quickSetter writes aren't undone by ctx.revert().
+            gsap.set(track.children, { clearProps: "transform" });
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        };
+    }, [playMarquee, pauseMarquee, setActive, projects]);
+
+    // The marquee owns the wheel across the whole page.
+    useEffect(() => {
+        const handleWheel = (e: WheelEvent) => {
+            // Both checks must come before preventDefault: the info panel needs
+            // its own scrolling, and ctrl/cmd+wheel (and trackpad pinch) is
+            // browser zoom, which must keep working.
+            if (infoOpen) return;
+            if (e.ctrlKey || e.metaKey) return;
+
+            e.preventDefault();
+
+            if (activeIndexRef.current !== null) setActive(null);
+
+            if (!timelineRef.current) return;
+
+            const delta = e.deltaX || e.deltaY;
+            const loopLength = loopLengthRef.current;
+
+            if (loopLength === 0) return;
+
+            snapTweenRef.current?.kill();
+            resetInactivityTimer();
+
+            const tl = timelineRef.current;
+            tl.totalTime(tl.totalTime() + timeDelta(tl, delta, loopLength));
+
+            if (wheelTimeoutRef.current) clearTimeout(wheelTimeoutRef.current);
+            wheelTimeoutRef.current = setTimeout(() => {
+                if (snapToNearestCenterRef.current && !isInteractingRef.current) {
+                    snapToNearestCenterRef.current();
+                }
+            }, 100);
+        };
+
+        window.addEventListener("wheel", handleWheel, { passive: false });
+
+        return () => {
+            window.removeEventListener("wheel", handleWheel);
+        };
+    }, [setActive, resetInactivityTimer, infoOpen]);
+
+    // Freeze while the info view is open, so the miniature is a still snapshot.
+    useEffect(() => {
+        if (infoOpen) {
+            pauseMarquee();
+        } else {
+            playMarquee();
+        }
+    }, [infoOpen, pauseMarquee, playMarquee]);
+
+    // Each case once, repeated whole if there are fewer than MIN_CARDS.
+    const items = useMemo(() => {
+        if (projects.length === 0) return [];
+        const copies = Math.ceil(MIN_CARDS / projects.length);
+        return Array.from({ length: copies }, () => projects).flat();
+    }, [projects]);
+
+    return {
+        containerRef,
+        trackRef,
+        items,
+        activeIndex,
+        handleItemToggle,
+        resetInactivityTimer,
+    };
+}

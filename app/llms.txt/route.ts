@@ -1,24 +1,11 @@
 import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
-import { getInfo, getProjects } from "@/sanity/lib/fetch";
+import { getInfo, getProjects } from "@/sanity/fetch";
 
 /**
- * `/llms.txt` — the site in plain markdown, for a language model reading it.
- *
- * A route handler rather than a file in `public/`, for the same reason nothing
- * else here hardcodes content twice: a static llms.txt is a copy of the site
- * that silently stops being true the first time a project is added. This one is
- * generated from the same Sanity documents the page renders, so it cannot
- * describe a portfolio the site does not have. The bio is the exception: the
- * panel's intro is written in the first person to a visitor, and this restates
- * it in the third person for a reader that has to attribute it.
- *
- * The convention (llmstxt.org) is a proposal, not a standard, and no crawler is
- * obliged to fetch it. It costs one file and it is the only artefact here that
- * gets to state things in the order a reader needs them rather than the order
- * the layout wants — so it is worth having even at a low hit rate.
- *
- * Prerendered and served from the CDN like a static file, then regenerated on
- * the same one-minute cycle as the page, so a Studio edit reaches it too.
+ * `/llms.txt`: the site as plain Markdown for language models (llmstxt.org).
+ * Generated from the same Sanity content as the page, so it never goes stale,
+ * and refreshed every minute like the page. Every URL must be a Markdown link
+ * (`[text](url)`): Lighthouse's llms.txt audit counts only those.
  */
 export const revalidate = 60;
 
@@ -29,9 +16,6 @@ async function body(): Promise<string> {
         (s) => `- **${s.title}** — ${s.description}`
     ).join("\n");
 
-    // Every URL goes out as a Markdown link. The llmstxt.org lists are
-    // `- [name](url)`, and Lighthouse's llms.txt audit counts only that form: a
-    // bare URL in parentheses reads to it as a file with no links at all.
     const work = projects
         .map((p) => {
             const name = p.link?.url ? `[${p.title}](${p.link.url})` : `**${p.title}**`;

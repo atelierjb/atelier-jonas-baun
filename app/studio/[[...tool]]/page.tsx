@@ -10,12 +10,9 @@ export const dynamic = "force-static";
 export { viewport } from "next-sanity/studio";
 
 /**
- * next-sanity's defaults (noindex etc.), except the referrer policy. They set
- * `same-origin`, which sends no `Referer` at all cross-origin — and the Bunny
- * zone's hotlink protection 403s exactly that (see `lib/bunny.ts`), so the
- * video input could neither check nor play a video. The browser default sends
- * only the origin cross-origin, never the Studio path, so nothing about which
- * document is open leaks to Bunny.
+ * next-sanity's Studio metadata, but with the browser's default referrer
+ * policy. Theirs sends no Referer cross-origin, which Bunny blocks (403), so
+ * the video field couldn't load videos. The default sends only the origin.
  */
 export const metadata: Metadata = {
     ...studioMetadata,

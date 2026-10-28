@@ -1,0 +1,123 @@
+import { POSTER_SIZES } from "@/lib/bunny";
+import type { Project } from "@/sanity/fetch";
+import type { ProjectMedia } from "./useProjectMedia";
+
+/**
+ * A card's cover image and video, in the box its type and open state call for.
+ *
+ * This box is the Flip target, so open/closed must be a pure class swap on it:
+ * the inner markup stays identical in both states, or the morph jumps.
+ */
+function boxClass(isFull: boolean, isOpen: boolean): string {
+    if (isOpen) {
+        return isFull
+            // Full – open: rounded thumbnail
+            ? "relative p-0 overflow-hidden rounded-card aspect-thumb col-span-1 row-span-1 h-16 md:h-fit bg-surface cursor-pointer"
+            // Contained – open
+            : "relative p-0 aspect-thumb col-span-1 row-span-1 h-16 md:h-fit bg-surface cursor-pointer flex justify-center items-center";
+    }
+    return isFull
+        // Full – closed: full-bleed, sharp corners
+        ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-surface z-10 cursor-pointer"
+        // Contained – closed
+        : "absolute p-5 opacity-100 aspect-thumb w-full h-full bg-surface z-10 flex justify-center items-center cursor-pointer";
+}
+
+/**
+ * Cover and video both reach 1px past their clipping box on every side. Sized
+ * exactly to it, their edges anti-aliased on top of the clip's and showed a
+ * thin seam. Width/height are explicit because <img>/<video> ignore left+right
+ * for sizing; `max-w-none` stops Tailwind's reset capping them at 100%.
+ */
+const MEDIA =
+    "absolute -inset-px w-[calc(100%+2px)] h-[calc(100%+2px)] max-w-none object-cover pointer-events-none";
+
+export default function ProjectVisual({
+    ref,
+    videoRef,
+    posterRef,
+    project,
+    media,
+    isOpen,
+    onClick,
+}: {
+    ref?: React.Ref<HTMLDivElement>;
+    videoRef?: React.Ref<HTMLVideoElement>;
+    posterRef?: React.Ref<HTMLImageElement>;
+    project: Project;
+    media: ProjectMedia;
+    isOpen: boolean;
+    onClick: () => void;
+}) {
+    const { video: hasVideo, poster, posterSrcSet } = media;
+    const isFull = project.type === "full";
+
+    /**
+     * - The cover is an <img> under the <video>, not its `poster` attribute: a
+     *   video is transparent until it has a frame, and some browsers drop the
+     *   attribute early, flashing the background. `useProjectMedia` hides the
+     *   <img> once the video has painted.
+     * - The <video> has no `src` here: `useProjectMedia` assigns it as the card
+     *   approaches the screen (never under reduced motion).
+     * - `src`/`srcSet`/`sizes` must match the preload in `app/(site)/page.tsx`,
+     *   or the cover is downloaded twice.
+     * - `muted` is what allows autoplay. `disablePictureInPicture` hides
+     *   Firefox's PiP button, which ignores `pointer-events-none`.
+     * - Never add `referrerPolicy="no-referrer"`: Bunny blocks requests
+     *   without a Referer (see `lib/bunny.ts`).
+     */
+    const video = (
+        <>
+            {poster && (
+                // Hidden from screen readers (the card's title names the work).
+                // pointer-events-none stops native image drag from stealing a
+                // press meant for the marquee.
+                // eslint-disable-next-line @next/next/no-img-element -- a CDN still swapped for video; next/image would add a round trip for nothing
+                <img
+                    ref={posterRef}
+                    src={poster}
+                    srcSet={posterSrcSet ?? undefined}
+                    sizes={POSTER_SIZES}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    className={MEDIA}
+                />
+            )}
+            <video
+                ref={videoRef}
+                className={MEDIA}
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                disablePictureInPicture
+            />
+        </>
+    );
+
+    return (
+        <div ref={ref} className={boxClass(isFull, isOpen)} onClick={onClick}>
+            {hasVideo && (
+                isFull ? (
+                    <div className="absolute inset-0 overflow-hidden">
+                        {video}
+                    </div>
+                ) : (
+                    <div className="relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-100 transition-transform duration-300">
+                        {/* The rounded clip lives on this wrapper, not on the
+                            <video>, which keeps the video on the browser's fast
+                            path. paddingBottom (not aspect-ratio) is what the
+                            Flip morph was tuned against. */}
+                        <div
+                            className="relative w-full rounded-card overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-500 ease-in-out"
+                            style={{ paddingBottom: "71.428%" }}
+                        >
+                            {video}
+                        </div>
+                    </div>
+                )
+            )}
+        </div>
+    );
+}
