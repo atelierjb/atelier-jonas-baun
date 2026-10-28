@@ -16,7 +16,7 @@ function cn(...classes: (string | false | null | undefined)[]) {
  * panel and every row of a project card. `compact` is the card's tighter stack.
  */
 const FIELD_GAP = {
-    default: "gap-1.5",
+    default: "gap-1.25",
     compact: "gap-1",
 } as const;
 

@@ -59,7 +59,7 @@ Small components the info panel and the cards are built from. Each has a fixed s
 
 | Component | What it is | Props |
 |---|---|---|
-| `Field` | A 9px label with content beneath it; every info block and card row is one | `label`; `density`: `default` (6px gap) or `compact` (4px, cards); `className` for position only (e.g. `col-start-2`) |
+| `Field` | A 9px label with content beneath it; every info block and card row is one | `label`; `density`: `default` (5px gap) or `compact` (4px, cards); `className` for position only (e.g. `col-start-2`) |
 | `Tag` | A small filled chip (a role, a technology, a mention) | `href` makes it a link, with a hover fill and an ↗ icon |
 | `TagList` | The wrapping row that tags sit in | — |
 | `TextLink` | An inline link that fades on hover; opens in a new tab | `external={false}` for `mailto:` links |
