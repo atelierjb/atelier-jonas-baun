@@ -81,9 +81,12 @@ export function useProjectMedia(project: Project): {
     const posterRef = useRef<HTMLImageElement>(null);
     const srcAssignedRef = useRef(false);
 
-    // Tracked rather than read once: the OS setting can change mid-session. This
-    // subtree is client-only (Slider is imported with ssr:false), so there is no
-    // hydration mismatch to guard against and the server snapshot is unreachable.
+    // Tracked rather than read once: the OS setting can change mid-session. The
+    // server and the hydration render both read the server snapshot (false), and
+    // React re-renders with the real value straight after. For a reduced-motion
+    // visitor that re-render tears the effect's observers down before their
+    // first callback, so no source is ever assigned. Measured: 0 of 12 videos
+    // with a `src`, no MP4 requests.
     //
     // Through the shared store rather than a matchMedia of its own, because this
     // hook runs once per card. Per-card, with the 33 cards the marquee mounted then, that

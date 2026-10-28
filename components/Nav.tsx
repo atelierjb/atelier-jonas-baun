@@ -17,10 +17,10 @@ function randomChar() {
  * Fade in the UI that starts hidden, tolerating a target that does not exist
  * yet.
  *
- * `#slider-section` belongs to `Slider`, which arrives through
- * `dynamic({ ssr: false })` — a separate chunk carrying the whole of `gsap/all`
- * (Draggable, Inertia, Flip) and not preloaded in the document. This runs as
- * the scramble starts, at hydration, so the chunk has usually not mounted yet.
+ * `#slider-section` is server-rendered now, so it is in the DOM by the time
+ * this runs, at hydration. It used to arrive in a client-only chunk that had
+ * usually not mounted yet, and the watcher below stays as a guard against that
+ * ever coming back.
  *
  * That is the failure this guards. `gsap.to(selector)` against an empty target
  * set is not an error — it runs happily and animates nothing, so the section

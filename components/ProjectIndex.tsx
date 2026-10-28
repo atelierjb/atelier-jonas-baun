@@ -3,14 +3,12 @@ import type { Project } from "@/components/SliderItem/types";
 /**
  * The portfolio as text — a server-rendered list of every project.
  *
- * **Why this exists.** `Slider` is imported through `SliderClient` with
- * `ssr: false`, because GSAP's `Draggable` touches `window` at module scope.
- * That is not negotiable, but its consequence was: the server HTML contained
- * zero project content. Not a title, not a link, not a year. Google's renderer
- * would eventually run the JS and find them, but the crawlers that increasingly
- * decide whether this practice gets mentioned in an answer — GPTBot, ClaudeBot,
- * PerplexityBot — parse raw HTML and do not execute JavaScript. To all of them
- * the site was a bio with no evidence of any work behind it.
+ * **Why this exists.** It was written when the marquee was client-only, and
+ * the server HTML held no project content at all — to crawlers that do not run
+ * JavaScript (GPTBot, ClaudeBot, PerplexityBot), the site was a bio with no work
+ * behind it. The marquee is server-rendered now, so its cards are in the HTML
+ * too, but as closed visuals with their text tucked away; this is still the
+ * plain, ordered statement of the work.
  *
  * **It is also the only keyboard path to the work.** The marquee is drag- and
  * wheel-driven and carries exactly one `aria-label` between all of it; there is

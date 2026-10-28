@@ -77,9 +77,11 @@ export default function ProjectVisual({
      * the page's preload, so it picks the same file and the first screen's
      * posters are already fetched.
      *
-     * `muted` is safe as a JSX attribute *here specifically*: this subtree is
-     * client-only (Slider is imported with ssr:false), so React sets the DOM
-     * property rather than emitting an attribute it famously omits during SSR.
+     * `muted` is what lets `play()` run without a gesture, and it reaches the
+     * server HTML: React 19 renders the attribute (older React famously
+     * omitted it), so a server-rendered card is muted from the moment the
+     * element is parsed. Measured: every video reads `muted` true, including
+     * those no script has touched yet.
      *
      * `disablePictureInPicture` because Firefox floats its own PiP toggle over
      * any video it judges long enough (`…video-toggle.min-video-secs`, 45 by

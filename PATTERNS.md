@@ -202,7 +202,7 @@ than offering blocks: a case is one fixed shape, the info panel is one fixed
 document, and its prose allows paragraphs and links only. Editors change words,
 order and covers — never layout.
 
-**Known naming caveat.** `Slider` / `SliderItem` / `SliderClient` are named for
+**Known naming caveat.** `Slider` / `SliderItem` are named for
 the mechanism rather than the content. They pass the redesign test as a
 consistent set and are load-bearing in `CLAUDE.md`, so they stand — but if the
 marquee is ever replaced, `ProjectMarquee` / `ProjectCard` are the names that

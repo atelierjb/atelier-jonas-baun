@@ -1,6 +1,6 @@
 
 import { preload } from "react-dom";
-import SliderClient from "@/components/SliderClient";
+import Slider from "@/components/Slider";
 import ProjectIndex from "@/components/ProjectIndex";
 import { POSTER_SIZES, videoPoster, videoPosterSrcSet } from "@/lib/bunny";
 import { getProjects } from "@/sanity/lib/fetch";
@@ -14,9 +14,10 @@ const FIRST_SCREEN = 3;
 export default async function Home() {
   const projects = await getProjects();
 
-  // The marquee is client-only, so without this no poster is requested until
-  // its chunk has loaded and hydrated. A preload in the server <head> starts
-  // the first screen's posters alongside the JS instead. Same src, srcset and
+  // The cards' <img>s are in the HTML, but an image's priority is only raised
+  // once layout shows it in the viewport, so the first screen's covers would
+  // start at low priority behind the scripts. A high-priority preload in the
+  // <head> starts them first. Same src, srcset and
   // sizes as the card's <img>, so both pick the same file and the <img> reuses
   // the response; a mismatch fetches every first-screen cover twice.
   for (const project of projects.slice(0, FIRST_SCREEN)) {
@@ -31,13 +32,21 @@ export default async function Home() {
 
   return (
     <main id="main-content" className="flex flex-col min-h-dvh sm:min-h-screen items-center justify-end">
-      {/* The marquee is client-only (GSAP's Draggable needs `window`), so it
-          contributes nothing to the server HTML. ProjectIndex is the same
-          cases as server-rendered text — the crawlable copy, and the
+      {/* The marquee is drag-and-wheel only, and closed cards show no text.
+          ProjectIndex is the same cases as text — the crawlable copy, and the
           only route to the work for a keyboard or screen reader user. See the
           file for why it is sr-only rather than hidden. */}
       <ProjectIndex projects={projects} />
-      <SliderClient projects={projects} />
+      {/* Server-rendered, so the cards and their covers are in the HTML:
+          before, the marquee was a client-only chunk, requested only after
+          the main bundle had run, and the first cover (the page's LCP) waited
+          on that whole chain. GSAP touches `window` only in effects and
+          handlers, so nothing here needs a browser to render.
+
+          The cases arrive as a prop, once, which keeps every `project`'s
+          identity stable for the life of the page — what SliderItem's memo
+          relies on. */}
+      <Slider projects={projects} />
     </main>
   );
 }

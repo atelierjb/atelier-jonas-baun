@@ -199,8 +199,9 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
         }
     }, [setActive, pauseMarquee, playMarquee]);
 
-    // No "mounted" guard: effects only run in the browser, and this hook only
-    // mounts inside SliderClient's ssr:false chunk.
+    // No "mounted" guard: the marquee is server-rendered, but effects only ever
+    // run in the browser, and the cards' resting positions are their natural
+    // flow, so measuring here moves nothing.
     useEffect(() => {
         if (!trackRef.current) return;
 

@@ -53,10 +53,9 @@ export function subscribeReducedMotion(onStoreChange: () => void): () => void {
 export const getReducedMotionSnapshot = prefersReducedMotion;
 
 /**
- * Unreachable today — the only subscriber is inside `Slider`, which is imported
- * with `ssr: false`, so it sees neither a server render nor a hydration render.
- * Supplied anyway: without it the hook throws outright if that boundary ever
- * moves, and a false default matches what `prefersReducedMotion()` reports on the
- * server.
+ * What the server render and the hydration render read. `Slider` is
+ * server-rendered, so its cards hit this on every load; false matches what
+ * `prefersReducedMotion()` reports on the server, and React re-renders with the
+ * real snapshot as soon as hydration finishes.
  */
 export const getReducedMotionServerSnapshot = () => false;
