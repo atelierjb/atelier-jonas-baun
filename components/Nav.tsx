@@ -6,7 +6,7 @@ import { useInfo } from "./InfoContext";
 
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
-/** The elements the scramble hands over to once it finishes. */
+/** The elements faded in alongside the scramble. */
 const REVEAL_TARGETS = ["#slider-section", "#info-toggle"];
 
 function randomChar() {
@@ -14,14 +14,13 @@ function randomChar() {
 }
 
 /**
- * Fade in the UI that waits on the scramble, tolerating a target that does not
- * exist yet.
+ * Fade in the UI that starts hidden, tolerating a target that does not exist
+ * yet.
  *
  * `#slider-section` belongs to `Slider`, which arrives through
  * `dynamic({ ssr: false })` — a separate chunk carrying the whole of `gsap/all`
- * (Draggable, Inertia, Flip) and not preloaded in the document. The heading is
- * one short line, so this runs barely a second after hydration; on a cold dev
- * compile or a slow connection the chunk has not mounted by then.
+ * (Draggable, Inertia, Flip) and not preloaded in the document. This runs as
+ * the scramble starts, at hydration, so the chunk has usually not mounted yet.
  *
  * That is the failure this guards. `gsap.to(selector)` against an empty target
  * set is not an error — it runs happily and animates nothing, so the section
@@ -125,10 +124,7 @@ export default function Nav() {
         function updateText(index: number) {
             if (cancelled) return;
 
-            if (index >= elements.length) {
-                cancelReveal = revealWhenPresent(1, 0.25);
-                return;
-            }
+            if (index >= elements.length) return;
 
             const target = elements[index];
             const original = originals[index];
@@ -159,6 +155,11 @@ export default function Nav() {
             currentRafId = requestAnimationFrame(frame);
         }
 
+        // Alongside the scramble, not after it. A transparent element is no
+        // LCP candidate, so the first card's cover only counted once this fade
+        // began: waiting out the scramble (~70 frames) plus the lead-in put
+        // most of a second of animation into the page's LCP.
+        cancelReveal = revealWhenPresent(1, 0.25);
         updateText(0);
 
         return () => {

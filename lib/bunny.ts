@@ -68,6 +68,27 @@ export function extractGuid(input: string): string | null {
 export const videoPoster = (video: BunnyVideo) =>
     video.poster ? `${video.poster}?auto=format&q=80` : bunnyPoster(video.guid);
 
+/** Widths Sanity's CDN resizes a picked cover to. Covers are 1280 wide at most. */
+const POSTER_WIDTHS = [480, 720, 960, 1280];
+
+/**
+ * The widest a card's visual renders: a card is `w-[90vw]`, capped at 700px
+ * from `md` (`SliderItem/index.tsx`). Shared by the card's <img> and the page's
+ * preload, which must agree on it or pick different files.
+ */
+export const POSTER_SIZES = "(min-width: 768px) 700px, 90vw";
+
+/**
+ * `srcset` for a picked cover, or null for Bunny's thumbnail, which the zone
+ * cannot resize. Every card's poster loads on the first visit, and at full size
+ * that was 527 KiB on a phone showing cards 330px wide. `fit=max` never
+ * upscales, so the 1280w candidate of a smaller original is the original.
+ */
+export const videoPosterSrcSet = (video: BunnyVideo) =>
+    video.poster
+        ? POSTER_WIDTHS.map((w) => `${video.poster}?auto=format&q=80&fit=max&w=${w} ${w}w`).join(", ")
+        : null;
+
 /** The MP4, starting on the cover frame when one was picked. */
 export const videoSource = (video: BunnyVideo) =>
     video.posterTime ? `${bunnyMp4(video.guid)}#t=${Math.round(video.posterTime * 1000) / 1000}` : bunnyMp4(video.guid);

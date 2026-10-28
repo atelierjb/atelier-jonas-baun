@@ -36,7 +36,8 @@ A single-page portfolio site for "Atelier Jonas Baun" (Copenhagen design & devel
 
 **Content flow.** `sanity/lib/fetch.ts` is the only thing that reads Sanity: `getProjects()` and `getInfo()`, both with `next: { revalidate: 60 }`, so a published edit is live within a minute and there is no webhook. There is deliberately no `<SanityLive>` — one page edited by one person does not need a client subscription on every visit. The GROQ in `sanity/lib/queries.ts` projects editor field names onto the `Project` interface (`components/SliderItem/types.ts`) and the `Info` interface (`sanity/lib/fetch.ts`), coalescing every array, so components never guard `.length`/`.join` against null.
 - `app/(site)/page.tsx` fetches the cases once and passes the same array to `ProjectIndex` and to `SliderClient` → `Slider` → `useMarquee`. Fetched once as a prop is what keeps each `project`'s identity stable for SliderItem's memo.
-- The same page `preload`s the first three cases' posters (`fetchPriority: "high"`) into the server `<head>`. The marquee is `ssr:false` and starts at `x = 0`, so without it the first screen's posters wait for the chunk to hydrate. The URL must stay exactly `videoPoster()`, or the `<video>` fetches its poster a second time.
+- The same page `preload`s the first three cases' posters (`fetchPriority: "high"`) into the server `<head>`. The marquee is `ssr:false` and starts at `x = 0`, so without it the first screen's posters wait for the chunk to hydrate. The preload must carry the card `<img>`'s exact `src`, `srcset` and `sizes` (`videoPoster()`, `videoPosterSrcSet()`, `POSTER_SIZES` in `lib/bunny.ts`), or the two pick different files and every first-screen cover is fetched twice.
+- Picked covers are served through a `srcset` (480–1280w, `fit=max`); `POSTER_SIZES` mirrors the card's width classes, so change them together. Bunny's own thumbnail cannot be resized and has no `srcset`.
 - `app/(site)/layout.tsx` fetches the info and hands `<InfoPanel info={info} />` to AppShell as its `panel` slot. `StructuredData` and `/llms.txt` read the same documents (Next dedupes identical fetches within a render).
 - Marquee order is drag-and-drop in the Studio's "Cases" list (`@sanity/orderable-document-list`, stored in `orderRank`).
 
@@ -92,7 +93,7 @@ Five facts about this zone, all verified against the live CDN:
 - Sources run 0.8–16.2 MB, so lazy `src` assignment is what keeps first paint cheap.
 - **CORS is `*`**, which is what the cover picker relies on (see above). Bunny's own thumbnail is not frame 0, and Bunny has no URL for a thumbnail at an arbitrary time — hence capturing in the browser.
 
-**`components/Nav.tsx`** runs a `requestAnimationFrame` text-scramble reveal on the heading line, then fades in `#info-toggle` and `#slider-section` (both start at `opacity-0` in markup and are revealed by GSAP — so the slider section's initial hidden state is intentional, not a bug). The reveal goes through `revealWhenPresent`, which tweens what is in the DOM and watches for what is not: `#slider-section` belongs to the `ssr:false` chunk, and a plain `gsap.to(selector)` that resolves to nothing is a silent no-op that would strand the section at `opacity-0` forever. Never re-tie that reveal to a timer.
+**`components/Nav.tsx`** runs a `requestAnimationFrame` text-scramble reveal on the heading line and, alongside it, fades in `#info-toggle` and `#slider-section` (both start at `opacity-0` in markup and are revealed by GSAP — so the slider section's initial hidden state is intentional, not a bug). The reveal goes through `revealWhenPresent`, which tweens what is in the DOM and watches for what is not: `#slider-section` belongs to the `ssr:false` chunk, and a plain `gsap.to(selector)` that resolves to nothing is a silent no-op that would strand the section at `opacity-0` forever. Never re-tie that reveal to a timer. Do not move it back to after the scramble either: a transparent element is no LCP candidate, so that put the whole scramble into the page's LCP.
 
 ## Conventions
 
@@ -105,7 +106,7 @@ Five facts about this zone, all verified against the live CDN:
 - **Analytics:** Plausible, via an inline `<Script>` in `app/(site)/layout.tsx`.
 - The Bunny pull zone is preconnected in the layout `<head>`, with the host read from `bunnyZone()` so it is configured in exactly one place. `cdn.sanity.io` is preconnected beside it for picked covers.
 - **CORS:** the embedded Studio authenticates from the site's own origin, so every origin it runs on needs a credentialed CORS entry in Sanity (`npx sanity cors add <origin> --credentials`). `http://localhost:3000` and `https://www.jonasbaun.com` are set.
-- `next.config.ts` is empty.
+- `next.config.ts` sets only `experimental.inlineCss`: the ~6 KiB stylesheet ships in a `<style>` rather than a render-blocking `<link>`. Production builds only, so the dev server still shows a `<link>`.
 
 ## Sanity gotchas
 

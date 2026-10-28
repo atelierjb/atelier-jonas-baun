@@ -1,3 +1,4 @@
+import { POSTER_SIZES } from "@/lib/bunny";
 import type { Project, ProjectMedia } from "./types";
 
 /**
@@ -54,7 +55,7 @@ export default function ProjectVisual({
     isOpen: boolean;
     onClick: () => void;
 }) {
-    const { video: hasVideo, poster } = media;
+    const { video: hasVideo, poster, posterSrcSet } = media;
     const isFull = project.type === "full";
 
     /**
@@ -72,8 +73,9 @@ export default function ProjectVisual({
      * video's box and `object-cover`, so the two register pixel for pixel. A
      * cover picked in the Studio is also the frame playback starts on,
      * so handover is seamless; Bunny's own thumbnail is not frame 0, so without
-     * one it is a cut (see `lib/bunny.ts`). Same URL as the page's preload, so
-     * the first screen's posters are already fetched.
+     * one it is a cut (see `lib/bunny.ts`). Same `src`, `srcSet` and `sizes` as
+     * the page's preload, so it picks the same file and the first screen's
+     * posters are already fetched.
      *
      * `muted` is safe as a JSX attribute *here specifically*: this subtree is
      * client-only (Slider is imported with ssr:false), so React sets the DOM
@@ -104,6 +106,8 @@ export default function ProjectVisual({
                 <img
                     ref={posterRef}
                     src={poster}
+                    srcSet={posterSrcSet ?? undefined}
+                    sizes={POSTER_SIZES}
                     alt=""
                     aria-hidden="true"
                     decoding="async"

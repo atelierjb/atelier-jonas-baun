@@ -45,11 +45,14 @@ export interface Project {
 export interface ProjectMedia {
     video: BunnyVideo | null;
     /**
-     * The poster, painted immediately and never removed. It is what the card
-     * shows before the video has decoded a frame — without it, that gap paints
-     * the card background, which is the flicker this layer exists to prevent.
+     * The poster, painted immediately and hidden once the video has painted a
+     * frame. It is what the card shows before then — without it, that gap
+     * paints the card background, which is the flicker this layer exists to
+     * prevent.
      */
     poster: string | null;
+    /** Resized candidates of `poster`, or null when it cannot be resized. */
+    posterSrcSet: string | null;
     /**
      * Null under reduced motion, where no video bytes are fetched at all: the
      * poster is already on screen, so there is nothing to fall back to.

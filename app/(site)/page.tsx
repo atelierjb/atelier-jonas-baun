@@ -2,7 +2,7 @@
 import { preload } from "react-dom";
 import SliderClient from "@/components/SliderClient";
 import ProjectIndex from "@/components/ProjectIndex";
-import { videoPoster } from "@/lib/bunny";
+import { POSTER_SIZES, videoPoster, videoPosterSrcSet } from "@/lib/bunny";
 import { getProjects } from "@/sanity/lib/fetch";
 
 /**
@@ -16,10 +16,17 @@ export default async function Home() {
 
   // The marquee is client-only, so without this no poster is requested until
   // its chunk has loaded and hydrated. A preload in the server <head> starts
-  // the first screen's posters alongside the JS instead. Same URL the <video>
-  // asks for, so the poster attribute reuses the response.
+  // the first screen's posters alongside the JS instead. Same src, srcset and
+  // sizes as the card's <img>, so both pick the same file and the <img> reuses
+  // the response; a mismatch fetches every first-screen cover twice.
   for (const project of projects.slice(0, FIRST_SCREEN)) {
-    if (project.video) preload(videoPoster(project.video), { as: "image", fetchPriority: "high" });
+    if (!project.video) continue;
+    preload(videoPoster(project.video), {
+      as: "image",
+      fetchPriority: "high",
+      imageSrcSet: videoPosterSrcSet(project.video) ?? undefined,
+      imageSizes: POSTER_SIZES,
+    });
   }
 
   return (
