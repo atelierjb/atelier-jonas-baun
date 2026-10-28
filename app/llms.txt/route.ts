@@ -29,14 +29,17 @@ async function body(): Promise<string> {
         (s) => `- **${s.title}** — ${s.description}`
     ).join("\n");
 
+    // Every URL goes out as a Markdown link. The llmstxt.org lists are
+    // `- [name](url)`, and Lighthouse's llms.txt audit counts only that form: a
+    // bare URL in parentheses reads to it as a file with no links at all.
     const work = projects
         .map((p) => {
-            const url = p.link?.url ? ` (${p.link.url})` : "";
+            const name = p.link?.url ? `[${p.title}](${p.link.url})` : `**${p.title}**`;
             const roles = p.tags.role.join(", ");
             const stack = p.tags.stack.join(", ");
             const desc =
                 p.description.trim().length > 20 ? `\n  ${p.description}` : "";
-            return `- **${p.title}** (${p.year})${url}${desc}\n  Deliverables: ${roles}${stack ? ` · Stack: ${stack}` : ""}`;
+            return `- ${name} (${p.year})${desc}\n  Deliverables: ${roles}${stack ? ` · Stack: ${stack}` : ""}`;
         })
         .join("\n\n");
 
@@ -67,13 +70,13 @@ ${info.stack}
 
 ## Contact
 
-- Email: ${CONTACT_EMAIL}
-- Website: ${SITE_URL}
+- Email: [${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL})
+- Website: [${SITE_URL}](${SITE_URL})
 - Studio: ${info.office.join(", ")}
 - Availability: currently taking on new projects
 ${info.links
     .filter((link) => !link.url.startsWith("mailto:"))
-    .map((link) => `- ${link.label}: ${link.url}`)
+    .map((link) => `- [${link.label}](${link.url})`)
     .join("\n")}
 `;
 }
