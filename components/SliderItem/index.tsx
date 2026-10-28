@@ -44,7 +44,7 @@ function SliderItem({
     onToggle: (index: number) => void;
     isOpen: boolean;
 }) {
-    const { containerRef, videoRef, media } = useProjectMedia(project);
+    const { containerRef, videoRef, posterRef, media } = useProjectMedia(project);
 
     const visualRef = useRef<HTMLDivElement>(null);
     const detailsRef = useRef<HTMLDivElement>(null);
@@ -141,6 +141,7 @@ function SliderItem({
             <ProjectVisual
                 ref={visualRef}
                 videoRef={videoRef}
+                posterRef={posterRef}
                 project={project}
                 media={media}
                 isOpen={isOpen}

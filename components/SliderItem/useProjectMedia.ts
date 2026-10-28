@@ -19,6 +19,29 @@ const WARM_BAND = "0px 100% 0px 100%";
 const PLAY_BAND = "0px 20% 0px 20%";
 
 /**
+ * Hides the poster once the video has put a frame on screen.
+ *
+ * The poster is only a stand-in until then, and keeping it under a playing
+ * video was not free: the visual's clip anti-aliases its edge and its rounded
+ * corners, and each layer is clipped on its own, so in those partly covered
+ * pixels the poster showed through the video. Once playback moved off the
+ * cover frame, a contrasting cover traced a faint outline round the card.
+ *
+ * `requestVideoFrameCallback` fires as a frame is handed to the compositor; the
+ * extra animation frame makes sure it has actually been painted before the
+ * poster goes, so the handover can never flash `bg-surface`. A video that has
+ * painted keeps its last frame through pauses and loops, and `src` is never
+ * unloaded, so this is one-way. Engines without the callback fall back to
+ * `playing`.
+ */
+function retirePosterOnFirstFrame(video: HTMLVideoElement, poster: HTMLImageElement | null) {
+    if (!poster) return;
+    const retire = () => requestAnimationFrame(() => { poster.style.visibility = "hidden"; });
+    if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(retire);
+    else video.addEventListener("playing", retire, { once: true });
+}
+
+/**
  * Resolves a card's visual and governs when it is allowed to load and play.
  *
  * An observer is needed at all because the marquee scrolls *horizontally*:
@@ -43,16 +66,19 @@ const PLAY_BAND = "0px 20% 0px 20%";
  *    assigns one; re-requesting a stream every time a card scrolled past would
  *    cost more than holding it.
  *
- * Returns the ref the card root must carry (the observer target) and the ref the
- * <video> must carry (what playback is driven through).
+ * Returns the ref the card root must carry (the observer target), the ref the
+ * <video> must carry (what playback is driven through), and the ref the poster
+ * <img> must carry (retired once the video has painted — same rule 1).
  */
 export function useProjectMedia(project: Project): {
     containerRef: React.RefObject<HTMLDivElement | null>;
     videoRef: React.RefObject<HTMLVideoElement | null>;
+    posterRef: React.RefObject<HTMLImageElement | null>;
     media: ProjectMedia;
 } {
     const containerRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const posterRef = useRef<HTMLImageElement>(null);
     const srcAssignedRef = useRef(false);
 
     // Tracked rather than read once: the OS setting can change mid-session. This
@@ -96,6 +122,7 @@ export function useProjectMedia(project: Project): {
             if (isWarm && !srcAssignedRef.current) {
                 srcAssignedRef.current = true;
                 video.src = src;
+                retirePosterOnFirstFrame(video, posterRef.current);
             }
 
             // Asymmetric on purpose — this *is* the hysteresis rule 2
@@ -153,6 +180,7 @@ export function useProjectMedia(project: Project): {
     return {
         containerRef,
         videoRef,
+        posterRef,
         media: { video, poster, src, reduceMotion },
     };
 }

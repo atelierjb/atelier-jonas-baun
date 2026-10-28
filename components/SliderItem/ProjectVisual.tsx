@@ -29,9 +29,18 @@ function boxClass(isFull: boolean, isOpen: boolean): string {
         : "absolute p-5 opacity-100 aspect-thumb w-full h-full bg-surface z-10 flex justify-center items-center cursor-pointer";
 }
 
+/**
+ * The poster and the video, overscanned 1px past the clip on every side — see
+ * the note on `video` below. A replaced element ignores `left` + `right` for its
+ * size, so the width and height are spelled out rather than left to the insets.
+ */
+const MEDIA =
+    "absolute -inset-px w-[calc(100%+2px)] h-[calc(100%+2px)] max-w-none object-cover pointer-events-none";
+
 export default function ProjectVisual({
     ref,
     videoRef,
+    posterRef,
     project,
     media,
     isOpen,
@@ -39,6 +48,7 @@ export default function ProjectVisual({
 }: {
     ref?: React.Ref<HTMLDivElement>;
     videoRef?: React.Ref<HTMLVideoElement>;
+    posterRef?: React.Ref<HTMLImageElement>;
     project: Project;
     media: ProjectMedia;
     isOpen: boolean;
@@ -55,12 +65,12 @@ export default function ProjectVisual({
      *
      * The poster is an <img> *under* the video, not its `poster` attribute. A
      * `<video>` is transparent until it has a frame, so the image shows through
-     * whenever there is nothing decoded — before the first frame, and through any
-     * gap a browser leaves later. The attribute left that to each engine, and
-     * Firefox and Safari can drop it before the first frame paints, flashing
-     * `bg-surface`. It is 1008x720, exactly the 7/5 of `aspect-thumb`, so
-     * `object-cover` never crops and it registers with the video pixel for
-     * pixel. A cover picked in the Studio is also the frame playback starts on,
+     * until the first one is painted. The attribute left that to each engine,
+     * and Firefox and Safari can drop it before the first frame paints, flashing
+     * `bg-surface`. Once the video has painted, `useProjectMedia` hides the
+     * image: left under it, it showed through the clip's anti-aliased edge. It is 1008x720, the 7/5 of `aspect-thumb`, and shares the
+     * video's box and `object-cover`, so the two register pixel for pixel. A
+     * cover picked in the Studio is also the frame playback starts on,
      * so handover is seamless; Bunny's own thumbnail is not frame 0, so without
      * one it is a cut (see `lib/bunny.ts`). Same URL as the page's preload, so
      * the first screen's posters are already fetched.
@@ -76,6 +86,12 @@ export default function ProjectVisual({
      *
      * Never add `referrerPolicy="no-referrer"`: the pull zone's hotlink
      * protection 403s a request with no `Referer`. See `lib/bunny.ts`.
+     *
+     * Both layers overscan the clip by 1px a side (`MEDIA`). Sized exactly to
+     * it, their own edges sat on the clip's: the hover scale puts that edge on
+     * a fractional pixel, the media's anti-aliasing and the clip's multiplied,
+     * and a dark seam showed down the edge. Overscanned, the clip is the only
+     * edge there is, and it cuts through solid picture.
      */
     const video = (
         <>
@@ -86,16 +102,17 @@ export default function ProjectVisual({
                 // from stealing a press meant for the marquee's Draggable.
                 // eslint-disable-next-line @next/next/no-img-element -- a fixed-size CDN still, swapped for video; next/image would add a loader round trip for nothing
                 <img
+                    ref={posterRef}
                     src={poster}
                     alt=""
                     aria-hidden="true"
                     decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    className={MEDIA}
                 />
             )}
             <video
                 ref={videoRef}
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                className={MEDIA}
                 loop
                 muted
                 playsInline
