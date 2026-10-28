@@ -45,11 +45,19 @@ Spacing is Tailwind's default 4px scale. `p-5` (20px) is the gutter everywhere.
 
 | Token | Value | Use for |
 |---|---|---|
-| `rounded-card` | 4px | Project visuals, the open thumbnail, the miniature. `InfoShell.tsx` repeats it as `RADIUS = 4`; change both |
+| `--radius-card` | 8px, drawn as a squircle | Project visuals, the open thumbnail, the miniature (see *Corners* below). Also `RADIUS` in `InfoShell.tsx` and the `@property` initial value in `globals.css`: change all three |
 | `rounded-chip` | 2px | Tags |
 | `aspect-thumb` | 7 / 5 | Any presented project visual |
 | `shadow-card` | Tailwind's `shadow-sm` shape, our tint | Contained visuals and the miniature |
 | `shadow-card-hover` | Tailwind's `shadow-md` shape, our tint | The same, hovered |
+
+### Corners
+
+The visuals use **squircle** corners: iOS-style continuous corners, where the curve eases into the straight edge instead of meeting it at a point (Figma's corner smoothing at 60%; the same as the jonasbaun-portfolio project). They are a CSS mask, the `squircle` class in `globals.css`, so they work in every browser and also clip playing video.
+
+- A mask clips its element's own shadow, so a shadowed visual is two boxes: the outer one draws `shadow-card` (`rounded-card` only shapes that shadow), the inner one has `squircle`.
+- The radius is `--squircle-radius` (default 8px). The "full" card animates it from 0 to 8px as it opens; the info miniature sets it from GSAP and only carries the mask while open.
+- Tags keep plain `rounded-chip` (2px): a squircle that small is invisible.
 
 The shadow tint (`--shadow-tint`) is a barely-there grey in light mode and near-black in dark mode, where a light shadow would look like a glow.
 

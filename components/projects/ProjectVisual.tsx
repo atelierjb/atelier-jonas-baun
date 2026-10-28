@@ -11,14 +11,14 @@ import type { ProjectMedia } from "./useProjectMedia";
 function boxClass(isFull: boolean, isOpen: boolean): string {
     if (isOpen) {
         return isFull
-            // Full – open: rounded thumbnail
-            ? "relative p-0 overflow-hidden rounded-card aspect-thumb col-span-1 row-span-1 h-16 md:h-fit bg-surface cursor-pointer"
+            // Full – open: thumbnail (its squircle corners are on the inner box)
+            ? "relative p-0 overflow-hidden aspect-thumb col-span-1 row-span-1 h-16 md:h-fit bg-surface cursor-pointer"
             // Contained – open
             : "relative p-0 aspect-thumb col-span-1 row-span-1 h-16 md:h-fit bg-surface cursor-pointer flex justify-center items-center";
     }
     return isFull
         // Full – closed: full-bleed, sharp corners
-        ? "absolute p-0 opacity-100 rounded-none w-full h-full overflow-hidden bg-surface z-10 cursor-pointer"
+        ? "absolute p-0 opacity-100 w-full h-full overflow-hidden bg-surface z-10 cursor-pointer"
         // Contained – closed
         : "absolute p-5 opacity-100 aspect-thumb w-full h-full bg-surface z-10 flex justify-center items-center cursor-pointer";
 }
@@ -100,20 +100,29 @@ export default function ProjectVisual({
         <div ref={ref} className={boxClass(isFull, isOpen)} onClick={onClick}>
             {hasVideo && (
                 isFull ? (
-                    <div className="absolute inset-0 overflow-hidden">
+                    // Squircle corners that grow from 0 (full-bleed) to the card
+                    // radius as the card opens, timed to the Flip (0.6s,
+                    // ≈ expo.inOut).
+                    <div
+                        className="squircle absolute inset-0 overflow-hidden transition-[--squircle-radius] duration-600 ease-[cubic-bezier(0.87,0,0.13,1)]"
+                        style={{ "--squircle-radius": isOpen ? "var(--radius-card)" : "0px" } as React.CSSProperties}
+                    >
                         {video}
                     </div>
                 ) : (
                     <div className="relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-100 transition-transform duration-300">
-                        {/* The rounded clip lives on this wrapper, not on the
-                            <video>, which keeps the video on the browser's fast
-                            path. paddingBottom (not aspect-ratio) is what the
-                            Flip morph was tuned against. */}
+                        {/* Two boxes, because a mask would clip its own shadow:
+                            the outer one draws the shadow (rounded-card only
+                            shapes it), the inner one clips to the squircle.
+                            paddingBottom (not aspect-ratio) is what the Flip
+                            morph was tuned against. */}
                         <div
-                            className="relative w-full rounded-card overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-500 ease-in-out"
+                            className="relative w-full rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-500 ease-in-out"
                             style={{ paddingBottom: "71.428%" }}
                         >
-                            {video}
+                            <div className="squircle absolute inset-0">
+                                {video}
+                            </div>
                         </div>
                     </div>
                 )

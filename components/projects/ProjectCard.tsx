@@ -13,9 +13,10 @@ if (typeof window !== "undefined") {
     gsap.registerPlugin(Flip);
 }
 
-// Extra CSS props Flip animates with the morph (radius matters for "full"
-// cards). Both getState() calls must pass the same list.
-const FLIP_PROPS = "padding,borderRadius";
+// Extra CSS props Flip animates with the morph. Both getState() calls must
+// pass the same list. (Corner radii are not here: they are squircle masks,
+// animated by CSS in ProjectVisual.)
+const FLIP_PROPS = "padding";
 
 /**
  * One project card: the visual, the +/× button and the details, plus the GSAP

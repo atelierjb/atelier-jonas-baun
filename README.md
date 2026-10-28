@@ -172,7 +172,7 @@ Each card wraps around on its own once it is fully off screen, so the video you 
 
 A card is closed (a big visual) or open (a thumbnail plus text). The switch is a GSAP **Flip** animation: the card records its layout before the change and animates from it.
 
-A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, rounded, 7:5).
+A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, 7:5). Visuals have 8px **squircle** corners (iOS-style continuous corners, a CSS mask; see DESIGN.md).
 
 ### Videos (`useProjectMedia.ts`, `lib/bunny.ts`)
 
@@ -230,7 +230,8 @@ Each of these was learned the hard way; the comment at the code explains why.
 - **Never set `referrerPolicy="no-referrer"` on a video or image.** Bunny rejects requests with no `Referer` (403). This is also why the Studio route overrides next-sanity's referrer policy.
 - **The cover preload must match the card's `<img>`.** `page.tsx` preloads the first covers with the same `src`, `srcset` and `sizes` as the card; if they differ, each cover downloads twice.
 - **`POSTER_SIZES` (`lib/bunny.ts`) mirrors the card's width classes** (`ProjectCard.tsx`). Change them together.
-- **`RADIUS` in `InfoShell.tsx` mirrors `--radius-card`.** Change them together.
+- **The card radius lives in three places:** `--radius-card` and the `@property --squircle-radius` initial value in `globals.css`, and `RADIUS` in `InfoShell.tsx`. Change them together.
+- **A squircle is a mask, and a mask clips its element's own shadow.** Give a shadowed squircle two boxes (shadow outside, `squircle` inside), and never put the `squircle` class on InfoShell's scaled site: it switches its mask on via `data-squircle` only while open.
 - **Keep the load fade in CSS, with `backwards` fill.** Moved into JavaScript, the page's largest paint waits for the scripts. A `forwards` fill would block GSAP from ever changing the element's opacity.
 - **Adding a content field means three edits:** the schema (`sanity/schemas/`), the query and the type (`sanity/fetch.ts`). Nothing checks them against each other.
 - **Anything that reads `window`, `document` or layout goes in an effect or event handler**, never in render or at the top of a file: the marquee is rendered on the server.

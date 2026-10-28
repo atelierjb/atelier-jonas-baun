@@ -16,7 +16,7 @@ import { prefersReducedMotion } from "@/lib/reducedMotion";
  * Same value as `--radius-card` in globals.css — keep them in sync. A number
  * here because it is divided by the live scale (see `apply`).
  */
-const RADIUS = 4;
+const RADIUS = 8;
 
 /**
  * Scales the whole site down into a miniature when the info view opens, and
@@ -103,8 +103,11 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
             if (next.width === 0 || next.height === 0) return;
 
             const toScale = next.width / window.innerWidth;
-            // Divided by the scale so the corners *render* at RADIUS. On the
-            // shell, not the frame: the frame jumps to its new size instantly.
+            // The miniature's squircle corners (the `data-squircle` mask in
+            // globals.css), divided by the scale so they *render* at RADIUS.
+            // On the shell, not the frame: the frame jumps to its new size
+            // instantly. The mask is only switched on while open or
+            // animating: at rest the full-size site carries no mask.
             const toRadius = open ? RADIUS / toScale : 0;
 
             // Skip re-fits when nothing changed (ResizeObserver also fires once
@@ -121,7 +124,7 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
                 x: 0,
                 y: 0,
                 scale: toScale,
-                borderRadius: toRadius,
+                "--squircle-radius": `${toRadius}px`,
                 transformOrigin: "0 0",
                 overwrite: "auto",
             };
@@ -131,10 +134,11 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
             if (duration === 0 || !prev) {
                 gsap.set(shell, to);
                 gsap.set(shadow, { opacity: open ? 1 : 0 });
-                if (!open) {
-                    gsap.set(shell, {
-                        clearProps: "transform,borderRadius,willChange",
-                    });
+                if (open) {
+                    shell.dataset.squircle = "";
+                } else {
+                    delete shell.dataset.squircle;
+                    gsap.set(shell, { clearProps: "transform,willChange" });
                 }
                 // Settled, so hand scrolling back to the classes (this also
                 // clears a lock left by an interrupted animation).
@@ -148,6 +152,8 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
             // measuring the shell's unscaled size mid-animation.
             if (scrollRoot) gsap.set(scrollRoot, { overflow: "hidden" });
 
+            shell.dataset.squircle = "";
+
             // Start exactly where the miniature visually was, end where it now
             // belongs. One path covers open, close and resize.
             gsap.fromTo(
@@ -157,7 +163,7 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
                     y: prev.top - next.top,
                     scale: fromScale,
                     // The radius it actually has right now (matters when interrupted).
-                    borderRadius: gsap.getProperty(shell, "borderRadius", "px"),
+                    "--squircle-radius": shell.style.getPropertyValue("--squircle-radius") || "0px",
                     transformOrigin: "0 0",
                 },
                 {
@@ -171,10 +177,9 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
                     },
                     onComplete: () => {
                         gsap.set(shell, {
-                            clearProps: open
-                                ? "willChange"
-                                : "transform,borderRadius,willChange",
+                            clearProps: open ? "willChange" : "transform,willChange",
                         });
+                        if (!open) delete shell.dataset.squircle;
                         if (scrollRoot) {
                             gsap.set(scrollRoot, { clearProps: "overflow" });
                         }

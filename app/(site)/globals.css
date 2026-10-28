@@ -41,8 +41,10 @@
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.2;
 
-  /* Radius. InfoShell.tsx repeats `card` as RADIUS = 4: keep them in sync. */
-  --radius-card: 4px;
+  /* Radius. `card` is drawn as a squircle on the visuals (see `.squircle`
+     below). Also repeated as RADIUS in InfoShell.tsx and as the
+     @property's initial value below: keep all three in sync. */
+  --radius-card: 8px;
   --radius-chip: 2px;
 
   /* The 7:5 shape of a project visual. */
@@ -112,6 +114,63 @@
   ::-moz-selection {
     background-color: #0000ff;
     color: #ffffff;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Squircle corners: iOS-style continuous corners, where the curve eases into
+   the straight edge instead of meeting it at a point (Figma's "corner
+   smoothing" at 60%; same tiles as the jonasbaun-portfolio project).
+
+   A mask, not `corner-shape: squircle` (Chromium-only). Four SVG corner tiles
+   at a fixed size (1.6 × the radius) plus two solid bands for the rest; the
+   bands overlap the tiles by 1px so no seam can show. A mask also clips
+   playing video, which `overflow` + `border-radius` alone doesn't.
+
+   Two things to know:
+   - A mask clips the element's own shadow, so a shadowed squircle is two
+     boxes: the shadow on the outer one, the mask on the inner one.
+   - `.squircle` is the class; `[data-squircle]` is the same mask for InfoShell,
+     which switches it on and off from GSAP (a React-managed class would be
+     overwritten on re-render).
+
+   The radius is `--squircle-radius` (default 8px, the card radius). It is
+   registered so it can be animated and never inherits into nested squircles.
+   --------------------------------------------------------------------------- */
+
+@property --squircle-radius {
+  syntax: "<length>";
+  inherits: false;
+  /* A literal px value: the initial value can't reference other variables.
+     Matches --radius-card. */
+  initial-value: 8px;
+}
+
+:root {
+  --squircle-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.6 1.6'%3E%3Cpath transform='translate(1.6 0) scale(-1 1)' d='M0 0c0.56005 0 0.84008 0 1.05399 0.10899a1 1 0 0 1 0.43702 0.43702c0.10899 0.21391 0.10899 0.49394 0.10899 1.05399L0 1.6Z'/%3E%3C/svg%3E");
+  --squircle-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.6 1.6'%3E%3Cpath d='M0 0c0.56005 0 0.84008 0 1.05399 0.10899a1 1 0 0 1 0.43702 0.43702c0.10899 0.21391 0.10899 0.49394 0.10899 1.05399L0 1.6Z'/%3E%3C/svg%3E");
+  --squircle-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.6 1.6'%3E%3Cpath transform='translate(1.6 1.6) scale(-1 -1)' d='M0 0c0.56005 0 0.84008 0 1.05399 0.10899a1 1 0 0 1 0.43702 0.43702c0.10899 0.21391 0.10899 0.49394 0.10899 1.05399L0 1.6Z'/%3E%3C/svg%3E");
+  --squircle-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.6 1.6'%3E%3Cpath transform='translate(0 1.6) scale(1 -1)' d='M0 0c0.56005 0 0.84008 0 1.05399 0.10899a1 1 0 0 1 0.43702 0.43702c0.10899 0.21391 0.10899 0.49394 0.10899 1.05399L0 1.6Z'/%3E%3C/svg%3E");
+}
+
+@layer utilities {
+  .squircle,
+  [data-squircle] {
+    --squircle-extent: calc(var(--squircle-radius) * 1.6);
+    --squircle-band: calc(100% - 2 * var(--squircle-extent) + 2px);
+    mask-image:
+      var(--squircle-tl), var(--squircle-tr), var(--squircle-bl), var(--squircle-br),
+      linear-gradient(#000 0 0),
+      linear-gradient(#000 0 0);
+    mask-position: left top, right top, left bottom, right bottom, center, center;
+    mask-size:
+      var(--squircle-extent) var(--squircle-extent),
+      var(--squircle-extent) var(--squircle-extent),
+      var(--squircle-extent) var(--squircle-extent),
+      var(--squircle-extent) var(--squircle-extent),
+      var(--squircle-band) 100%,
+      100% var(--squircle-band);
+    mask-repeat: no-repeat;
   }
 }
 
