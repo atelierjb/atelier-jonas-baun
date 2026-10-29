@@ -19,10 +19,12 @@ export default function ProjectMarquee({ projects }: { projects: Project[] }) {
     } = useMarquee(projects);
 
     return (
-        // `reveal-on-load` fades this in from first paint (see globals.css).
+        // From `md`, `reveal-on-load` fades this in from first paint (see
+        // globals.css). Phones show it at once: the first cover is the largest
+        // paint there, and the fade delayed it.
         <section
             id="marquee"
-            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing reveal-on-load"
+            className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing md:reveal-on-load"
             ref={containerRef}
             onMouseMove={resetInactivityTimer}
         >

@@ -79,7 +79,7 @@ Small components the info panel and the cards are built from. Each has a fixed s
 
 ## Motion
 
-GSAP does almost all animation. CSS is used only for small transitions (button presses, hovers, colour fades) and for the **load fade** of the marquee and the + (`reveal-on-load`), which is CSS so it can start before JavaScript loads.
+GSAP does almost all animation. CSS is used only for small transitions (button presses, hovers, colour fades) and for the **load fade** of the + and, from `md`, the marquee (`reveal-on-load`), which is CSS so it can start before JavaScript loads. On phones the marquee has no load fade: its first cover is the page's largest paint.
 
 Eases are GSAP names, used consistently:
 
