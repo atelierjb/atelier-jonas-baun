@@ -159,7 +159,7 @@ sanity.config.ts      Studio config
 
 1. `app/(site)/layout.tsx` fetches the **info** document and `app/(site)/page.tsx` fetches the **cases**, both through `sanity/fetch.ts`. Fetches are cached and refreshed every 60 seconds, so a published edit is live within a minute (no webhook, no redeploy).
 2. Everything is rendered on the server, including the marquee's cards, cover images and (source-less) videos, so the first screen arrives in the HTML.
-3. The marquee and the + fade in from CSS (`reveal-on-load` in `globals.css`), so they don't wait for JavaScript. The header's text scramble starts once JavaScript has loaded.
+3. The marquee and the + fade in from CSS (`reveal-on-load` in `globals.css`), so they don't wait for JavaScript. On a phone the header's wordmark is visible from the first paint (it is the largest paint there); from `md` it is revealed with a text scramble once JavaScript has loaded.
 4. After hydration, GSAP takes over the marquee, and each card loads its video as it approaches the screen.
 
 ### The marquee (`components/projects/`)

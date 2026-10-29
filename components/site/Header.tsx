@@ -10,8 +10,10 @@ function randomChar() {
 }
 
 /**
- * The header: the "© Atelier Jonas Baun." wordmark, revealed with a text
- * scramble on load. Inside the scaled shell, so it shrinks with the site into
+ * The header: the "© Atelier Jonas Baun." wordmark. On phones it's visible from
+ * the first paint, with no fade: it is the page's largest paint there, and a
+ * hidden start (scramble or CSS fade) delayed it. From `md` it's revealed with
+ * a text scramble. Inside the scaled shell, so it shrinks with the site into
  * the miniature. (The + toggle lives outside it — see InfoToggle.)
  */
 export default function Header() {
@@ -28,7 +30,7 @@ export default function Header() {
         );
         if (elements.length === 0) return;
 
-        // The real text (the elements start hidden by their opacity-0 class).
+        // The real text (hidden from `md` by md:opacity-0 until the scramble).
         const originals = elements.map(el => el.textContent?.trim() ?? "");
 
         let cancelled = false;
@@ -41,8 +43,13 @@ export default function Header() {
             });
         };
 
-        // Reduced motion: skip the scramble and show the text.
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Phones and reduced motion: no scramble, just show the text. (On a
+        // phone it's already visible; the inline opacity keeps it visible if
+        // the window is later widened past `md`.)
+        if (
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            !window.matchMedia("(min-width: 48rem)").matches
+        ) {
             elements.forEach((el, i) => {
                 el.textContent = originals[i];
                 el.style.opacity = "1";
@@ -106,7 +113,7 @@ export default function Header() {
                         onClick={toggle}
                         aria-controls="info-panel"
                         aria-expanded={open}
-                        className="opacity-0 cursor-pointer appearance-none bg-transparent border-none p-0 text-inherit outline-none focus-visible:ring-1 focus-visible:ring-current"
+                        className="md:opacity-0 cursor-pointer appearance-none bg-transparent border-none p-0 text-inherit outline-none focus-visible:ring-1 focus-visible:ring-current"
                     >
                         © Atelier Jonas Baun.
                     </button>
