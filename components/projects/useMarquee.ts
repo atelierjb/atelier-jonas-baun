@@ -215,8 +215,9 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
 
         const track = trackRef.current;
         let resizeObserver: ResizeObserver | null = null;
+        let disposed = false;
 
-        const ctx = gsap.context(() => {
+        const ctx = gsap.context((self) => {
             // Each card wraps on its own, a card-width past the left edge, so a
             // card only ever jumps while it is fully off screen. (Moving the
             // whole track over copies swapped every visible card for a copy
@@ -229,7 +230,11 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             const measure = () => {
                 const cards = Array.from(track.children) as HTMLElement[];
                 if (cards.length === 0) return;
-                gsap.set(cards, { x: 0 });
+                // Plain writes, not gsap.set: GSAP reads each card's computed
+                // style the first time it touches it, and alternating those
+                // reads with its writes forced a style recalc per card on load.
+                // render() rewrites every transform right after.
+                cards.forEach((card) => { card.style.transform = ""; });
                 // Rects (not offsetLeft, which rounds and leaves a seam), divided
                 // by InfoShell's scale in case the info view is open.
                 const trackRect = track.getBoundingClientRect();
@@ -277,7 +282,10 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             });
             resizeObserver.observe(track);
 
-            Draggable.create(document.createElement("div"), {
+            // Created once the browser is idle, not during startup: setting
+            // it up measures the page (a forced reflow) on the load's critical
+            // path. self.add keeps it in this context, so revert() kills it.
+            const createDraggable = () => self.add(() => Draggable.create(document.createElement("div"), {
                 trigger: containerRef.current,
                 type: "x",
                 inertia: true,
@@ -318,7 +326,11 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
                         playMarquee();
                     }
                 }
-            });
+            }));
+            // Safari has no requestIdleCallback.
+            const whenIdle = (fn: () => void) =>
+                "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 200);
+            whenIdle(() => { if (!disposed) createDraggable(); });
 
             playMarquee();
 
@@ -326,6 +338,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
         }, containerRef);
 
         return () => {
+            disposed = true;
             resizeObserver?.disconnect();
             ctx.revert();
             // quickSetter writes aren't undone by ctx.revert().
