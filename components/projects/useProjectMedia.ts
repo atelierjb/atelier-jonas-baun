@@ -32,6 +32,14 @@ const WARM_BAND = "0px 100% 0px 100%";
 const PLAY_BAND = "0px 20% 0px 20%";
 
 /**
+ * Phones (below `md`) skip the bands: a screen-width ahead meant four videos
+ * (~11 MB) at load. There a video loads once 10% of its card is on screen and
+ * plays from 25%; the neighbours peeking in at the edges are ~3%.
+ */
+const PHONE_WARM = 0.1;
+const PHONE_PLAY = 0.25;
+
+/**
  * Hide the cover once the video has painted a frame. Left under a playing
  * video, it showed through the anti-aliased edges as a faint outline. One extra
  * animation frame makes sure the video frame is really on screen first.
@@ -112,17 +120,23 @@ export function useProjectMedia(project: Project): {
         // the visible strip.
         const root = container.closest<HTMLElement>("#marquee");
 
-        const observe = (rootMargin: string, set: (v: boolean) => void) => {
+        const observe = (rootMargin: string, threshold: number, set: (v: boolean) => void) => {
             const observer = new IntersectionObserver(
-                ([entry]) => { set(entry.isIntersecting); sync(); },
-                { root, threshold: 0, rootMargin }
+                ([entry]) => { set(entry.isIntersecting && entry.intersectionRatio >= threshold); sync(); },
+                { root, threshold, rootMargin }
             );
             observer.observe(container);
             return observer;
         };
 
-        const warm = observe(WARM_BAND, (v) => { isWarm = v; });
-        const near = observe(PLAY_BAND, (v) => { isNear = v; });
+        // Read once: a window resized across `md` keeps the bands it loaded with.
+        const isPhone = !window.matchMedia("(min-width: 48rem)").matches;
+        const warm = isPhone
+            ? observe("0px", PHONE_WARM, (v) => { isWarm = v; })
+            : observe(WARM_BAND, 0, (v) => { isWarm = v; });
+        const near = isPhone
+            ? observe("0px", PHONE_PLAY, (v) => { isNear = v; })
+            : observe(PLAY_BAND, 0, (v) => { isNear = v; });
 
         return () => {
             warm.disconnect();

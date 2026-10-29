@@ -178,7 +178,7 @@ A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, 
 
 Videos are plain MP4s from Bunny Stream in a `<video>` tag, with no player library. Sanity stores only each video's **guid**; `lib/bunny.ts` builds every URL from it.
 
-- **Loading:** a card gets its video `src` when it comes within a screen-width of view, starts playing just before it's visible, and pauses when it's a screen-width away again. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
+- **Loading:** a card gets its video `src` when it comes within a screen-width of view, starts playing just before it's visible, and pauses when it's a screen-width away again. On phones it waits until 10% of the card is on screen (playing from 25%), so the neighbours peeking in at the edges don't load at all. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
 - **The cover:** an `<img>` sits under the video and shows until the video has drawn its first frame, then hides. Covers are picked in the Studio (see *Editing content*), and the video starts on that same frame, so there's no visible jump.
 - **Reduced motion:** no video is ever downloaded; the covers stay.
 
