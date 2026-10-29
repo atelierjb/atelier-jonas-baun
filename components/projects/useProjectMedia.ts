@@ -28,23 +28,22 @@ export interface ProjectMedia {
 }
 
 /**
- * The two "bands" around the visible marquee, as `rootMargin`s. A card gets its
- * cover and video `src` when it enters WARM (a screen-width either side) and
- * starts playing when it enters PLAY (just outside the screen). It pauses only
- * when it leaves WARM, so play and pause never share an edge and a drag resting
- * on a boundary can't flicker between them.
+ * A card's cover gets its `src` when the card comes within a screen-width of
+ * view (a `rootMargin`), so it is there before the card is seen.
  */
-const WARM_BAND = "0px 100% 0px 100%";
-const PLAY_BAND = "0px 20% 0px 20%";
+const COVER_BAND = "0px 100% 0px 100%";
 
 /**
- * Phones (below `md`) skip the bands for videos (covers still use WARM): a
- * screen-width ahead meant four videos (~11 MB) at load. There a video loads
- * once 10% of its card is on screen and plays from 25%; the neighbours peeking
- * in at the edges are ~3%.
+ * Videos wait until the card is really on screen: a video loads once 10% of
+ * its card is visible and plays from 25%. Loading a screen-width ahead meant
+ * four videos (~11 MB) at load on a phone and five (~35 MB) on a desktop; the
+ * neighbours peeking in at a phone's edges are ~3%. It pauses only below 10%,
+ * so play and pause never share an edge and a drag resting on a boundary
+ * can't flicker between them. The cover shows the video's first frame
+ * meanwhile, so the handover is invisible.
  */
-const PHONE_WARM = 0.1;
-const PHONE_PLAY = 0.25;
+const VIDEO_LOAD = 0.1;
+const VIDEO_PLAY = 0.25;
 
 /**
  * Hide the cover once the video has painted a frame. Left under a playing
@@ -100,9 +99,9 @@ export function useProjectMedia(project: Project, eagerCover: boolean): {
         // Kept for the cleanup, where the ref may already be detached.
         const mounted = videoRef.current;
 
-        let isNearby = false; // in WARM_BAND, on every screen size
-        let isWarm = false;
-        let isNear = false;
+        let isNearby = false; // in COVER_BAND
+        let isVisible = false; // VIDEO_LOAD on screen
+        let isShown = false; // VIDEO_PLAY on screen
 
         const sync = () => {
             // srcset before src, so the browser picks from the set (with the
@@ -116,24 +115,24 @@ export function useProjectMedia(project: Project, eagerCover: boolean): {
             const video = videoRef.current;
             if (!video || !src) return;
 
-            if (isWarm && !srcAssignedRef.current) {
+            if (isVisible && !srcAssignedRef.current) {
                 srcAssignedRef.current = true;
                 video.src = src;
                 retirePosterOnFirstFrame(video, posterRef.current);
             }
 
-            // Play on entering PLAY, pause only on leaving WARM (see the bands).
-            if (isNear && srcAssignedRef.current && video.paused) {
+            // Play from VIDEO_PLAY, pause only below VIDEO_LOAD (see above).
+            if (isShown && srcAssignedRef.current && video.paused) {
                 // Rejects if the browser declines autoplay; nothing to do.
                 video.play().catch(() => { });
-            } else if (!isWarm && !video.paused) {
+            } else if (!isVisible && !video.paused) {
                 video.pause();
             }
         };
 
         // The root is the marquee, not the viewport: the marquee clips
-        // (`overflow-hidden`), and against the viewport the bands collapsed to
-        // the visible strip.
+        // (`overflow-hidden`), and against the viewport COVER_BAND collapsed
+        // to the visible strip.
         const root = container.closest<HTMLElement>("#marquee");
 
         const observe = (rootMargin: string, threshold: number, set: (v: boolean) => void) => {
@@ -145,15 +144,11 @@ export function useProjectMedia(project: Project, eagerCover: boolean): {
             return observer;
         };
 
-        // Read once: a window resized across `md` keeps the bands it loaded with.
-        const isPhone = !window.matchMedia("(min-width: 48rem)").matches;
         const observers = [
-            observe(WARM_BAND, 0, (v) => { isNearby = v; if (!isPhone) isWarm = v; }),
-            isPhone
-                ? observe("0px", PHONE_PLAY, (v) => { isNear = v; })
-                : observe(PLAY_BAND, 0, (v) => { isNear = v; }),
+            observe(COVER_BAND, 0, (v) => { isNearby = v; }),
+            observe("0px", VIDEO_LOAD, (v) => { isVisible = v; }),
+            observe("0px", VIDEO_PLAY, (v) => { isShown = v; }),
         ];
-        if (isPhone) observers.push(observe("0px", PHONE_WARM, (v) => { isWarm = v; }));
 
         return () => {
             observers.forEach((observer) => observer.disconnect());

@@ -125,7 +125,7 @@ components/
     ProjectCard.tsx      one card, and its open/close animation
     ProjectVisual.tsx    a card's cover image + video
     ProjectDetails.tsx   a card's text (shown when open)
-    useProjectMedia.ts   when a card's video loads and plays
+    useProjectMedia.ts   when a card's cover and video load, and when it plays
     ProjectIndex.tsx     the cases as hidden text, for keyboards, screen readers and crawlers
   info/                the info view
     InfoContext.tsx      its open/closed state, shared with the header and marquee
@@ -178,7 +178,7 @@ A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, 
 
 Videos are plain MP4s from Bunny Stream in a `<video>` tag, with no player library. Sanity stores only each video's **guid**; `lib/bunny.ts` builds every URL from it.
 
-- **Loading:** a card gets its video `src` when it comes within a screen-width of view, starts playing just before it's visible, and pauses when it's a screen-width away again. On phones it waits until 10% of the card is on screen (playing from 25%), so the neighbours peeking in at the edges don't load at all. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
+- **Loading:** a card gets its video `src` once 10% of it is on screen, starts playing from 25%, and pauses below 10% again. Loading earlier (a screen-width ahead) meant five videos (~35 MB) at load on a desktop; the cover shows the video's first frame meanwhile, so the wait is invisible. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
 - **The cover:** an `<img>` sits under the video and shows until the video has drawn its first frame, then hides. Only the first card's cover is in the HTML (preloaded at high priority, with the 2nd and 3rd preloaded from `md`); the others get their `src` from the same observer, a screen-width ahead, so on a phone they don't slow down the first one. Covers are picked in the Studio (see *Editing content*), and the video starts on that same frame, so there's no visible jump.
 - **Reduced motion:** no video is ever downloaded; the covers stay.
 
