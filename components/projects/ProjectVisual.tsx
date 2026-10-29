@@ -1,4 +1,4 @@
-import { POSTER_SIZES } from "@/lib/bunny";
+import { posterSizes } from "@/lib/bunny";
 import type { Project } from "@/sanity/fetch";
 import type { ProjectMedia } from "./useProjectMedia";
 
@@ -82,7 +82,7 @@ export default function ProjectVisual({
                     // React preloads this <img> itself, before page.tsx's
                     // high-priority preload, so it needs the priority too.
                     fetchPriority={eagerCover ? "high" : undefined}
-                    sizes={POSTER_SIZES}
+                    sizes={posterSizes(project.type)}
                     alt=""
                     aria-hidden="true"
                     decoding="async"

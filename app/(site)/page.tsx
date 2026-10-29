@@ -1,6 +1,6 @@
 import ProjectMarquee from "@/components/projects/ProjectMarquee";
 import ProjectIndex from "@/components/projects/ProjectIndex";
-import { POSTER_SIZES, videoPoster, videoPosterSrcSet } from "@/lib/bunny";
+import { posterSizes, videoPoster, videoPosterSrcSet } from "@/lib/bunny";
 import { getProjects } from "@/sanity/fetch";
 
 /** Cards visible on the first screen (1 on a phone, 2–3 on a desktop). */
@@ -27,7 +27,7 @@ export default async function Home() {
             // `href` is left out (browsers that read srcset ignore it anyway).
             href={videoPosterSrcSet(project.video) ? undefined : videoPoster(project.video)}
             imageSrcSet={videoPosterSrcSet(project.video) ?? undefined}
-            imageSizes={POSTER_SIZES}
+            imageSizes={posterSizes(project.type)}
             media={i === 0 ? undefined : "(min-width: 48rem)"}
           />
         ) : null

@@ -229,7 +229,7 @@ Each of these was learned the hard way; the comment at the code explains why.
 
 - **Never set `referrerPolicy="no-referrer"` on a video or image.** Bunny rejects requests with no `Referer` (403). This is also why the Studio route overrides next-sanity's referrer policy.
 - **The cover preload must match the card's `<img>`.** `page.tsx` preloads the first covers with the same `src`, `srcset` and `sizes` as the card (and `useProjectMedia` sets the same `srcset`); if they differ, each cover downloads twice. The first card's `<img>` also needs `fetchPriority="high"`: React preloads it on its own, ahead of `page.tsx`'s link.
-- **`POSTER_SIZES` (`lib/bunny.ts`) mirrors the card's width classes** (`ProjectCard.tsx`). Change them together.
+- **`posterSizes` (`lib/bunny.ts`) mirrors the card's width and padding classes** (`ProjectCard.tsx`, `ProjectVisual.tsx`). Change them together.
 - **The card radius lives in three places:** `--radius-card` and the `@property --squircle-radius` initial value in `globals.css`, and `RADIUS` in `InfoShell.tsx`. Change them together.
 - **A squircle is a mask, and a mask clips its element's own shadow.** Give a shadowed squircle two boxes (shadow outside, `squircle` inside), and never put the `squircle` class on InfoShell's scaled site: it switches its mask on via `data-squircle` only while open.
 - **Keep the load fade in CSS, with `backwards` fill.** Moved into JavaScript, the page's largest paint waits for the scripts. A `forwards` fill would block GSAP from ever changing the element's opacity.

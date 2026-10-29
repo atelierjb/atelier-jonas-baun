@@ -43,13 +43,17 @@ export function extractGuid(input: string): string | null {
 export const videoPoster = (video: BunnyVideo) =>
     video.poster ? `${video.poster}?auto=format&q=80` : bunnyPoster(video.guid);
 
-const POSTER_WIDTHS = [480, 720, 960, 1280];
+// 600 fits a phone's contained card at ~1.75x (about 580px); without it they took 720.
+const POSTER_WIDTHS = [480, 600, 720, 960, 1280];
 
 /**
- * The widest a card's visual renders: 90vw, capped at 700px from `md` (the
- * card's width classes in `ProjectCard.tsx` — change them together).
+ * How wide a card's cover renders: 90vw on a phone, less a contained card's
+ * 20px padding each side, and at most 700px from `md` (the card's width and
+ * padding classes in `ProjectCard.tsx`/`ProjectVisual.tsx` — change them
+ * together).
  */
-export const POSTER_SIZES = "(min-width: 768px) 700px, 90vw";
+export const posterSizes = (type: string) =>
+    type === "full" ? "(min-width: 768px) 700px, 90vw" : "(min-width: 768px) 700px, calc(90vw - 40px)";
 
 /**
  * Resized versions of a picked cover, so phones don't download desktop-size
