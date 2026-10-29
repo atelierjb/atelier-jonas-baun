@@ -158,7 +158,7 @@ sanity.config.ts      Studio config
 ### A page load
 
 1. `app/(site)/layout.tsx` fetches the **info** document and `app/(site)/page.tsx` fetches the **cases**, both through `sanity/fetch.ts`. Fetches are cached and refreshed every 60 seconds, so a published edit is live within a minute (no webhook, no redeploy).
-2. Everything is rendered on the server, including the marquee's cards, cover images and (source-less) videos, so the first screen arrives in the HTML.
+2. Everything is rendered on the server, including the marquee's cards and (source-less) videos, so the first screen arrives in the HTML. Only the first card's cover image is in the HTML; the rest load as their cards approach (see *Videos*).
 3. The marquee and the + fade in from CSS (`reveal-on-load` in `globals.css`), so they don't wait for JavaScript. On a phone the header's wordmark is visible from the first paint (it is the largest paint there); from `md` it is revealed with a text scramble once JavaScript has loaded.
 4. After hydration, GSAP takes over the marquee, and each card loads its video as it approaches the screen.
 
@@ -179,7 +179,7 @@ A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, 
 Videos are plain MP4s from Bunny Stream in a `<video>` tag, with no player library. Sanity stores only each video's **guid**; `lib/bunny.ts` builds every URL from it.
 
 - **Loading:** a card gets its video `src` when it comes within a screen-width of view, starts playing just before it's visible, and pauses when it's a screen-width away again. On phones it waits until 10% of the card is on screen (playing from 25%), so the neighbours peeking in at the edges don't load at all. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
-- **The cover:** an `<img>` sits under the video and shows until the video has drawn its first frame, then hides. Covers are picked in the Studio (see *Editing content*), and the video starts on that same frame, so there's no visible jump.
+- **The cover:** an `<img>` sits under the video and shows until the video has drawn its first frame, then hides. Only the first card's cover is in the HTML (preloaded at high priority, with the 2nd and 3rd preloaded from `md`); the others get their `src` from the same observer, a screen-width ahead, so on a phone they don't slow down the first one. Covers are picked in the Studio (see *Editing content*), and the video starts on that same frame, so there's no visible jump.
 - **Reduced motion:** no video is ever downloaded; the covers stay.
 
 ### The info view (`components/info/`)
@@ -228,7 +228,7 @@ npx sanity cors add https://<origin> --credentials
 Each of these was learned the hard way; the comment at the code explains why.
 
 - **Never set `referrerPolicy="no-referrer"` on a video or image.** Bunny rejects requests with no `Referer` (403). This is also why the Studio route overrides next-sanity's referrer policy.
-- **The cover preload must match the card's `<img>`.** `page.tsx` preloads the first covers with the same `src`, `srcset` and `sizes` as the card; if they differ, each cover downloads twice.
+- **The cover preload must match the card's `<img>`.** `page.tsx` preloads the first covers with the same `src`, `srcset` and `sizes` as the card (and `useProjectMedia` sets the same `srcset`); if they differ, each cover downloads twice. The first card's `<img>` also needs `fetchPriority="high"`: React preloads it on its own, ahead of `page.tsx`'s link.
 - **`POSTER_SIZES` (`lib/bunny.ts`) mirrors the card's width classes** (`ProjectCard.tsx`). Change them together.
 - **The card radius lives in three places:** `--radius-card` and the `@property --squircle-radius` initial value in `globals.css`, and `RADIUS` in `InfoShell.tsx`. Change them together.
 - **A squircle is a mask, and a mask clips its element's own shadow.** Give a shadowed squircle two boxes (shadow outside, `squircle` inside), and never put the `squircle` class on InfoShell's scaled site: it switches its mask on via `data-squircle` only while open.

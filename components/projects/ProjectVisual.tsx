@@ -49,7 +49,7 @@ export default function ProjectVisual({
     isOpen: boolean;
     onClick: () => void;
 }) {
-    const { video: hasVideo, poster, posterSrcSet } = media;
+    const { video: hasVideo, poster, posterSrcSet, eagerCover } = media;
     const isFull = project.type === "full";
 
     /**
@@ -59,6 +59,8 @@ export default function ProjectVisual({
      *   <img> once the video has painted.
      * - The <video> has no `src` here: `useProjectMedia` assigns it as the card
      *   approaches the screen (never under reduced motion).
+     * - Only the first card's cover has its `src` in the HTML; the others are
+     *   set by `useProjectMedia` as the card approaches.
      * - `src`/`srcSet`/`sizes` must match the preload in `app/(site)/page.tsx`,
      *   or the cover is downloaded twice.
      * - `muted` is what allows autoplay. `disablePictureInPicture` hides
@@ -75,8 +77,11 @@ export default function ProjectVisual({
                 // eslint-disable-next-line @next/next/no-img-element -- a CDN still swapped for video; next/image would add a round trip for nothing
                 <img
                     ref={posterRef}
-                    src={poster}
-                    srcSet={posterSrcSet ?? undefined}
+                    src={eagerCover ? poster : undefined}
+                    srcSet={eagerCover ? posterSrcSet ?? undefined : undefined}
+                    // React preloads this <img> itself, before page.tsx's
+                    // high-priority preload, so it needs the priority too.
+                    fetchPriority={eagerCover ? "high" : undefined}
                     sizes={POSTER_SIZES}
                     alt=""
                     aria-hidden="true"

@@ -35,7 +35,7 @@ function ProjectCard({
     onToggle: (index: number) => void;
     isOpen: boolean;
 }) {
-    const { containerRef, videoRef, posterRef, media } = useProjectMedia(project);
+    const { containerRef, videoRef, posterRef, media } = useProjectMedia(project, index === 0);
 
     const visualRef = useRef<HTMLDivElement>(null);
     const detailsRef = useRef<HTMLDivElement>(null);
