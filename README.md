@@ -203,7 +203,7 @@ Two ways for an AI agent to learn about Jonas and the work, both built from Sani
 
 Both are written as plain facts in the third person, with nothing telling an agent what to conclude.
 
-**Keeping `/mcp` cheap.** Anyone can call it, so each call is kept small and short (`app/mcp/route.ts`): POST only, bodies over 16 KB refused (413), inputs capped at 100 characters, no long-lived subscription streams, and `maxDuration = 10`. It calls no AI model and reads Sanity through the site's one-minute cache, so a flood of calls doesn't multiply Sanity requests. On top of that, a Vercel Firewall rule rate-limits it (blocked requests are not billed):
+**Keeping `/mcp` cheap.** Anyone can call it, so each call is kept small and short (`app/mcp/route.ts`): MCP over POST only (a browser opening `/mcp` gets a short page saying how to connect; an MCP client asking for a stream gets 405), bodies over 16 KB refused (413), inputs capped at 100 characters, no long-lived subscription streams, and `maxDuration = 10`. It calls no AI model and reads Sanity through the site's one-minute cache, so a flood of calls doesn't multiply Sanity requests. On top of that, a Vercel Firewall rule rate-limits it (blocked requests are not billed):
 
 | Setting | Value |
 |---|---|

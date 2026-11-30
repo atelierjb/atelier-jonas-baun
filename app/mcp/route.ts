@@ -1,6 +1,6 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-import { AGENTS_URL, cvMarkdown, profileMarkdown, projectLine, projectMarkdown } from "@/lib/agents";
+import { AGENTS_URL, cvMarkdown, mcpPageHtml, profileMarkdown, projectLine, projectMarkdown } from "@/lib/agents";
 import { getCv, getInfo, getProjects, type Project } from "@/sanity/fetch";
 
 /**
@@ -123,9 +123,20 @@ const handler = createMcpHandler(
 const tooLarge = () => new Response("Request body too large", { status: 413 });
 
 /**
- * POST only: the server is stateless, so there is no stream to GET and no
- * session to DELETE (Next answers both with 405 on its own).
+ * MCP is POST only: the server is stateless, so there is no stream to GET and
+ * no session to DELETE (Next answers DELETE with 405 on its own). A GET asking
+ * for a stream is an MCP client and gets that 405; any other GET is a person
+ * in a browser, and gets a page saying what this address is.
  */
+export function GET(request: Request) {
+    if (request.headers.get("accept")?.includes("text/event-stream")) {
+        return new Response(null, { status: 405, headers: { allow: "POST" } });
+    }
+    return new Response(mcpPageHtml(), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, max-age=300" },
+    });
+}
+
 export async function POST(request: Request) {
     if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return tooLarge();
     const body = await request.text();
