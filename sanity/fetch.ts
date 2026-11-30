@@ -170,14 +170,20 @@ export interface Cv {
     languages: string[];
     /** "How I work": short titled sections. */
     approach: { title: string; body: string }[];
-    /** Personal products and tools that aren't cases in the marquee. */
-    otherWork: {
-        title: string;
-        year: string;
-        stack: string[];
-        description: string;
-        url: string;
-    }[];
+    /** Work that isn't a case in the marquee: own products, tools, client work. */
+    otherWork: OtherWork[];
+}
+
+export interface OtherWork {
+    title: string;
+    /** "Client work" · "Own product" · "Tool" · "Experiment", or "". */
+    kind: string;
+    client: string;
+    year: string;
+    stack: string[];
+    description: string;
+    url: string;
+    details: string[];
 }
 
 const CV_QUERY = defineQuery(`
@@ -186,10 +192,13 @@ const CV_QUERY = defineQuery(`
         "approach": coalesce(approach[]{ title, "body": coalesce(body, "") }, []),
         "otherWork": coalesce(otherWork[]{
             title,
+            "kind": coalesce(kind, ""),
+            "client": coalesce(client, ""),
             "year": coalesce(year, ""),
             "stack": coalesce(stack, []),
             "description": coalesce(description, ""),
-            "url": coalesce(url, "")
+            "url": coalesce(url, ""),
+            "details": coalesce(details, [])
         }, []),
         "roles": coalesce(roles[]{
             company,

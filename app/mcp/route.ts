@@ -1,7 +1,16 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-import { AGENTS_URL, cvMarkdown, mcpPageHtml, profileMarkdown, projectLine, projectMarkdown } from "@/lib/agents";
-import { getAgentProjects, getCv, getInfo, type AgentProject } from "@/sanity/fetch";
+import {
+    AGENTS_URL,
+    cvMarkdown,
+    mcpPageHtml,
+    otherWorkLine,
+    otherWorkMarkdown,
+    profileMarkdown,
+    projectLine,
+    projectMarkdown,
+} from "@/lib/agents";
+import { getAgentProjects, getCv, getInfo } from "@/sanity/fetch";
 
 /**
  * `/mcp`: a read-only MCP server about Jonas and the work, for agents that
@@ -33,11 +42,12 @@ const normalize = (s: string) =>
 const matches = (values: string[], query?: string) =>
     !query || values.some((value) => normalize(value).includes(normalize(query)));
 
-function findProject(projects: AgentProject[], name: string): AgentProject | undefined {
+/** Exact title first, then a partial match either way. */
+function findByTitle<T extends { title: string }>(items: T[], name: string): T | undefined {
     const q = normalize(name);
     return (
-        projects.find((p) => normalize(p.title) === q) ??
-        projects.find((p) => normalize(p.title).includes(q) || q.includes(normalize(p.title)))
+        items.find((p) => normalize(p.title) === q) ??
+        items.find((p) => normalize(p.title).includes(q) || q.includes(normalize(p.title)))
     );
 }
 
@@ -73,7 +83,7 @@ const handler = createMcpHandler(
             {
                 title: "List projects",
                 description:
-                    "Selected client and personal projects, in the website's order, with year, deliverables, stack and live URL. Filter by technology (e.g. \"Next.js\", \"GSAP\", \"Three.js\"), by deliverable (e.g. \"Design\", \"Web Development\"), or search the descriptions and detailed notes (e.g. \"page transitions\", \"page builder\", \"ScrollTrigger\"). Use get_project for the details.",
+                    "Selected projects: the cases on the website, in its order, with year, deliverables, stack and live URL, followed by other work (his own products and tools, and client work without a case). Filter by technology (e.g. \"Next.js\", \"GSAP\", \"Three.js\"), by deliverable (e.g. \"Design\", \"Web Development\"), or search the descriptions and detailed notes (e.g. \"page transitions\", \"page builder\", \"ScrollTrigger\"). Use get_project for the details.",
                 inputSchema: z.object({
                     technology: z.string().max(100).optional().describe("Only projects whose stack includes this, e.g. \"Next.js\"."),
                     deliverable: z.string().max(100).optional().describe("Only projects with this deliverable, e.g. \"Interactions\"."),
@@ -82,16 +92,26 @@ const handler = createMcpHandler(
                 annotations: READ_ONLY,
             },
             async ({ technology, deliverable, search }) => {
-                const projects = await getAgentProjects();
+                const [projects, cv] = await Promise.all([getAgentProjects(), getCv()]);
                 const found = projects.filter(
                     (p) =>
                         matches(p.tags.stack, technology) &&
                         matches(p.tags.role, deliverable) &&
                         matches([p.title, p.description, ...p.details], search)
                 );
-                if (found.length) return text(found.map(projectLine).join("\n"));
+                // Other work has a kind (e.g. "Client work") where cases have deliverables.
+                const other = cv.otherWork.filter(
+                    (w) =>
+                        matches(w.stack, technology) &&
+                        matches([w.kind], deliverable) &&
+                        matches([w.title, w.client, w.description, ...w.details], search)
+                );
+                const lines = [...found.map(projectLine), ...other.map(otherWorkLine)];
+                if (lines.length) return text(lines.join("\n"));
 
-                const stacks = [...new Set(projects.flatMap((p) => p.tags.stack))].sort();
+                const stacks = [
+                    ...new Set([...projects.flatMap((p) => p.tags.stack), ...cv.otherWork.flatMap((w) => w.stack)]),
+                ].sort();
                 const roles = [...new Set(projects.flatMap((p) => p.tags.role))].sort();
                 return text(
                     `No projects match. Technologies used across projects: ${stacks.join(", ")}.\nDeliverables: ${roles.join(", ")}.`
@@ -111,10 +131,13 @@ const handler = createMcpHandler(
                 annotations: READ_ONLY,
             },
             async ({ name }) => {
-                const projects = await getAgentProjects();
-                const project = findProject(projects, name);
+                const [projects, cv] = await Promise.all([getAgentProjects(), getCv()]);
+                const project = findByTitle(projects, name);
                 if (project) return text(projectMarkdown(project));
-                return text(`No project called "${name}". Projects: ${projects.map((p) => p.title).join(", ")}.`);
+                const other = findByTitle(cv.otherWork, name);
+                if (other) return text(otherWorkMarkdown(other));
+                const titles = [...projects, ...cv.otherWork].map((p) => p.title);
+                return text(`No project called "${name}". Projects: ${titles.join(", ")}.`);
             }
         );
     },

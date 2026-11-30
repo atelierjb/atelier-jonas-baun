@@ -1,6 +1,6 @@
 import type { PortableTextBlock } from "next-sanity";
 import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
-import type { AgentProject, Cv, Info, Project } from "@/sanity/fetch";
+import type { AgentProject, Cv, Info, OtherWork, Project } from "@/sanity/fetch";
 
 /**
  * Jonas and the work as Markdown, for agents. `/agents.md` is all of it on one
@@ -19,7 +19,7 @@ export const MCP_CONNECT = `claude mcp add --transport http jonasbaun ${MCP_URL}
 export const MCP_TOOLS = [
     { name: "get_profile", summary: "who he is, how he works and collaborates, services and contact" },
     { name: "get_cv", summary: "experience, his own products and tools, education, skills and languages" },
-    { name: "list_projects", summary: "selected client work, optionally filtered by technology or deliverable" },
+    { name: "list_projects", summary: "the cases on the website plus other work, filterable by technology, deliverable or a search" },
     { name: "get_project", summary: "everything about one project, including specific details of what was built and how" },
 ];
 
@@ -85,18 +85,12 @@ export function cvMarkdown(cv: Cv): string {
         .map((e) => `- **${e.degree}**, ${e.school}${e.period ? ` (${e.period})` : ""}`)
         .join("\n");
     const skills = cv.skills.map((group) => `- **${group.name}:** ${group.items.join(", ")}`).join("\n");
-    const otherWork = cv.otherWork
-        .map((w) => {
-            const name = w.url ? `[${w.title}](${w.url})` : w.title;
-            const meta = [w.year, w.stack.join(", ")].filter(Boolean).join(" · ");
-            return `### ${name}\n${meta}\n\n${w.description.trim()}`;
-        })
-        .join("\n\n");
+    const otherWork = cv.otherWork.map(otherWorkMarkdown).join("\n\n");
 
     return `## Experience
 
 ${roles}
-${otherWork ? `\n## Other work\n\nHis own products, tools and experiments, outside client work.\n\n${otherWork}\n` : ""}
+${otherWork ? `\n## Other work\n\nWork that isn't a case on the website: his own products and tools, and further client work.\n\n${otherWork}\n` : ""}
 ## Education
 
 ${education}
@@ -108,6 +102,25 @@ ${skills}
 ## Languages
 
 ${cv.languages.join(", ")}`;
+}
+
+/** "Client work for X · 2025 · SvelteKit, Sanity" */
+function otherWorkMeta(w: OtherWork): string {
+    const kind = w.kind === "Client work" && w.client ? `Client work for ${w.client}` : w.kind;
+    return [kind, w.year, w.stack.join(", ")].filter(Boolean).join(" · ");
+}
+
+/** One piece of other work, in full. */
+export function otherWorkMarkdown(w: OtherWork): string {
+    const name = w.url ? `[${w.title}](${w.url})` : w.title;
+    const details = w.details.length ? `\n\nDetails:\n\n${w.details.map((d) => `- ${d}`).join("\n")}` : "";
+    return `### ${name}\n${otherWorkMeta(w)}\n\n${w.description.trim()}${details}`;
+}
+
+/** One line per piece of other work, for lists. */
+export function otherWorkLine(w: OtherWork): string {
+    const name = w.url ? `[${w.title}](${w.url})` : `**${w.title}**`;
+    return `- ${name} — ${otherWorkMeta(w)} (other work, not on the website)`;
 }
 
 /** One line per project, for lists. */

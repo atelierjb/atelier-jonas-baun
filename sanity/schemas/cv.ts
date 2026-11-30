@@ -38,13 +38,28 @@ export const cv = defineType({
             name: "otherWork",
             title: "Other work",
             type: "array",
-            description: "Your own products, tools and experiments that aren't cases on the site.",
+            description: "Work that isn't a case on the site: your own products and tools, and client work without a case.",
             of: [
                 defineArrayMember({
                     type: "object",
                     name: "otherWorkItem",
                     fields: [
                         defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
+                        defineField({
+                            name: "kind",
+                            type: "string",
+                            options: {
+                                list: ["Client work", "Own product", "Tool", "Experiment"],
+                                layout: "radio",
+                                direction: "horizontal",
+                            },
+                        }),
+                        defineField({
+                            name: "client",
+                            type: "string",
+                            description: "Only if the client can be named publicly.",
+                            hidden: ({ parent }) => parent?.kind !== "Client work",
+                        }),
                         defineField({ name: "year", type: "string", description: "e.g. “2026” or “2025 – present”." }),
                         defineField({
                             name: "stack",
@@ -54,8 +69,14 @@ export const cv = defineType({
                         }),
                         defineField({ name: "description", type: "text", rows: 4 }),
                         defineField({ name: "url", title: "URL", type: "url" }),
+                        defineField({
+                            name: "details",
+                            type: "array",
+                            description: "Specific facts, one per line, like a case's “Details for agents”.",
+                            of: [defineArrayMember({ type: "text", rows: 2 })],
+                        }),
                     ],
-                    preview: { select: { title: "title", subtitle: "year" } },
+                    preview: { select: { title: "title", subtitle: "kind" } },
                 }),
             ],
         }),
