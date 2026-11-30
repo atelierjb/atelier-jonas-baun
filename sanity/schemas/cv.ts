@@ -18,6 +18,48 @@ export const cv = defineType({
             description: "The job title under the name, e.g. “Creative Developer”.",
         }),
         defineField({
+            name: "approach",
+            title: "How I work",
+            type: "array",
+            description: "Short sections on how you work and collaborate, e.g. “Design to code”, “Agentic development”.",
+            of: [
+                defineArrayMember({
+                    type: "object",
+                    name: "approachSection",
+                    fields: [
+                        defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
+                        defineField({ name: "body", type: "text", rows: 5 }),
+                    ],
+                    preview: { select: { title: "title", subtitle: "body" } },
+                }),
+            ],
+        }),
+        defineField({
+            name: "otherWork",
+            title: "Other work",
+            type: "array",
+            description: "Your own products, tools and experiments that aren't cases on the site.",
+            of: [
+                defineArrayMember({
+                    type: "object",
+                    name: "otherWorkItem",
+                    fields: [
+                        defineField({ name: "title", type: "string", validation: (rule) => rule.required() }),
+                        defineField({ name: "year", type: "string", description: "e.g. “2026” or “2025 – present”." }),
+                        defineField({
+                            name: "stack",
+                            type: "array",
+                            of: [defineArrayMember({ type: "string" })],
+                            options: { layout: "tags" },
+                        }),
+                        defineField({ name: "description", type: "text", rows: 4 }),
+                        defineField({ name: "url", title: "URL", type: "url" }),
+                    ],
+                    preview: { select: { title: "title", subtitle: "year" } },
+                }),
+            ],
+        }),
+        defineField({
             name: "roles",
             title: "Experience",
             type: "array",

@@ -232,9 +232,11 @@ Everything on the site is edited in the Studio at `/studio`. Published changes a
 
 The description shows on the open card below the title (not on phones), and is read by search engines, screen readers and `/llms.txt`.
 
+**Details for agents** are specific facts about a case (what was built, how, what was technically notable), one per line. They are never shown on the page, and are left out of the page's query on purpose; only `/agents.md` and the MCP server read them.
+
 **Info** is the single document behind the info view: intro, services, contact, experience, stack, links and office address. Its text fields allow paragraphs and links only, so the layout stays intact.
 
-**CV** is not shown on the page: it is what `/agents.md` and the MCP server give agents (experience, education, skills, languages). Keep it in step with the PDF CV.
+**CV** is not shown on the page: it is what `/agents.md` and the MCP server give agents (experience, education, skills, languages, plus **How I work** and **Other work**: your own products and tools that aren't cases). Keep it in step with the PDF CV.
 
 ## Deploying
 

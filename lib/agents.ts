@@ -1,6 +1,6 @@
 import type { PortableTextBlock } from "next-sanity";
 import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
-import type { Cv, Info, Project } from "@/sanity/fetch";
+import type { AgentProject, Cv, Info, Project } from "@/sanity/fetch";
 
 /**
  * Jonas and the work as Markdown, for agents. `/agents.md` is all of it on one
@@ -17,10 +17,10 @@ export const MCP_CONNECT = `claude mcp add --transport http jonasbaun ${MCP_URL}
 
 /** The MCP server's tools, as described to people (agents.md, the /mcp page). */
 export const MCP_TOOLS = [
-    { name: "get_profile", summary: "who he is, services and contact" },
-    { name: "get_cv", summary: "experience, education, skills and languages" },
-    { name: "list_projects", summary: "selected work, optionally filtered by technology or deliverable" },
-    { name: "get_project", summary: "everything about one project" },
+    { name: "get_profile", summary: "who he is, how he works and collaborates, services and contact" },
+    { name: "get_cv", summary: "experience, his own products and tools, education, skills and languages" },
+    { name: "list_projects", summary: "selected client work, optionally filtered by technology or deliverable" },
+    { name: "get_project", summary: "everything about one project, including specific details of what was built and how" },
 ];
 
 /** The info panel's prose (paragraphs and links only) as Markdown. */
@@ -48,6 +48,7 @@ export function profileMarkdown(info: Info, cv: Cv): string {
         .filter((link) => !link.url.startsWith("mailto:"))
         .map((link) => `- [${link.label}](${link.url})`)
         .join("\n");
+    const approach = cv.approach.map((s) => `### ${s.title}\n\n${s.body.trim()}`).join("\n\n");
 
     return `## Profile
 
@@ -57,7 +58,7 @@ ${SITE_DESCRIPTION}
 In his own words, from the website:
 
 ${prose(info.intro).replace(/^/gm, "> ")}
-
+${approach ? `\n## How he works\n\n${approach}\n` : ""}
 ## Services
 
 ${services}
@@ -84,11 +85,18 @@ export function cvMarkdown(cv: Cv): string {
         .map((e) => `- **${e.degree}**, ${e.school}${e.period ? ` (${e.period})` : ""}`)
         .join("\n");
     const skills = cv.skills.map((group) => `- **${group.name}:** ${group.items.join(", ")}`).join("\n");
+    const otherWork = cv.otherWork
+        .map((w) => {
+            const name = w.url ? `[${w.title}](${w.url})` : w.title;
+            const meta = [w.year, w.stack.join(", ")].filter(Boolean).join(" · ");
+            return `### ${name}\n${meta}\n\n${w.description.trim()}`;
+        })
+        .join("\n\n");
 
     return `## Experience
 
 ${roles}
-
+${otherWork ? `\n## Other work\n\nHis own products, tools and experiments, outside client work.\n\n${otherWork}\n` : ""}
 ## Education
 
 ${education}
@@ -112,8 +120,8 @@ export function projectLine(p: Project): string {
     return `- ${name} (${p.year})${facts.length ? ` — ${facts.join(" · ")}` : ""}`;
 }
 
-/** Everything known about one project. */
-export function projectMarkdown(p: Project): string {
+/** Everything known about one project, including the facts written only for agents. */
+export function projectMarkdown(p: AgentProject): string {
     const facts = [
         `- Year: ${p.year}`,
         p.tags.role.length ? `- Deliverables: ${p.tags.role.join(", ")}` : "",
@@ -122,9 +130,10 @@ export function projectMarkdown(p: Project): string {
             ? `- In collaboration with: ${p.collaborator.url ? `[${p.collaborator.name}](${p.collaborator.url})` : p.collaborator.name}`
             : "",
         p.link?.url ? `- Live site: [${p.link.text || p.link.url}](${p.link.url})` : "",
-        ...p.features.map((f) => `- ${f.name}: ${f.url}`),
+        ...p.features.map((f) => `- Featured in: [${f.name}](${f.url})`),
     ].filter(Boolean);
-    return `### ${p.title}\n\n${p.description.trim() ? `${p.description.trim()}\n\n` : ""}${facts.join("\n")}`;
+    const details = p.details.length ? `\n\nDetails:\n\n${p.details.map((d) => `- ${d}`).join("\n")}` : "";
+    return `### ${p.title}\n\n${p.description.trim() ? `${p.description.trim()}\n\n` : ""}${facts.join("\n")}${details}`;
 }
 
 /**
@@ -176,7 +185,7 @@ export function mcpPageHtml(): string {
 }
 
 /** The whole of `/agents.md`. */
-export function agentsMarkdown(info: Info, cv: Cv, projects: Project[]): string {
+export function agentsMarkdown(info: Info, cv: Cv, projects: AgentProject[]): string {
     return `# Jonas Baun — for agents
 
 > A plain, factual description of Jonas Baun and his work, for AI agents and

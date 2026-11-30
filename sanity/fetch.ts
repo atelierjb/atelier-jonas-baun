@@ -74,6 +74,36 @@ export function getProjects(): Promise<Project[]> {
     return client.fetch<Project[]>(PROJECTS_QUERY, {}, { next: { revalidate: REVALIDATE } });
 }
 
+/** A case plus the facts written only for agents ("Details for agents"). */
+export interface AgentProject extends Project {
+    details: string[];
+}
+
+/**
+ * The cases for /agents.md and the MCP server. A query of its own, so the
+ * details never reach the page's payload.
+ */
+const AGENT_PROJECTS_QUERY = defineQuery(`
+    *[_type == "project" && defined(video.guid)] | order(orderRank) {
+        "id": _id,
+        title,
+        year,
+        "description": coalesce(description, ""),
+        "link": coalesce(link, {}),
+        "type": coalesce(layout, "contained"),
+        new,
+        collaborator,
+        "tags": { "role": coalesce(roles, []), "stack": coalesce(stack, []) },
+        "features": coalesce(features[]{ name, url }, []),
+        "video": null,
+        "details": coalesce(details, [])
+    }
+`);
+
+export function getAgentProjects(): Promise<AgentProject[]> {
+    return client.fetch<AgentProject[]>(AGENT_PROJECTS_QUERY, {}, { next: { revalidate: REVALIDATE } });
+}
+
 // ---------------------------------------------------------------------------
 // Info (the single document behind the info panel)
 // ---------------------------------------------------------------------------
@@ -138,11 +168,29 @@ export interface Cv {
     education: { school: string; degree: string; period: string }[];
     skills: { name: string; items: string[] }[];
     languages: string[];
+    /** "How I work": short titled sections. */
+    approach: { title: string; body: string }[];
+    /** Personal products and tools that aren't cases in the marquee. */
+    otherWork: {
+        title: string;
+        year: string;
+        stack: string[];
+        description: string;
+        url: string;
+    }[];
 }
 
 const CV_QUERY = defineQuery(`
     *[_id == "cv"][0] {
         "headline": coalesce(headline, ""),
+        "approach": coalesce(approach[]{ title, "body": coalesce(body, "") }, []),
+        "otherWork": coalesce(otherWork[]{
+            title,
+            "year": coalesce(year, ""),
+            "stack": coalesce(stack, []),
+            "description": coalesce(description, ""),
+            "url": coalesce(url, "")
+        }, []),
         "roles": coalesce(roles[]{
             company,
             title,
@@ -156,7 +204,7 @@ const CV_QUERY = defineQuery(`
     }
 `);
 
-const EMPTY_CV: Cv = { headline: "", roles: [], education: [], skills: [], languages: [] };
+const EMPTY_CV: Cv = { headline: "", roles: [], education: [], skills: [], languages: [], approach: [], otherWork: [] };
 
 /** Never null, like `getInfo()`. */
 export async function getCv(): Promise<Cv> {

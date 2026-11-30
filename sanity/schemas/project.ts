@@ -94,6 +94,14 @@ export const project = defineType({
                 }),
             ],
         }),
+        defineField({
+            name: "details",
+            title: "Details for agents",
+            type: "array",
+            description:
+                "Specific facts about the work: what was built, how, and what was technically notable. One fact per line. Not shown on the site; read by /agents.md and the MCP server.",
+            of: [defineArrayMember({ type: "text", rows: 2 })],
+        }),
         defineField({ name: "new", title: "New", type: "boolean", initialValue: false }),
         orderRankField({ type: "project" }),
     ],

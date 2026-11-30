@@ -1,5 +1,5 @@
 import { agentsMarkdown } from "@/lib/agents";
-import { getCv, getInfo, getProjects } from "@/sanity/fetch";
+import { getAgentProjects, getCv, getInfo } from "@/sanity/fetch";
 
 /**
  * `/agents.md`: Jonas, the CV and the work as one Markdown page for agents,
@@ -9,7 +9,7 @@ import { getCv, getInfo, getProjects } from "@/sanity/fetch";
 export const revalidate = 60;
 
 export async function GET() {
-    const [info, cv, projects] = await Promise.all([getInfo(), getCv(), getProjects()]);
+    const [info, cv, projects] = await Promise.all([getInfo(), getCv(), getAgentProjects()]);
     return new Response(agentsMarkdown(info, cv, projects), {
         headers: {
             "content-type": "text/markdown; charset=utf-8",
