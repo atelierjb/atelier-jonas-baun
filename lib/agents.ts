@@ -57,8 +57,8 @@ ${SITE_DESCRIPTION}
 
 In his own words, from the website:
 
-${prose(info.intro).replace(/^/gm, "> ")}
-${approach ? `\n## How he works\n\n${approach}\n` : ""}
+${[prose(info.intro), prose(info.experience)].filter(Boolean).join("\n\n").replace(/^/gm, "> ")}
+${info.stack ? `\nStack, as listed on the website: ${info.stack}\n` : ""}${approach ? `\n## How he works\n\n${approach}\n` : ""}
 ## Services
 
 ${services}
