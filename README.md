@@ -209,7 +209,7 @@ Everything on the site is edited in the Studio at `/studio`. Published changes a
 3. Scrub to the frame you want on the card and click **Use this frame as cover**. Skip this and Bunny's generated thumbnail is used instead (and the video jumps when it starts).
 4. Fill in the rest and publish.
 
-The description is not shown on the card; it is read by search engines, screen readers and `/llms.txt`.
+The description shows on the open card below the title (not on phones), and is read by search engines, screen readers and `/llms.txt`.
 
 **Info** is the single document behind the info view: intro, services, contact, experience, stack, links and office address. Its text fields allow paragraphs and links only, so the layout stays intact.
 

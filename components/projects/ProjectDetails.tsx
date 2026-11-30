@@ -2,7 +2,7 @@ import { ExternalLinkIcon, Field, Tag, TagList, TextLink } from "../ui";
 import type { Project } from "@/sanity/fetch";
 
 /**
- * The text side of an open card: title, deliverables, collaborator, stack,
+ * The text side of an open card: title, description, deliverables, collaborator, stack,
  * mentions, link. Optional sections render nothing when a case lacks them.
  */
 export default function ProjectDetails({
@@ -25,6 +25,13 @@ export default function ProjectDetails({
                         {project.title}
                     </p>
                 </Field>
+
+                {/* Skip placeholder descriptions like "...". Hidden on phones, where the card is short. */}
+                {project.description.trim().length > 20 && (
+                    <Field label="Description" density="compact" className="hidden sm:flex">
+                        <p className="text-pretty">{project.description}</p>
+                    </Field>
+                )}
 
                 <Field label="Deliverables" density="compact">
                     <TagList>

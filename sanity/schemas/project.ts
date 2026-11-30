@@ -32,7 +32,7 @@ export const project = defineType({
             name: "description",
             type: "text",
             rows: 5,
-            description: "Not shown on the card — read by search engines, screen readers and /llms.txt.",
+            description: "Shown on the open card (not on phones), and read by search engines, screen readers and /llms.txt.",
         }),
         defineField({
             name: "link",
