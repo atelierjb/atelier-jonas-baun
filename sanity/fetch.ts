@@ -121,3 +121,45 @@ export async function getInfo(): Promise<Info> {
     const info = await client.fetch<Info | null>(INFO_QUERY, {}, { next: { revalidate: REVALIDATE } });
     return info ?? EMPTY_INFO;
 }
+
+// ---------------------------------------------------------------------------
+// CV (read by /agents.md and the MCP server, not shown on the page)
+// ---------------------------------------------------------------------------
+
+export interface Cv {
+    headline: string;
+    roles: {
+        company: string;
+        title: string;
+        period: string;
+        location: string;
+        highlights: string[];
+    }[];
+    education: { school: string; degree: string; period: string }[];
+    skills: { name: string; items: string[] }[];
+    languages: string[];
+}
+
+const CV_QUERY = defineQuery(`
+    *[_id == "cv"][0] {
+        "headline": coalesce(headline, ""),
+        "roles": coalesce(roles[]{
+            company,
+            title,
+            period,
+            "location": coalesce(location, ""),
+            "highlights": coalesce(highlights, [])
+        }, []),
+        "education": coalesce(education[]{ school, degree, "period": coalesce(period, "") }, []),
+        "skills": coalesce(skills[]{ name, "items": coalesce(items, []) }, []),
+        "languages": coalesce(languages, [])
+    }
+`);
+
+const EMPTY_CV: Cv = { headline: "", roles: [], education: [], skills: [], languages: [] };
+
+/** Never null, like `getInfo()`. */
+export async function getCv(): Promise<Cv> {
+    const cv = await client.fetch<Cv | null>(CV_QUERY, {}, { next: { revalidate: REVALIDATE } });
+    return cv ?? EMPTY_CV;
+}

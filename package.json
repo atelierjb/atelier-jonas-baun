@@ -10,18 +10,21 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
     "@sanity/icons": "^5.2.3",
     "@sanity/image-url": "^2.1.1",
     "@sanity/orderable-document-list": "^2.0.28",
     "@sanity/ui": "^4.4.10",
     "@sanity/vision": "^6.20.0",
     "gsap": "^3.14.1",
+    "mcp-handler": "^2.4.0",
     "next": "16.4.6",
     "next-sanity": "^13.3.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanity": "^6.20.0",
-    "styled-components": "^6.6.0"
+    "styled-components": "^6.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

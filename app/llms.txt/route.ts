@@ -1,3 +1,4 @@
+import { AGENTS_URL, MCP_URL } from "@/lib/agents";
 import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getInfo, getProjects } from "@/sanity/fetch";
 
@@ -51,6 +52,11 @@ ${work}
 ## Stack
 
 ${info.stack}
+
+## For agents
+
+- [agents.md](${AGENTS_URL}): the CV and every project as one Markdown page
+- [MCP server](${MCP_URL}): the same, as read-only tools (Streamable HTTP, no auth)
 
 ## Contact
 

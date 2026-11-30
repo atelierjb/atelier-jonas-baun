@@ -14,12 +14,13 @@ Where the content comes from, and how it reaches a visitor:
 flowchart LR
     editor([Editor]) -->|"writes text, orders cases,<br/>picks cover frames"| studio["Sanity Studio<br/>/studio"]
     editor -->|uploads screen recordings| bunny[("Bunny Stream<br/>MP4 videos")]
-    studio --> sanity[("Sanity<br/>cases + info")]
+    studio --> sanity[("Sanity<br/>cases + info + CV")]
 
-    sanity --> fetch["sanity/fetch.ts<br/>getProjects() · getInfo()"]
+    sanity --> fetch["sanity/fetch.ts<br/>getProjects() · getInfo() · getCv()"]
     fetch --> layout["app/(site)/layout.tsx<br/>info view, header, JSON-LD"]
     fetch --> page["app/(site)/page.tsx<br/>the marquee"]
     fetch --> files["llms.txt · robots · sitemap"]
+    fetch --> agents["agents.md · /mcp<br/>for AI agents"]
 
     layout --> html["HTML, rendered on the server<br/>refreshed every 60s"]
     page --> html
@@ -117,6 +118,8 @@ app/
     globals.css       design tokens (colours, type, radius) and the few CSS utilities
   studio/             the Sanity Studio route, with its own bare layout
   llms.txt/  robots.ts  sitemap.ts       generated text files for crawlers
+  agents.md/          the profile, CV and work as one Markdown page for agents
+  mcp/                the same as a read-only MCP server
 
 components/
   projects/            everything about the cases
@@ -139,14 +142,15 @@ components/
   ui.tsx               small building blocks shared by all: Field, Tag, TagList, TextLink, RichText, icons
 
 lib/
+  agents.ts           the Markdown that agents.md and the MCP tools return
   bunny.ts            every video and cover URL (Bunny Stream + Sanity images)
   reducedMotion.ts    the "reduce motion" setting, readable from GSAP and React
   site.ts             site name, URL, description
 
 sanity/
-  fetch.ts            the client, the queries, the data types, getProjects() and getInfo()
-  schemas/            what editors can write: project, info, bunnyVideo
-  structure.ts        the Studio's sidebar ("Cases", "Info")
+  fetch.ts            the client, the queries, the data types, getProjects(), getInfo() and getCv()
+  schemas/            what editors can write: project, info, cv, bunnyVideo
+  structure.ts        the Studio's sidebar ("Cases", "Info", "CV")
   BunnyVideoInput.tsx the Studio's video field, with the cover-frame picker
   env.ts              project id, dataset, API version
 
@@ -188,7 +192,24 @@ Opening it shrinks the entire site into a miniature beside the info text, with o
 
 ### The Studio (`app/studio/`, `sanity/`)
 
-The Sanity Studio runs inside the site at `/studio`, with its own root layout (the site's layout would scale it and stop it scrolling), so moving between `/` and `/studio` is a full page load. `info` is a singleton: it can't be created, deleted or duplicated.
+The Sanity Studio runs inside the site at `/studio`, with its own root layout (the site's layout would scale it and stop it scrolling), so moving between `/` and `/studio` is a full page load. `info` and `cv` are singletons: they can't be created, deleted or duplicated.
+
+### For agents (`/agents.md`, `/mcp`)
+
+Two ways for an AI agent to learn about Jonas and the work, both built from Sanity by `lib/agents.ts`, so they never go stale:
+
+- **`/agents.md`**: the profile, CV and every case as one Markdown page, refreshed every minute like `/llms.txt` (which links to both).
+- **`/mcp`**: a read-only [MCP](https://modelcontextprotocol.io) server with four tools (`get_profile`, `get_cv`, `list_projects`, `get_project`), served by `mcp-handler` as stateless Streamable HTTP. Connect with `claude mcp add --transport http jonasbaun https://www.jonasbaun.com/mcp`.
+
+Both are written as plain facts in the third person, with nothing telling an agent what to conclude.
+
+**Keeping `/mcp` cheap.** Anyone can call it, so each call is kept small and short (`app/mcp/route.ts`): POST only, bodies over 16 KB refused (413), inputs capped at 100 characters, no long-lived subscription streams, and `maxDuration = 10`. It calls no AI model and reads Sanity through the site's one-minute cache, so a flood of calls doesn't multiply Sanity requests. On top of that, a Vercel Firewall rule rate-limits it (blocked requests are not billed):
+
+| Setting | Value |
+|---|---|
+| Name | `Rate limit MCP` |
+| If | Request Path *equals* `/mcp` |
+| Then | Rate Limit, fixed window, 60 requests per 60 seconds, keyed by IP, action 429 |
 
 ### Styling
 
@@ -212,6 +233,8 @@ Everything on the site is edited in the Studio at `/studio`. Published changes a
 The description shows on the open card below the title (not on phones), and is read by search engines, screen readers and `/llms.txt`.
 
 **Info** is the single document behind the info view: intro, services, contact, experience, stack, links and office address. Its text fields allow paragraphs and links only, so the layout stays intact.
+
+**CV** is not shown on the page: it is what `/agents.md` and the MCP server give agents (experience, education, skills, languages). Keep it in step with the PDF CV.
 
 ## Deploying
 
@@ -237,4 +260,5 @@ Each of these was learned the hard way; the comment at the code explains why.
 - **Anything that reads `window`, `document` or layout goes in an effect or event handler**, never in render or at the top of a file: the marquee is rendered on the server.
 - **Playback state never goes through React state.** Cards cross the observer bands constantly; state updates re-rendered every card.
 - **A new domain needs a Sanity CORS entry** before the Studio can log in on it (see *Deploying*).
+- **`/mcp` is public and has no authentication.** Only give its tools content that is already public on the site or in the (public) Sanity dataset, and keep them read-only.
 - **Sanity package quirks:** import icons from their subpaths (`@sanity/icons/Play`, not the package root, which breaks the build); `@sanity/ui`'s `Stack` takes `gap`, not `space`. Don't add `<SanityLive>` or `<VisualEditing>` without reading next-sanity's Next 16 notes.

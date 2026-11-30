@@ -12,7 +12,7 @@ import { apiVersion, dataset, projectId } from "./sanity/env";
 import { schemaTypes } from "./sanity/schemas";
 import { structure } from "./sanity/structure";
 
-const SINGLETONS = new Set(["info"]);
+const SINGLETONS = new Set(["info", "cv"]);
 
 export default defineConfig({
     basePath: "/studio",
