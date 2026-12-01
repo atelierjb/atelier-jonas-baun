@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# licensed fonts: fetched by scripts/fetch-fonts.mjs, never committed
+/public/fonts/
+
+# local Claude Code settings
+.claude/settings.local.json

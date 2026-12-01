@@ -89,13 +89,16 @@ npm run dev
 - Site: http://localhost:3000
 - Studio: http://localhost:3000/studio (log in with a Sanity account that is a member of project `pvrqvvv0`)
 
-No `.env` is needed: the Sanity project and the Bunny pull zone fall back to the live values. To point elsewhere, set any of:
+**Fonts:** FT Kunst Grotesk is licensed, so it isn't in the repository. `npm run dev` and `npm run build` first run `scripts/fetch-fonts.mjs`, which downloads it to `public/fonts/` (gitignored) from `FONTS_BASE_URL`, a private address set on Vercel. Without that variable, put `FTKunstGrotesk-Bold.woff2` in `public/fonts/` yourself; the scripts stop with a message if it's missing.
+
+Nothing else needs a `.env`: the Sanity project and the Bunny pull zone fall back to the live values. To point elsewhere, set any of:
 
 | Variable | Default |
 |---|---|
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | `pvrqvvv0` |
 | `NEXT_PUBLIC_SANITY_DATASET` | `production` |
 | `NEXT_PUBLIC_BUNNY_PULL_ZONE` | `vz-4a5cdc65-e19.b-cdn.net` |
+| `FONTS_BASE_URL` | none (private; see *Fonts* above) |
 
 ## Scripts
 
@@ -153,6 +156,10 @@ sanity/
   structure.ts        the Studio's sidebar ("Cases", "Info", "CV")
   BunnyVideoInput.tsx the Studio's video field, with the cover-frame picker
   env.ts              project id, dataset, API version
+
+public/fonts/         the licensed font, fetched before dev/build (gitignored)
+scripts/
+  fetch-fonts.mjs     downloads missing licensed fonts from FONTS_BASE_URL
 
 sanity.config.ts      Studio config
 ```
@@ -240,7 +247,7 @@ The description shows on the open card below the title (not on phones), and is r
 
 ## Deploying
 
-A standard Next.js build (`npm run build`), deployed on Vercel from `main`. No environment variables are required.
+A standard Next.js build (`npm run build`), deployed on Vercel from `main`. The only environment variable it needs is `FONTS_BASE_URL` (see *Getting started*), which is set for every environment on the Vercel project.
 
 The embedded Studio logs in from whatever domain serves it, so each domain needs a CORS entry in Sanity. `http://localhost:3000` and `https://www.jonasbaun.com` are set; add others (e.g. a Vercel preview URL) with:
 
@@ -261,6 +268,11 @@ Each of these was learned the hard way; the comment at the code explains why.
 - **Adding a content field means three edits:** the schema (`sanity/schemas/`), the query and the type (`sanity/fetch.ts`). Nothing checks them against each other.
 - **Anything that reads `window`, `document` or layout goes in an effect or event handler**, never in render or at the top of a file: the marquee is rendered on the server.
 - **Playback state never goes through React state.** Cards cross the observer bands constantly; state updates re-rendered every card.
+- **The font file is referenced in three places:** `next/font` in `app/(site)/layout.tsx`, the `@font-face` in the `/mcp` page (`lib/agents.ts`), and the list in `scripts/fetch-fonts.mjs`. Move or rename it in all three, and never commit it: its licence doesn't allow redistributing the file.
 - **A new domain needs a Sanity CORS entry** before the Studio can log in on it (see *Deploying*).
 - **`/mcp` is public and has no authentication.** Only give its tools content that is already public on the site or in the (public) Sanity dataset, and keep them read-only.
 - **Sanity package quirks:** import icons from their subpaths (`@sanity/icons/Play`, not the package root, which breaks the build); `@sanity/ui`'s `Stack` takes `gap`, not `space`. Don't add `<SanityLive>` or `<VisualEditing>` without reading next-sanity's Next 16 notes.
+
+## Licence
+
+This repository is public so the code can be read and learned from, but it isn't licensed for reuse: all rights reserved. The content (texts, images, videos and case studies) belongs to Atelier Jonas Baun and its clients, and the font to its foundry.
