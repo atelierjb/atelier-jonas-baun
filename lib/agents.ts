@@ -1,5 +1,5 @@
 import type { PortableTextBlock } from "next-sanity";
-import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import { CONTACT_EMAIL, PLAUSIBLE_INIT, PLAUSIBLE_SRC, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import type { AgentProject, Cv, Info, OtherWork, Project } from "@/sanity/fetch";
 
 /**
@@ -177,6 +177,8 @@ export function mcpPageHtml(): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP server — Atelier Jonas Baun</title>
 <meta name="robots" content="noindex">
+<script async src="${PLAUSIBLE_SRC}"></script>
+<script>${PLAUSIBLE_INIT}</script>
 <style>
   :root { --page: #fff; --surface: #f5f5f5; --fg: #171717; --muted: #737373; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) { :root { --page: #0a0a0a; --surface: #171717; --fg: #e5e5e5; --muted: #a3a3a3; } }

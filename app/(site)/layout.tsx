@@ -9,7 +9,7 @@ import { InfoProvider } from "@/components/info/InfoContext";
 import Script from "next/script";
 import { bunnyZone } from "@/lib/bunny";
 import StructuredData from "@/components/site/StructuredData";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { PLAUSIBLE_INIT, PLAUSIBLE_SRC, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { getInfo } from "@/sanity/fetch";
 
 const ftKunst = localFont({
@@ -74,12 +74,9 @@ export default async function RootLayout({
           <InfoToggle />
         </InfoProvider>
         <StructuredData info={info} />
-        <Script async src="https://plausible.io/js/pa-KtlLGX0AQ8a8IJ5L-KADa.js" />
+        <Script async src={PLAUSIBLE_SRC} />
         {/* Inline next/script needs an id. */}
-        <Script id="plausible-init">
-          {`window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
-          plausible.init()`}
-        </Script>
+        <Script id="plausible-init">{PLAUSIBLE_INIT}</Script>
       </body>
     </html>
   );
