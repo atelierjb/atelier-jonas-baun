@@ -13,7 +13,8 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { getInfo } from "@/sanity/fetch";
 
 const ftKunst = localFont({
-  src: "./fonts/FTKunstGrotesk-Bold.woff2",
+  // In public/ so the standalone /mcp page (lib/agents.ts) can load it by URL too.
+  src: "../../public/fonts/FTKunstGrotesk-Bold.woff2",
   variable: "--font-ftkunst",
   display: "swap",
   weight: "700",

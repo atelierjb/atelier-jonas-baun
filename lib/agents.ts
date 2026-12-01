@@ -23,6 +23,17 @@ export const MCP_TOOLS = [
     { name: "get_project", summary: "everything about one project, including specific details of what was built and how" },
 ];
 
+/**
+ * Questions to try once connected (the /mcp page). Each one is answerable from
+ * the tools above, so a recruiter's first question doesn't hit a dead end.
+ */
+export const MCP_EXAMPLES = [
+    "Which of Jonas’s projects use GSAP, and what did he build with it?",
+    "How does the navigation on the Biennale site work?",
+    "What has he built with the Claude API?",
+    "Here’s our job posting. Where does Jonas match it, and where doesn’t he?",
+];
+
 /** The info panel's prose (paragraphs and links only) as Markdown. */
 function prose(blocks: PortableTextBlock[]): string {
     return blocks
@@ -152,10 +163,12 @@ export function projectMarkdown(p: AgentProject): string {
 /**
  * What a person sees opening `/mcp` in a browser (the URL is in the PDF
  * letter): what the address is and how to connect, instead of a bare 405.
- * Self-contained, in the site's colour tokens (globals.css) and system font.
+ * Self-contained, in the site's colour tokens (globals.css) and typeface
+ * (FT Kunst Grotesk from public/fonts), with the system mono for code.
  */
 export function mcpPageHtml(): string {
     const tools = MCP_TOOLS.map((t) => `<li><code>${t.name}</code> — ${t.summary}</li>`).join("");
+    const examples = MCP_EXAMPLES.map((q) => `<li>“${q}”</li>`).join("");
     const config = JSON.stringify({ mcpServers: { jonasbaun: { url: MCP_URL } } }, null, 2);
     return `<!doctype html>
 <html lang="en">
@@ -167,15 +180,18 @@ export function mcpPageHtml(): string {
 <style>
   :root { --page: #fff; --surface: #f5f5f5; --fg: #171717; --muted: #737373; color-scheme: light dark; }
   @media (prefers-color-scheme: dark) { :root { --page: #0a0a0a; --surface: #171717; --fg: #e5e5e5; --muted: #a3a3a3; } }
-  body { margin: 0; background: var(--page); color: var(--fg); font: 14px/1.3 system-ui, sans-serif; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+  @font-face { font-family: "FT Kunst Grotesk"; src: url("/fonts/FTKunstGrotesk-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  body { margin: 0; background: var(--page); color: var(--fg); font: 700 14px/1.3 "FT Kunst Grotesk", system-ui, sans-serif; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
   main { max-width: 34rem; padding: 3rem 1.25rem; margin: 0 auto; }
-  h1 { font-size: 1.125rem; line-height: 1.2; font-weight: 500; margin: 0 0 1rem; }
-  h2 { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; color: var(--muted); margin: 2rem 0 0.5rem; }
+  h1 { font-size: 1.125rem; line-height: 1.2; font-weight: inherit; margin: 0 0 1rem; }
+  h2 { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: inherit; color: var(--muted); margin: 2rem 0 0.5rem; }
   p, ul { margin: 0 0 0.75rem; } ul { padding-left: 1.1rem; }
   a { color: inherit; } a:hover { color: var(--muted); }
-  code, pre { font: 12px/1.4 ui-monospace, monospace; }
+  code, pre { font: 400 12px/1.4 ui-monospace, monospace; letter-spacing: 0; }
   pre { background: var(--surface); border-radius: 8px; padding: 0.75rem; overflow-x: auto; margin: 0 0 0.75rem; }
   .label { color: var(--muted); margin-bottom: 0.5rem; }
+  .examples { list-style: none; padding: 0; }
+  .examples li { background: var(--surface); border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.375rem; }
 </style>
 </head>
 <body>
@@ -188,6 +204,9 @@ export function mcpPageHtml(): string {
 <pre>${MCP_CONNECT}</pre>
 <p>With other clients, as a remote (Streamable HTTP) server:</p>
 <pre>${config}</pre>
+<h2>Try asking</h2>
+<p>Start a new session and ask in plain language. The agent picks the tools and answers from Jonas’s own data.</p>
+<ul class="examples">${examples}</ul>
 <h2>Tools</h2>
 <ul>${tools}</ul>
 <h2>Rather read it yourself?</h2>
