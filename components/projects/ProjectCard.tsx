@@ -27,6 +27,7 @@ function ProjectCard({
     project,
     index,
     isOpen,
+    captureOpenCardRef,
     onToggle,
 }: {
     project: Project;
@@ -34,6 +35,8 @@ function ProjectCard({
     /** Takes the index, so the marquee can pass one stable function to every card. */
     onToggle: (index: number) => void;
     isOpen: boolean;
+    /** The open card puts its capture function here; the marquee calls it before closing it. */
+    captureOpenCardRef: React.RefObject<(() => void) | null>;
 }) {
     const { containerRef, videoRef, posterRef, media } = useProjectMedia(project, index === 0);
 
@@ -60,11 +63,24 @@ function ProjectCard({
     };
 
     // Flip needs the "before" layout, so capture it here, before React re-renders.
-    const handleToggle = () => {
+    const capture = () => {
         if (!visualRef.current) return;
         lastStateRef.current = Flip.getState(visualRef.current, { props: FLIP_PROPS });
+    };
+
+    const handleToggle = () => {
+        capture();
         onToggle(index);
     };
+
+    // A wheel, a drag or another card can also close this one.
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+        captureOpenCardRef.current = capture;
+        return () => {
+            captureOpenCardRef.current = null;
+        };
+    }, [isOpen, captureOpenCardRef]);
 
     useLayoutEffect(() => {
         const visual = visualRef.current;
