@@ -20,6 +20,7 @@
   --color-chip-foreground: var(--color-neutral-800);
   --color-hover: var(--color-neutral-500); /* links on hover */
   --color-on-media: #ffffff; /* the + over a playing video, in both modes */
+  --color-accent: #0000ff; /* text selection and the scroll bar, in both modes */
 
   /* The card shadow (Tailwind's shadow-sm / shadow-md shapes, our tint). */
   --shadow-card: 0 1px 3px 0 var(--shadow-tint), 0 1px 2px -1px var(--shadow-tint);
@@ -107,12 +108,12 @@
   }
 
   ::selection {
-    background-color: #0000ff;
+    background-color: var(--color-accent);
     color: #ffffff;
   }
 
   ::-moz-selection {
-    background-color: #0000ff;
+    background-color: var(--color-accent);
     color: #ffffff;
   }
 }

@@ -140,13 +140,14 @@ components/
     InfoToggle.tsx       the + button that opens it
     ServicesAccordion.tsx  the services list inside the info text
   site/                rendered once by the layout
-    Header.tsx           the wordmark and its text-scramble intro
+    Header.tsx           the wordmark, its text-scramble intro and the scroll bar
     StructuredData.tsx   schema.org JSON-LD for search engines
   ui.tsx               small building blocks shared by all: Field, Tag, TagList, TextLink, RichText, icons
 
 lib/
   agents.ts           the Markdown that agents.md and the MCP tools return
   bunny.ts            every video and cover URL (Bunny Stream + Sanity images)
+  marqueeProgress.ts  how far the marquee is through its loop, for the header's scroll bar
   reducedMotion.ts    the "reduce motion" setting, readable from GSAP and React
   site.ts             site name, URL, description
 
@@ -176,6 +177,8 @@ sanity.config.ts      Studio config
 ### The marquee (`components/projects/`)
 
 One infinite GSAP tween drives a `progress` value from 0 to 1, and each card is positioned from it. Every input moves that same tween: auto-play (after 30 seconds without interaction), dragging (GSAP `Draggable` with momentum, created once the browser is idle after load), the mouse wheel, and the snap that centres a card on phones. Each converts a distance in pixels into a distance on the timeline (`timeDelta`).
+
+The same `progress` drives the thin vertical blue bar over the wordmark (`Header.tsx`, through `lib/marqueeProgress.ts`): a playhead that crosses the wordmark once per loop, fading out at one end and in at the other. It shows only while a visitor moves the marquee; during auto-play it stays hidden but keeps its position up to date.
 
 Each card wraps around on its own once it is fully off screen, so the video you are watching is never swapped for a copy. With fewer than 10 cases, the list repeats so the loop is always wider than the screen.
 

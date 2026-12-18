@@ -2,7 +2,7 @@
 
 > One object, seen at three sizes: a card, a thumbnail, a whole site made miniature.
 
-The canvas is monochrome and almost empty. There is no accent colour: hierarchy comes from greys and size, so the only colour on the page is the project videos (and the blue text selection). One typeface, FT Kunst Grotesk Bold, at four sizes; the workhorse is 14px. The 9px uppercase labels that title every block are the system's signature. Surfaces are flat apart from one subtle shadow on project visuals. Spacing is a 20px gutter (`p-5`) at every level, which is what lets the miniature read as a true scale model of the site.
+The canvas is monochrome and almost empty. Hierarchy comes from greys and size, so the colour on the page is the project videos. The one accent, pure RGB blue, appears only in passing: on selected text, and on the scroll bar over the wordmark while a visitor scrolls the marquee. One typeface, FT Kunst Grotesk Bold, at four sizes; the workhorse is 14px. The 9px uppercase labels that title every block are the system's signature. Surfaces are flat apart from one subtle shadow on project visuals. Spacing is a 20px gutter (`p-5`) at every level, which is what lets the miniature read as a true scale model of the site.
 
 Light and dark mode follow the operating system (`prefers-color-scheme`); there is no toggle.
 
@@ -23,6 +23,7 @@ Each colour is a Tailwind class. The values come from Tailwind's `neutral` grey 
 | `text-chip-foreground` | neutral-800 | neutral-200 | Tag text |
 | `text-hover` | neutral-500 | neutral-400 | Links on hover |
 | `text-on-media` | `#ffffff` | `#ffffff` | The + over a playing video (white in both modes, or it would vanish on dark footage) |
+| `bg-accent` | `#0000ff` | `#0000ff` | The text selection and the header's scroll bar, nothing else |
 
 `surface` is darker than `page` in light mode and lighter in dark mode: it marks a different *object*, not a higher layer.
 
@@ -106,7 +107,7 @@ Two things to know before animating a transform:
 
 **Don't**
 - Write `neutral-*`, `zinc-*` or a hex outside `globals.css`.
-- Add a colour (the videos are the colour), a second font, or a second weight.
+- Add a colour (the videos are the colour), use `accent` for anything permanently visible, or add a second font or weight.
 - Add elevation beyond the one card shadow.
 - Use `@apply`. A repeated class string should become a component.
 

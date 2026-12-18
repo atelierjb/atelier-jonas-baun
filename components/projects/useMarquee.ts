@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { Draggable, InertiaPlugin } from "gsap/all";
 import { useInfo } from "../info/InfoContext";
+import { reportMarqueeProgress } from "@/lib/marqueeProgress";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
 if (typeof window !== "undefined") {
@@ -276,6 +277,8 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
                 for (let i = 0; i < lefts.length; i++) {
                     setX[i](wrapX(lefts[i] + offset) - lefts[i]);
                 }
+                // Only auto-play runs the tween; every other input scrubs it paused.
+                reportMarqueeProgress(proxy.progress, !tl.paused());
             };
 
             const tl = gsap.to(proxy, {
