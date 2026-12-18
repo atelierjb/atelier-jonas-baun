@@ -140,7 +140,7 @@ components/
     InfoToggle.tsx       the + button that opens it
     ServicesAccordion.tsx  the services list inside the info text
   site/                rendered once by the layout
-    Header.tsx           the wordmark, its text-scramble intro and the scroll bar
+    Header.tsx           the wordmark, its text scramble (on load and on hover) and the scroll bar
     StructuredData.tsx   schema.org JSON-LD for search engines
   ui.tsx               small building blocks shared by all: Field, Tag, TagList, TextLink, RichText, icons
 
@@ -171,7 +171,7 @@ sanity.config.ts      Studio config
 
 1. `app/(site)/layout.tsx` fetches the **info** document and `app/(site)/page.tsx` fetches the **cases**, both through `sanity/fetch.ts`. Fetches are cached and refreshed every 60 seconds, so a published edit is live within a minute (no webhook, no redeploy).
 2. Everything is rendered on the server, including the marquee's cards and (source-less) videos, so the first screen arrives in the HTML. Only the first card's cover image is in the HTML; the rest load as their cards approach (see *Videos*).
-3. The + fades in from CSS (`reveal-on-load` in `globals.css`), so it doesn't wait for JavaScript; so does the marquee from `md`. On a phone the marquee and the header's wordmark are visible from the first paint (the first cover and the wordmark are the largest paints there, and any fade delays them); from `md` the wordmark is revealed with a text scramble once JavaScript has loaded.
+3. The + fades in from CSS (`reveal-on-load` in `globals.css`), so it doesn't wait for JavaScript; so does the marquee from `md`. On a phone the marquee and the header's wordmark are visible from the first paint (the first cover and the wordmark are the largest paints there, and any fade delays them); from `md` the wordmark is revealed with a text scramble once JavaScript has loaded. After that, the letters nearest the mouse scramble as it moves over the wordmark.
 4. After hydration, GSAP takes over the marquee, and each card loads its video as it approaches the screen.
 
 ### The marquee (`components/projects/`)

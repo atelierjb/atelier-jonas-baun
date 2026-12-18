@@ -4,11 +4,85 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useInfo } from "../info/InfoContext";
 import { onMarqueeProgress } from "@/lib/marqueeProgress";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 
+const WORDMARK = "© Atelier Jonas Baun.";
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
-function randomChar() {
-    return CHARS[Math.floor(Math.random() * CHARS.length)];
+// The hover scramble. The cursor gives each letter an energy from 0 to 1, by how
+// close it passes; the energy then fades, and the letter settles with it.
+const HOVER = {
+    reach: 18, // px from the cursor; the energy tapers off around it
+    rise: 60, // ms, roughly, for a letter to pick up energy
+    fade: 240, // ms, roughly, for it to lose it again
+    fastest: 45, // ms between glyph changes at full energy…
+    slowest: 130, // …and just before settling
+    settleBelow: 0.25, // the energy at which the real letter returns
+    dim: 0.4, // how much a letter fades at full energy
+};
+
+function randomChar(chars = CHARS) {
+    return chars[Math.floor(Math.random() * chars.length)];
+}
+
+/** One letter of the wordmark while the hover scramble runs. */
+interface Slot {
+    el: HTMLSpanElement;
+    letter: string;
+    glyphs: string; // what it may scramble to
+    center: number; // in px from the wordmark's left
+    target: number; // the energy the cursor gave it, fading
+    energy: number; // follows the target smoothly
+    nextChange: number; // when its glyph changes next
+}
+
+/**
+ * Swap the wordmark's text for one fixed-width box per letter, so its glyphs can
+ * change without moving the others. Widths are measured in the real text, which
+ * keeps the kerning.
+ */
+function splitIntoSlots(button: HTMLElement): Slot[] {
+    button.textContent = WORDMARK;
+    const text = button.firstChild!;
+    const left = button.getBoundingClientRect().left;
+
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.font = getComputedStyle(button).font;
+    const glyphWidths = CHARS.split("").map((c) => ctx.measureText(c).width);
+
+    const range = document.createRange();
+    const slots = WORDMARK.split("").map((letter, i) => {
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        const { width, left: letterLeft } = range.getBoundingClientRect();
+
+        const el = document.createElement("span");
+        // pointer-events-none: a press always lands on the button, so removing
+        // the boxes halfway through one can't lose the click.
+        el.className = "inline-flex justify-center pointer-events-none";
+        el.style.width = `${width}px`;
+        // A flex box drops a plain space.
+        el.textContent = letter === " " ? "\u00a0" : letter;
+
+        // Only glyphs of about the same width: an "@" in place of an "i" would
+        // overlap its neighbours.
+        const glyphs = CHARS.split("")
+            .filter((_, g) => glyphWidths[g] > width * 0.6 && glyphWidths[g] < width * 1.2)
+            .join("");
+
+        return {
+            el,
+            letter,
+            glyphs: glyphs || letter,
+            center: letterLeft - left + width / 2,
+            target: 0,
+            energy: 0,
+            nextChange: 0,
+        };
+    });
+
+    button.replaceChildren(...slots.map((slot) => slot.el));
+    return slots;
 }
 
 /**
@@ -18,6 +92,8 @@ function randomChar() {
  * a text scramble. Inside the scaled shell, so it shrinks with the site into
  * the miniature. (The + toggle lives outside it — see InfoToggle.)
  *
+ * With a mouse, the letters nearest the cursor scramble as it moves over them.
+ *
  * Over the wordmark, a thin vertical blue bar moves like a playhead: it shows
  * how far through its loop the marquee is, only while a visitor scrolls or drags
  * it (not during auto-play, or when it moves to a card being opened).
@@ -25,6 +101,8 @@ function randomChar() {
 export default function Header() {
     const containerRef = useRef<HTMLDivElement>(null);
     const barRef = useRef<HTMLSpanElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const introDoneRef = useRef(false); // the hover scramble waits for the load one
     const { open, toggle } = useInfo();
 
     useEffect(() => {
@@ -44,6 +122,7 @@ export default function Header() {
         let currentRafId = 0;
 
         const restore = () => {
+            introDoneRef.current = false;
             elements.forEach((el, i) => {
                 el.textContent = originals[i];
                 el.style.opacity = "0";
@@ -61,6 +140,7 @@ export default function Header() {
                 el.textContent = originals[i];
                 el.style.opacity = "1";
             });
+            introDoneRef.current = true;
             return restore;
         }
 
@@ -68,7 +148,10 @@ export default function Header() {
         function updateText(index: number) {
             if (cancelled) return;
 
-            if (index >= elements.length) return;
+            if (index >= elements.length) {
+                introDoneRef.current = true;
+                return;
+            }
 
             const target = elements[index];
             const original = originals[index];
@@ -105,6 +188,70 @@ export default function Header() {
             cancelled = true;
             cancelAnimationFrame(currentRafId);
             restore();
+        };
+    }, []);
+
+    // The hover scramble: the letters around the cursor.
+    useEffect(() => {
+        const button = buttonRef.current;
+        if (!button) return;
+
+        let slots: Slot[] = []; // empty while nothing scrambles
+
+        const stop = () => {
+            gsap.ticker.remove(tick);
+            if (slots.length) button.textContent = WORDMARK;
+            slots = [];
+        };
+
+        function tick(_time: number, deltaTime: number) {
+            const now = performance.now();
+            const dt = Math.min(deltaTime, 50); // no jump after a dropped frame
+
+            for (const slot of slots) {
+                slot.target *= Math.exp(-dt / HOVER.fade);
+                slot.energy += (slot.target - slot.energy) * (1 - Math.exp(-dt / HOVER.rise));
+                if (slot.letter === " ") continue;
+
+                // The real letter returns while still dim, then eases to full
+                // strength: that is what softens the landing.
+                slot.el.style.opacity = String(1 - HOVER.dim * slot.energy);
+                if (slot.energy < HOVER.settleBelow) {
+                    slot.el.textContent = slot.letter;
+                } else if (now >= slot.nextChange) {
+                    slot.el.textContent = randomChar(slot.glyphs);
+                    // Slower as it settles, and never in step with its neighbours.
+                    const interval = gsap.utils.interpolate(HOVER.slowest, HOVER.fastest, slot.energy);
+                    slot.nextChange = now + interval * gsap.utils.random(0.75, 1.25);
+                }
+            }
+            if (slots.every((slot) => slot.energy < 0.01 && slot.target < 0.01)) stop();
+        }
+
+        const onMove = (e: PointerEvent) => {
+            if (!introDoneRef.current || e.pointerType === "touch" || prefersReducedMotion()) return;
+
+            // Scaled by the info view: the measurements would be wrong.
+            const rect = button.getBoundingClientRect();
+            if (Math.abs(rect.width - button.offsetWidth) > 1) return;
+
+            if (slots.length === 0) {
+                slots = splitIntoSlots(button);
+                gsap.ticker.add(tick);
+            }
+
+            // Only movement adds energy, so a resting cursor lets it settle.
+            const x = e.clientX - rect.left;
+            for (const slot of slots) {
+                const closeness = Math.exp(-(((x - slot.center) / HOVER.reach) ** 2));
+                slot.target = Math.max(slot.target, closeness);
+            }
+        };
+
+        button.addEventListener("pointermove", onMove);
+        return () => {
+            button.removeEventListener("pointermove", onMove);
+            stop();
         };
     }, []);
 
@@ -184,14 +331,17 @@ export default function Header() {
                 {/* The wordmark also opens the info view. */}
                 <h1 className="horizontal overflow-hidden whitespace-nowrap">
                     <button
+                        ref={buttonRef}
                         type="button"
                         data-scramble
+                        // Screen readers never get the scrambled letters.
+                        aria-label={WORDMARK}
                         onClick={toggle}
                         aria-controls="info-panel"
                         aria-expanded={open}
                         className="md:opacity-0 cursor-pointer appearance-none bg-transparent border-none p-0 text-inherit outline-none focus-visible:ring-1 focus-visible:ring-current"
                     >
-                        © Atelier Jonas Baun.
+                        {WORDMARK}
                     </button>
                 </h1>
             </div>

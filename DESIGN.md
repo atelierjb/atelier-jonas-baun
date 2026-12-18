@@ -93,6 +93,8 @@ Eases are GSAP names, used consistently:
 
 Durations cluster at 0.15 / 0.25 / 0.4 / 0.6 seconds. The two CSS eases match GSAP curves exactly: `--ease-out-expo` is `expo.out` (button presses) and `--ease-out-quad` is `power2.out` (the load fade).
 
+Hovering the wordmark scrambles the letters around the cursor. The effect tapers off with distance, and letters dim slightly, slow down and ease back as they settle (the `HOVER` values in `Header.tsx`). Each letter keeps its own width, so nothing around it moves; spaces never scramble.
+
 Two things to know before animating a transform:
 - GSAP writes `scale/rotate/translate: none` inline on anything it animates, so a Tailwind `scale-*` class on the same element never wins. Put the class on a wrapper.
 - A transformed element becomes the positioning box for its `fixed` children. That's why the + button lives outside the scaled site (`InfoShell`).
