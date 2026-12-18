@@ -111,8 +111,8 @@ function InfoPanel({ info }: { info: Info }) {
             // Columns 3–4 of InfoShell's grid on md; below the miniature on phones.
             className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-foreground"
         >
-            <div className="relative flex flex-col gap-6 text-body sm:max-w-[90%] min-h-[calc(100svh-2.5rem)]">
-                <div className="flex flex-col text-lead indent-5 text-pretty -mt-0.5 mb-2">
+            <div className="relative flex flex-col gap-6 text-lead sm:max-w-[90%] min-h-[calc(100svh-2.5rem)]">
+                <div className="flex flex-col indent-5 text-pretty -mt-0.5 mb-2">
                     <RichText value={info.intro} />
                 </div>
 
@@ -175,7 +175,10 @@ function InfoPanel({ info }: { info: Info }) {
                         )}
                     </div>
                 </div>
-                <p className="pt-8 lg:absolute lg:bottom-0 lg:pt-0">© 2026 Atelier Jonas Baun. All rights reserved.</p>
+                <p className="pt-8 lg:absolute lg:bottom-0 lg:pt-0">
+                    {/* inline-block: on phones it wraps whole, between the sentences. */}
+                    © 2026 Atelier Jonas Baun. <span className="inline-block">All rights reserved.</span>
+                </p>
             </div>
         </div>
     );

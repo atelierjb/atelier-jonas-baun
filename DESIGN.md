@@ -2,7 +2,7 @@
 
 > One object, seen at three sizes: a card, a thumbnail, a whole site made miniature.
 
-The canvas is monochrome and almost empty. Hierarchy comes from greys and size, so the colour on the page is the project videos. The one accent, pure RGB blue, appears only in passing: on selected text, and on the scroll bar over the wordmark while a visitor scrolls the marquee. One typeface, FT Kunst Grotesk Bold, at four sizes; the workhorse is 14px. The 9px uppercase labels that title every block are the system's signature. Surfaces are flat apart from one subtle shadow on project visuals. Spacing is a 20px gutter (`p-5`) at every level, which is what lets the miniature read as a true scale model of the site.
+The canvas is monochrome and almost empty. Hierarchy comes from greys and size, so the colour on the page is the project videos. The one accent, pure RGB blue, appears only in passing: on selected text, and on the scroll bar over the wordmark while a visitor scrolls the marquee. One typeface, FT Kunst Grotesk Bold, at three sizes: 18px for the wordmark and the info view, 14px for the cards, 9px for labels. The 9px uppercase labels that title every block are the system's signature. Surfaces are flat apart from one subtle shadow on project visuals. Spacing is a 20px gutter (`p-5`) at every level, which is what lets the miniature read as a true scale model of the site.
 
 Light and dark mode follow the operating system (`prefers-color-scheme`); there is no toggle.
 
@@ -34,11 +34,11 @@ One family, one weight: FT Kunst Grotesk Bold (700), loaded locally with `next/f
 | Class | Size | Line height | Tracking | Use for |
 |---|---|---|---|---|
 | `text-label` | 9px | inherited | 0.1em | Block titles, always uppercase (`Field` does this) |
-| `text-body` | 14px | 1.3 | -0.01em | The default: info text and card details |
+| `text-body` | 14px | 1.3 | -0.01em | Card details |
 | `text-heading` | 18px | 1.3 | -0.015em | The header wordmark |
-| `text-lead` | 18px | 1.2 | — | The info view's opening paragraphs |
+| `text-lead` | 18px | 1.2 | -0.008em | All text in the info view, except the labels |
 
-`text-label` has no line-height on purpose: labels sit inside `text-body` and inherit its 1.3. `text-heading` and `text-lead` are both 18px but are separate roles, so the header can change on its own.
+`text-label` has no line-height on purpose: labels sit inside `text-body` or `text-lead` and inherit theirs. `text-heading` and `text-lead` are both 18px but are separate roles, so the header can change on its own.
 
 ## Space, shape, shadow
 
@@ -103,7 +103,7 @@ Two things to know before animating a transform:
 
 **Do**
 - Use `Field` instead of hand-building a label and a stack.
-- Use `text-body` for prose.
+- Use `text-lead` for text in the info view and `text-body` for text on the cards.
 - Let the colour tokens handle dark mode; components should need no `dark:` classes.
 - Keep the 20px gutter at every level.
 

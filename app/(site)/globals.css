@@ -41,6 +41,7 @@
 
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.2;
+  --text-lead--letter-spacing: -0.008em;
 
   /* Radius. `card` is drawn as a squircle on the visuals (see `.squircle`
      below). Also repeated as RADIUS in InfoShell.tsx and as the

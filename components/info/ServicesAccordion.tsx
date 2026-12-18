@@ -120,7 +120,9 @@ function AccordionItem({
                 aria-controls={bodyId}
                 aria-expanded={expanded}
                 // `group`, so pressing anywhere on the row presses the icon.
-                className="group flex items-center gap-2.75 w-fit text-left cursor-pointer appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current text-lg xl:text-sm"
+                // The padding fills the gap between rows (a bigger tap target);
+                // the negative margin keeps it from moving anything.
+                className="group py-0.75 -my-0.75 flex items-center gap-2.75 w-fit text-left cursor-pointer appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current"
             >
                 {/* Press scale on a wrapper: GSAP owns the svg's transform
                     (it rotates it), which would override a scale class. */}
