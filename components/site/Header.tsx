@@ -6,7 +6,7 @@ import { useInfo } from "../info/InfoContext";
 import { onMarqueeProgress } from "@/lib/marqueeProgress";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
 
-const WORDMARK = "© Atelier Jonas Baun.";
+const WORDMARK = "© Atelier Jonas Baun";
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
 // The hover scramble. The cursor gives each letter an energy from 0 to 1, by how
@@ -38,23 +38,26 @@ interface Slot {
 
 /**
  * Swap the wordmark's text for one fixed-width box per letter, so its glyphs can
- * change without moving the others. Widths are measured in the real text, which
- * keeps the kerning.
+ * change without moving the others. Each letter's position is the width of the
+ * button holding only the text before it, which keeps the kerning. (Neither a
+ * Range, which Safari rounds to whole pixels, nor a canvas, where Chrome spaces
+ * text differently, gives the real positions.)
  */
 function splitIntoSlots(button: HTMLElement): Slot[] {
-    button.textContent = WORDMARK;
-    const text = button.firstChild!;
-    const left = button.getBoundingClientRect().left;
+    button.style.whiteSpace = "pre"; // or a space at the end has no width
+    const lefts = Array.from({ length: WORDMARK.length + 1 }, (_, i) => {
+        button.textContent = WORDMARK.slice(0, i);
+        return button.getBoundingClientRect().width;
+    });
+    button.style.whiteSpace = "";
 
     const ctx = document.createElement("canvas").getContext("2d")!;
     ctx.font = getComputedStyle(button).font;
     const glyphWidths = CHARS.split("").map((c) => ctx.measureText(c).width);
 
-    const range = document.createRange();
     const slots = WORDMARK.split("").map((letter, i) => {
-        range.setStart(text, i);
-        range.setEnd(text, i + 1);
-        const { width, left: letterLeft } = range.getBoundingClientRect();
+        const left = lefts[i];
+        const width = lefts[i + 1] - left;
 
         const el = document.createElement("span");
         // pointer-events-none: a press always lands on the button, so removing
@@ -74,7 +77,7 @@ function splitIntoSlots(button: HTMLElement): Slot[] {
             el,
             letter,
             glyphs: glyphs || letter,
-            center: letterLeft - left + width / 2,
+            center: left + width / 2,
             target: 0,
             energy: 0,
             nextChange: 0,
@@ -86,7 +89,7 @@ function splitIntoSlots(button: HTMLElement): Slot[] {
 }
 
 /**
- * The header: the "© Atelier Jonas Baun." wordmark. On phones it's visible from
+ * The header: the "© Atelier Jonas Baun" wordmark. On phones it's visible from
  * the first paint, with no fade: it is the page's largest paint there, and a
  * hidden start (scramble or CSS fade) delayed it. From `md` it's revealed with
  * a text scramble. Inside the scaled shell, so it shrinks with the site into
