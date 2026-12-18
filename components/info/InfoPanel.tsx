@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useInfo } from "./InfoContext";
 import ServicesAccordion from "./ServicesAccordion";
 import { prefersReducedMotion } from "@/lib/reducedMotion";
-import { Field, RichText, TextLink } from "../ui";
+import { InfoRow, RichText, TextLink } from "../ui";
 import type { Info } from "@/sanity/fetch";
 
 /**
@@ -116,39 +116,36 @@ function InfoPanel({ info }: { info: Info }) {
                     <RichText value={info.intro} />
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-8">
+                <div className="flex flex-col gap-6 mb-10">
                     {info.services.length > 0 && (
-                        <Field label="Services">
+                        <InfoRow label="Services">
                             <ServicesAccordion services={info.services} />
-                        </Field>
+                        </InfoRow>
                     )}
 
                     {info.contact.length > 0 && (
-                        <Field label="Contact">
-                            <div className="flex flex-col gap-2 indent-5">
-                                <RichText value={info.contact} />
-                            </div>
-                        </Field>
+                        <InfoRow label="Contact">
+                            <RichText value={info.contact} />
+                        </InfoRow>
                     )}
 
                     {info.experience.length > 0 && (
-                        <Field label="Experience">
-                            <div className="indent-5">
-                                <RichText value={info.experience} />
-                            </div>
-                        </Field>
+                        <InfoRow label="Experience">
+                            <RichText value={info.experience} />
+                        </InfoRow>
                     )}
 
                     {info.stack && (
-                        <Field label="Stack">
-                            <p className="indent-5">{info.stack}</p>
-                        </Field>
+                        <InfoRow label="Stack">
+                            <p>{info.stack}</p>
+                        </InfoRow>
                     )}
 
-                    <div className="xl:col-span-2 grid grid-cols-2 gap-x-5 mb-10">
+                    {/* Two short lists: side by side on phones, a row each from `sm`. */}
+                    <div className="grid grid-cols-2 sm:grid-cols-1 gap-x-5 gap-y-6">
                         {info.links.length > 0 && (
-                            <Field label="Links">
-                                <ul className="indent-5">
+                            <InfoRow label="Links">
+                                <ul className="max-sm:indent-5">
                                     {info.links.map((link) => (
                                         <li key={link.url}>
                                             <TextLink
@@ -160,18 +157,18 @@ function InfoPanel({ info }: { info: Info }) {
                                         </li>
                                     ))}
                                 </ul>
-                            </Field>
+                            </InfoRow>
                         )}
 
                         {info.office.length > 0 && (
-                            <Field label="Office">
+                            <InfoRow label="Office">
                                 {/* The font's ligatures misread these proper nouns. */}
-                                <ul className="w-fit no-ligatures indent-5">
+                                <ul className="w-fit no-ligatures max-sm:indent-5">
                                     {info.office.map((line, i) => (
                                         <li key={i}>{line}</li>
                                     ))}
                                 </ul>
-                            </Field>
+                            </InfoRow>
                         )}
                     </div>
                 </div>

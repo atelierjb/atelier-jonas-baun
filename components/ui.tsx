@@ -11,30 +11,38 @@ function cn(...classes: (string | false | null | undefined)[]) {
     return classes.filter(Boolean).join(" ");
 }
 
-/**
- * A 9px micro-caps label with its content beneath — every block of the info
- * panel and every row of a project card. `compact` is the card's tighter stack.
- */
-const FIELD_GAP = {
-    default: "gap-1.25",
-    compact: "gap-1",
-} as const;
-
+/** A 9px micro-caps label with its content beneath: every row of a project card. */
 export function Field({
     label,
-    density = "default",
     className,
     children,
 }: {
     label: string;
-    density?: keyof typeof FIELD_GAP;
     className?: string;
     children: React.ReactNode;
 }) {
     return (
-        <div className={cn("flex flex-col", FIELD_GAP[density], className)}>
+        <div className={cn("flex flex-col gap-1", className)}>
             <p className="text-label uppercase text-muted">{label}</p>
             {children}
+        </div>
+    );
+}
+
+/**
+ * A section of the info panel: its title in the first column, its content across
+ * the rest. Three columns until `xl`, as a quarter of the panel is too narrow
+ * for the titles before that. On phones the title sits above the content, in
+ * grey to set it apart.
+ */
+export function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-2.5">
+            <p className="text-muted sm:text-foreground">{label}</p>
+            {/* Paragraphs are indented, like the intro; a list sets its own indent. */}
+            <div className="sm:col-span-2 xl:col-span-3 wrap-break-word [&>p]:indent-5">
+                {children}
+            </div>
         </div>
     );
 }

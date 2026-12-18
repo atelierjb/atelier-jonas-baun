@@ -2,7 +2,7 @@
 
 > One object, seen at three sizes: a card, a thumbnail, a whole site made miniature.
 
-The canvas is monochrome and almost empty. Hierarchy comes from greys and size, so the colour on the page is the project videos. The one accent, pure RGB blue, appears only in passing: on selected text, and on the scroll bar over the wordmark while a visitor scrolls the marquee. One typeface, FT Kunst Grotesk Bold, at three sizes: 18px for the wordmark and the info view, 14px for the cards, 9px for labels. The 9px uppercase labels that title every block are the system's signature. Surfaces are flat apart from one subtle shadow on project visuals. Spacing is a 20px gutter (`p-5`) at every level, which is what lets the miniature read as a true scale model of the site.
+The canvas is monochrome and almost empty. Hierarchy comes from greys and size, so the colour on the page is the project videos. The one accent, pure RGB blue, appears only in passing: on selected text, and on the scroll bar over the wordmark while a visitor scrolls the marquee. One typeface, FT Kunst Grotesk Bold, at three sizes: 18px (16px on phones) for the wordmark and the info view, 14px for the cards, 9px for the cards' labels and tags. The cards title each block with a 9px uppercase label; the info view sets its titles like the rest of its text, in a column of their own (on phones, above the text and in the labels' grey). Surfaces are flat apart from one subtle shadow on project visuals. Spacing is a 20px gutter (`p-5`) at every level, which is what lets the miniature read as a true scale model of the site.
 
 Light and dark mode follow the operating system (`prefers-color-scheme`); there is no toggle.
 
@@ -19,7 +19,7 @@ Each colour is a Tailwind class. The values come from Tailwind's `neutral` grey 
 | `bg-chip` | neutral-200 | neutral-700 | Tag fills |
 | `bg-chip-hover` | neutral-300 | neutral-600 | Tag fills on hover (linked tags only) |
 | `text-foreground` | neutral-900 | neutral-200 | Body text, headings, icons |
-| `text-muted` | neutral-500 | neutral-400 | The 9px labels, nothing else |
+| `text-muted` | neutral-500 | neutral-400 | Titles: the cards' 9px labels and, on phones, the info view's section titles; nothing else |
 | `text-chip-foreground` | neutral-800 | neutral-200 | Tag text |
 | `text-hover` | neutral-500 | neutral-400 | Links on hover |
 | `text-on-media` | `#ffffff` | `#ffffff` | The + over a playing video (white in both modes, or it would vanish on dark footage) |
@@ -33,12 +33,12 @@ One family, one weight: FT Kunst Grotesk Bold (700), loaded locally with `next/f
 
 | Class | Size | Line height | Tracking | Use for |
 |---|---|---|---|---|
-| `text-label` | 9px | inherited | 0.1em | Block titles, always uppercase (`Field` does this) |
+| `text-label` | 9px | inherited | 0.1em | Block titles on the cards and tag text, always uppercase (`Field` and `Tag` do this) |
 | `text-body` | 14px | 1.3 | -0.01em | Card details |
-| `text-heading` | 18px | 1.3 | -0.015em | The header wordmark |
-| `text-lead` | 18px | 1.2 | -0.008em | All text in the info view, except the labels |
+| `text-heading` | 18px, 16px on phones | 1.3 | -0.015em | The header wordmark |
+| `text-lead` | 18px, 16px on phones | 1.2 | -0.008em | All text in the info view, titles included |
 
-`text-label` has no line-height on purpose: labels sit inside `text-body` or `text-lead` and inherit theirs. `text-heading` and `text-lead` are both 18px but are separate roles, so the header can change on its own.
+`text-label` has no line-height on purpose: labels sit inside `text-body` and inherit its 1.3. `text-heading` and `text-lead` are the same size but are separate roles, so the header can change on its own.
 
 ## Space, shape, shadow
 
@@ -68,7 +68,8 @@ Small components the info panel and the cards are built from. Each has a fixed s
 
 | Component | What it is | Props |
 |---|---|---|
-| `Field` | A 9px label with content beneath it; every info block and card row is one | `label`; `density`: `default` (5px gap) or `compact` (4px, cards); `className` for position only (e.g. `col-start-2`) |
+| `Field` | A 9px label with content beneath it; every card row is one | `label`; `className` for position only (e.g. `col-start-2`) |
+| `InfoRow` | A section of the info view: its title in the first column, its content across the rest (3 columns, 4 from `xl`); on phones the title sits above, and Links and Office share a row | `label` |
 | `Tag` | A small filled chip (a role, a technology, a mention) | `href` makes it a link, with a hover fill and an ↗ icon |
 | `TagList` | The wrapping row that tags sit in | — |
 | `TextLink` | An inline link that fades on hover; opens in a new tab | `external={false}` for `mailto:` links |
@@ -102,7 +103,7 @@ Two things to know before animating a transform:
 ## Do / don't
 
 **Do**
-- Use `Field` instead of hand-building a label and a stack.
+- Use `Field` (cards) or `InfoRow` (info view) instead of hand-building a title and its content.
 - Use `text-lead` for text in the info view and `text-body` for text on the cards.
 - Let the colour tokens handle dark mode; components should need no `dark:` classes.
 - Keep the 20px gutter at every level.

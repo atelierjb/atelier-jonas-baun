@@ -15,7 +15,7 @@ export default function ServicesAccordion({ services }: { services: Service[] })
 
     return (
         // Not w-fit, or every description would wrap at the longest title's width.
-        <ul className="flex flex-col gap-1.5 pl-0.5 col-span-2">
+        <ul className="flex flex-col gap-1.5 pl-0.5">
             {services.map((service) => (
                 <AccordionItem
                     key={service.id}

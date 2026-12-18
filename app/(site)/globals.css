@@ -76,6 +76,14 @@
   --shadow-tint: color-mix(in oklab, var(--color-neutral-900) 5%, transparent);
 }
 
+/* Phones (below `sm`): the wordmark and the info text are a step smaller. */
+@media (width < 40rem) {
+  :root {
+    --text-heading: 1rem;
+    --text-lead: 1rem;
+  }
+}
+
 /* Dark mode: the same names, different values. */
 @media (prefers-color-scheme: dark) {
   :root {

@@ -314,9 +314,9 @@ export default function Header() {
         // absolute: out of <main>'s flow, so it doesn't push the marquee down.
         <header className="absolute top-0 left-0 right-0 z-50 p-5">
             {/* w-fit: the bar travels exactly the width of the wordmark.
-                The negative margin centres the capitals on the + (InfoToggle),
-                whose box is shorter than this line of text. */}
-            <div ref={containerRef} className="relative w-fit -mt-[0.147em] text-heading">
+                The margin centres the capitals on the + (InfoToggle), at any
+                text size: the +'s middle is 9px down, theirs 0.647em. */}
+            <div ref={containerRef} className="relative w-fit mt-[calc(9px-0.647em)] text-heading">
                 {/* Taller than the text, and centred on its capitals, which sit a
                     little above the middle of the line: hence more on top.
                     0.146em is the stem width of the font's "l".

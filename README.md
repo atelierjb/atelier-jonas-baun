@@ -142,7 +142,7 @@ components/
   site/                rendered once by the layout
     Header.tsx           the wordmark, its text scramble (on load and on hover) and the scroll bar
     StructuredData.tsx   schema.org JSON-LD for search engines
-  ui.tsx               small building blocks shared by all: Field, Tag, TagList, TextLink, RichText, icons
+  ui.tsx               small building blocks shared by all: Field, InfoRow, Tag, TagList, TextLink, RichText, icons
 
 lib/
   agents.ts           the Markdown that agents.md and the MCP tools return
@@ -200,7 +200,7 @@ Videos are plain MP4s from Bunny Stream in a `<video>` tag, with no player libra
 
 ### The info view (`components/info/`)
 
-Opening it shrinks the entire site into a miniature beside the info text, with one GSAP scale animation. The site is never re-laid out (it stays screen-sized and is only scaled), so the marquee keeps running and the videos keep playing. The + button lives outside the scaled area, or it would shrink too. `InfoContext` holds the open state, because the button, the shell and the panel don't share a parent.
+Opening it shrinks the entire site into a miniature beside the info text, with one GSAP scale animation. The site is never re-laid out (it stays screen-sized and is only scaled), so the marquee keeps running and the videos keep playing. From `md` the miniature stays in its corner while the text scrolls; on phones it scrolls away with it. The + button lives outside the scaled area, or it would shrink too. `InfoContext` holds the open state, because the button, the shell and the panel don't share a parent.
 
 ### The Studio (`app/studio/`, `sanity/`)
 

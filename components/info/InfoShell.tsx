@@ -34,7 +34,8 @@ const RADIUS = 8;
  *    frame never reflows the site: the marquee's measurements stay valid and the
  *    videos keep playing.
  * 2. The shell sits inside the scrolling content, so on phones the miniature
- *    scrolls with the text natively (no scroll listeners).
+ *    scrolls with the text natively (no scroll listeners). From md it is sticky,
+ *    so it stays in its corner while the text scrolls.
  *
  * `panel` arrives from the server layout as a ready element, so this
  * component's re-renders never re-render the panel.
@@ -268,8 +269,9 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
                 // of its 3 columns, minus the card's padding and gaps = 5rem).
                 // Paints nothing itself, since it jumps size while the shell
                 // animates. z-10 keeps the growing shell above the panel on close.
+                // top-0: a sticky offset is counted from inside the scroll root's p-5.
                 className={`relative z-10 ${open
-                    ? "w-[10vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
+                    ? "md:sticky md:top-0 w-[10vw] md:w-[calc((min(90vw,700px)-5rem)/3)]"
                     : "w-screen h-dvh sm:h-screen"
                     }`}
                 style={
