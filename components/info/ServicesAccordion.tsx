@@ -61,12 +61,12 @@ function AccordionItem({
         const text = textRef.current;
         if (!icon || !body || !text) return;
 
-        const duration = prefersReducedMotion() ? 0 : 0.4;
+        const duration = prefersReducedMotion() ? 0 : 0.25;
 
         gsap.to(icon, {
             rotation: expanded ? 45 : 0,
             duration,
-            ease: "expo.inOut",
+            ease: "expo.out",
             overwrite: true,
         });
 
@@ -75,7 +75,7 @@ function AccordionItem({
             duration,
             // Opening, the box leads so there is room before the text arrives;
             // closing, it holds while the text fades out, then collapses.
-            ease: expanded ? "power1.out" : "expo.inOut",
+            ease: expanded ? "expo.out" : "expo.inOut",
             overwrite: true,
             // GSAP leaves a fixed pixel height behind; restore "auto" so the
             // text can re-wrap on resize without being clipped.
@@ -95,7 +95,7 @@ function AccordionItem({
                     opacity: 1,
                     y: 0,
                     duration,
-                    ease: "expo.inOut",
+                    ease: "power1.out",
                     overwrite: true,
                 },
             );
@@ -103,7 +103,7 @@ function AccordionItem({
             // Closing, the text clears out fast, before the box shrinks over it.
             gsap.to(text, {
                 opacity: 0,
-                duration: duration ? 0.2 : 0,
+                duration: duration ? 0.12 : 0,
                 ease: "power1.out",
                 overwrite: true,
             });

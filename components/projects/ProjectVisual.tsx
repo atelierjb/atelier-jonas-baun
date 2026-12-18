@@ -107,22 +107,22 @@ export default function ProjectVisual({
                 isFull ? (
                     // Squircle corners that grow from 0 (full-bleed) to the card
                     // radius as the card opens, timed to the Flip (0.6s,
-                    // ≈ expo.inOut).
+                    // ≈ expo.inOut). The scale is the press feedback.
                     <div
-                        className="squircle absolute inset-0 overflow-hidden transition-[--squircle-radius] duration-600 ease-[cubic-bezier(0.87,0,0.13,1)]"
+                        className="squircle absolute inset-0 overflow-hidden active:scale-99 [transition:--squircle-radius_0.6s_cubic-bezier(0.87,0,0.13,1),scale_0.15s_var(--ease-out-quad)] motion-reduce:transition-none"
                         style={{ "--squircle-radius": isOpen ? "var(--radius-card)" : "0px" } as React.CSSProperties}
                     >
                         {video}
                     </div>
                 ) : (
-                    <div className="relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-100 transition-transform duration-300">
+                    <div className="relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-99 transition-transform duration-200 ease-out-quad active:duration-150">
                         {/* Two boxes, because a mask would clip its own shadow:
                             the outer one draws the shadow (rounded-card only
                             shapes it), the inner one clips to the squircle.
                             paddingBottom (not aspect-ratio) is what the Flip
                             morph was tuned against. */}
                         <div
-                            className="relative w-full rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-500 ease-in-out"
+                            className="relative w-full rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-200 ease-out-quad"
                             style={{ paddingBottom: "71.428%" }}
                         >
                             <div className="squircle absolute inset-0">

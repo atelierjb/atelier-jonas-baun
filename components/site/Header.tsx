@@ -9,9 +9,14 @@ import { prefersReducedMotion } from "@/lib/reducedMotion";
 const WORDMARK = "© Atelier Jonas Baun";
 const CHARS = "=+*?#@©AtelierJonasBaun.,&";
 
-// The hover scramble. The cursor gives each letter an energy from 0 to 1, by how
-// close it passes; the energy then fades, and the letter settles with it.
-const HOVER = {
+// The scramble, on load and on hover. Each letter has an energy from 0 to 1: full
+// on load, and from how close the cursor passes on hover. The energy then fades,
+// and the letter settles with it. On phones, the load sweeps an imaginary cursor
+// across the name instead.
+const SCRAMBLE = {
+    stagger: 35, // ms between letters starting to settle on load, left to right
+    sweep: 0.5, // seconds for the wave to cross the name on phones
+    sweepFade: 110, // ms, `fade` during the wave: shorter, so it stays narrow
     reach: 18, // px from the cursor; the energy tapers off around it
     rise: 60, // ms, roughly, for a letter to pick up energy
     fade: 240, // ms, roughly, for it to lose it again
@@ -25,13 +30,14 @@ function randomChar(chars = CHARS) {
     return chars[Math.floor(Math.random() * chars.length)];
 }
 
-/** One letter of the wordmark while the hover scramble runs. */
+/** One letter of the wordmark while the scramble runs. */
 interface Slot {
     el: HTMLSpanElement;
     letter: string;
     glyphs: string; // what it may scramble to
     center: number; // in px from the wordmark's left
-    target: number; // the energy the cursor gave it, fading
+    target: number; // the energy it was given, fading
+    holdUntil: number; // when the fading starts
     energy: number; // follows the target smoothly
     nextChange: number; // when its glyph changes next
 }
@@ -79,6 +85,7 @@ function splitIntoSlots(button: HTMLElement): Slot[] {
             glyphs: glyphs || letter,
             center: left + width / 2,
             target: 0,
+            holdUntil: 0,
             energy: 0,
             nextChange: 0,
         };
@@ -91,120 +98,48 @@ function splitIntoSlots(button: HTMLElement): Slot[] {
 /**
  * The header: the "© Atelier Jonas Baun" wordmark. On phones it's visible from
  * the first paint, with no fade: it is the page's largest paint there, and a
- * hidden start (scramble or CSS fade) delayed it. From `md` it's revealed with
- * a text scramble. Inside the scaled shell, so it shrinks with the site into
+ * hidden start (scramble or CSS fade) delayed it. Once JavaScript has loaded, a
+ * scramble passes through it as a wave, so it starts and ends readable. From
+ * `md` it's revealed with a text scramble. Inside the scaled shell, so it shrinks with the site into
  * the miniature. (The + toggle lives outside it — see InfoToggle.)
  *
- * With a mouse, the letters nearest the cursor scramble as it moves over them.
+ * With a mouse, the letters nearest the cursor scramble again as it moves over
+ * them.
  *
  * Over the wordmark, a thin vertical blue bar moves like a playhead: it shows
  * how far through its loop the marquee is, only while a visitor scrolls or drags
  * it (not during auto-play, or when it moves to a card being opened).
  */
 export default function Header() {
-    const containerRef = useRef<HTMLDivElement>(null);
     const barRef = useRef<HTMLSpanElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
-    const introDoneRef = useRef(false); // the hover scramble waits for the load one
     const { open, toggle } = useInfo();
 
-    useEffect(() => {
-        if (!containerRef.current) return;
-
-        // Marked with data-scramble rather than found by tag: the scramble
-        // rewrites textContent, which on the <h1> would wipe its button.
-        const elements = Array.from(
-            containerRef.current.querySelectorAll<HTMLElement>("[data-scramble]")
-        );
-        if (elements.length === 0) return;
-
-        // The real text (hidden from `md` by md:opacity-0 until the scramble).
-        const originals = elements.map(el => el.textContent?.trim() ?? "");
-
-        let cancelled = false;
-        let currentRafId = 0;
-
-        const restore = () => {
-            introDoneRef.current = false;
-            elements.forEach((el, i) => {
-                el.textContent = originals[i];
-                el.style.opacity = "0";
-            });
-        };
-
-        // Phones and reduced motion: no scramble, just show the text. (On a
-        // phone it's already visible; the inline opacity keeps it visible if
-        // the window is later widened past `md`.)
-        if (
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-            !window.matchMedia("(min-width: 48rem)").matches
-        ) {
-            elements.forEach((el, i) => {
-                el.textContent = originals[i];
-                el.style.opacity = "1";
-            });
-            introDoneRef.current = true;
-            return restore;
-        }
-
-        // Scramble each element in turn, settling one character every 4 frames.
-        function updateText(index: number) {
-            if (cancelled) return;
-
-            if (index >= elements.length) {
-                introDoneRef.current = true;
-                return;
-            }
-
-            const target = elements[index];
-            const original = originals[index];
-
-            target.style.opacity = "1";
-            let scrambleText = original.split("").map(() => randomChar());
-            let counter = 0;
-
-            function frame() {
-                if (cancelled) return;
-
-                scrambleText = scrambleText.map((_, i) =>
-                    counter > i * 4 ? original[i] : randomChar()
-                );
-
-                target.textContent = scrambleText.join("");
-
-                if (counter < original.length * 3 + 5) {
-                    counter++;
-                    currentRafId = requestAnimationFrame(frame);
-                } else {
-                    target.textContent = original;
-                    updateText(index + 1);
-                }
-            }
-
-            currentRafId = requestAnimationFrame(frame);
-        }
-
-        // (The cards and the + fade in from CSS, not here: see globals.css.)
-        updateText(0);
-
-        return () => {
-            cancelled = true;
-            cancelAnimationFrame(currentRafId);
-            restore();
-        };
-    }, []);
-
-    // The hover scramble: the letters around the cursor.
+    // The scramble: once on load, then around the cursor.
     useEffect(() => {
         const button = buttonRef.current;
         if (!button) return;
 
         let slots: Slot[] = []; // empty while nothing scrambles
+        let revealed = false;
+        let cancelled = false;
+        let wave: gsap.core.Tween | null = null;
+        let fade = SCRAMBLE.fade;
 
+        // Scaled by the info view: the measurements would be wrong.
+        const isScaled = () =>
+            Math.abs(button.getBoundingClientRect().width - button.offsetWidth) > 1;
+
+        const start = () => {
+            if (slots.length > 0) return;
+            slots = splitIntoSlots(button);
+            gsap.ticker.add(tick);
+        };
         const stop = () => {
             gsap.ticker.remove(tick);
-            if (slots.length) button.textContent = WORDMARK;
+            if (slots.length > 0) button.textContent = WORDMARK;
             slots = [];
+            fade = SCRAMBLE.fade;
         };
 
         function tick(_time: number, deltaTime: number) {
@@ -212,49 +147,80 @@ export default function Header() {
             const dt = Math.min(deltaTime, 50); // no jump after a dropped frame
 
             for (const slot of slots) {
-                slot.target *= Math.exp(-dt / HOVER.fade);
-                slot.energy += (slot.target - slot.energy) * (1 - Math.exp(-dt / HOVER.rise));
+                if (now >= slot.holdUntil) slot.target *= Math.exp(-dt / fade);
+                slot.energy += (slot.target - slot.energy) * (1 - Math.exp(-dt / SCRAMBLE.rise));
                 if (slot.letter === " ") continue;
 
                 // The real letter returns while still dim, then eases to full
                 // strength: that is what softens the landing.
-                slot.el.style.opacity = String(1 - HOVER.dim * slot.energy);
-                if (slot.energy < HOVER.settleBelow) {
+                slot.el.style.opacity = String(1 - SCRAMBLE.dim * slot.energy);
+                if (slot.energy < SCRAMBLE.settleBelow) {
                     slot.el.textContent = slot.letter;
                 } else if (now >= slot.nextChange) {
                     slot.el.textContent = randomChar(slot.glyphs);
                     // Slower as it settles, and never in step with its neighbours.
-                    const interval = gsap.utils.interpolate(HOVER.slowest, HOVER.fastest, slot.energy);
+                    const interval = gsap.utils.interpolate(SCRAMBLE.slowest, SCRAMBLE.fastest, slot.energy);
                     slot.nextChange = now + interval * gsap.utils.random(0.75, 1.25);
                 }
             }
             if (slots.every((slot) => slot.energy < 0.01 && slot.target < 0.01)) stop();
         }
 
-        const onMove = (e: PointerEvent) => {
-            if (!introDoneRef.current || e.pointerType === "touch" || prefersReducedMotion()) return;
-
-            // Scaled by the info view: the measurements would be wrong.
-            const rect = button.getBoundingClientRect();
-            if (Math.abs(rect.width - button.offsetWidth) > 1) return;
-
-            if (slots.length === 0) {
-                slots = splitIntoSlots(button);
-                gsap.ticker.add(tick);
-            }
-
-            // Only movement adds energy, so a resting cursor lets it settle.
-            const x = e.clientX - rect.left;
+        // Scramble the letters around `x`, in px from the wordmark's left.
+        const scrambleAround = (x: number) => {
+            start();
             for (const slot of slots) {
-                const closeness = Math.exp(-(((x - slot.center) / HOVER.reach) ** 2));
+                const closeness = Math.exp(-(((x - slot.center) / SCRAMBLE.reach) ** 2));
                 slot.target = Math.max(slot.target, closeness);
             }
         };
 
+        const reveal = () => {
+            if (cancelled) return;
+            revealed = true;
+            // Also on phones, where it is already visible, in case the window is
+            // later widened past `md`.
+            button.style.opacity = "1";
+
+            if (prefersReducedMotion() || isScaled()) return;
+
+            // Phones: the name is already being read, so only a wave through it.
+            if (!window.matchMedia("(min-width: 48rem)").matches) {
+                fade = SCRAMBLE.sweepFade;
+                const finger = { x: 0 };
+                wave = gsap.to(finger, {
+                    x: button.offsetWidth,
+                    duration: SCRAMBLE.sweep,
+                    ease: "none",
+                    onUpdate: () => scrambleAround(finger.x),
+                });
+                return;
+            }
+
+            start();
+            const now = performance.now();
+            slots.forEach((slot, i) => {
+                slot.target = slot.energy = 1;
+                slot.holdUntil = now + i * SCRAMBLE.stagger;
+            });
+            tick(0, 0); // scrambled from its very first frame
+        };
+        // The letters are measured, so wait for the real font.
+        document.fonts.ready.then(reveal);
+
+        const onMove = (e: PointerEvent) => {
+            if (!revealed || e.pointerType === "touch" || prefersReducedMotion() || isScaled()) return;
+            // Only movement adds energy, so a resting cursor lets it settle.
+            scrambleAround(e.clientX - button.getBoundingClientRect().left);
+        };
+
         button.addEventListener("pointermove", onMove);
         return () => {
+            cancelled = true;
             button.removeEventListener("pointermove", onMove);
+            wave?.kill();
             stop();
+            button.style.opacity = "";
         };
     }, []);
 
@@ -319,7 +285,7 @@ export default function Header() {
             {/* w-fit: the bar travels exactly the width of the wordmark.
                 The margin centres the capitals on the + (InfoToggle), at any
                 text size: the +'s middle is 9px down, theirs 0.647em. */}
-            <div ref={containerRef} className="relative w-fit mt-[calc(9px-0.647em)] text-heading">
+            <div className="relative w-fit mt-[calc(9px-0.647em)] text-heading">
                 {/* Taller than the text, and centred on its capitals, which sit a
                     little above the middle of the line: hence more on top.
                     0.146em is the stem width of the font's "l".
@@ -338,7 +304,6 @@ export default function Header() {
                     <button
                         ref={buttonRef}
                         type="button"
-                        data-scramble
                         // Screen readers never get the scrambled letters.
                         aria-label={WORDMARK}
                         onClick={toggle}

@@ -4,6 +4,7 @@ import { memo, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { Flip } from "gsap/all";
 import { PlusIcon } from "../ui";
+import { prefersReducedMotion } from "@/lib/reducedMotion";
 import type { Project } from "@/sanity/fetch";
 import ProjectVisual from "./ProjectVisual";
 import ProjectDetails from "./ProjectDetails";
@@ -84,12 +85,16 @@ function ProjectCard({
 
     useLayoutEffect(() => {
         const visual = visualRef.current;
-        if (!visual) return;
+        const details = detailsRef.current;
+        if (!visual || !details) return;
+
+        // Reduced motion: the layout switches at once, and the text only fades.
+        const still = prefersReducedMotion();
 
         // The layout just rendered: the Flip target, and the next "before".
         const state = Flip.getState(visual, { props: FLIP_PROPS });
 
-        if (lastStateRef.current) {
+        if (lastStateRef.current && !still) {
             Flip.from(lastStateRef.current, {
                 duration: 0.6,
                 ease: "expo.inOut",
@@ -108,18 +113,22 @@ function ProjectCard({
         gsap.to(buttonRef.current, {
             rotation: isOpen ? 45 : 0,
             scale: (isOpen ? 1.1 : 1) * (pressedRef.current ? 0.95 : 1),
-            duration: 0.4,
+            duration: still ? 0 : 0.4,
             ease: "expo.inOut",
         });
 
-        if (isOpen) {
+        // overwrite, so a quick second click never leaves an earlier fade running.
+        if (!isOpen) {
+            gsap.to(details, { opacity: 0, y: 0, duration: 0.2, overwrite: true });
+        } else if (still || Number(gsap.getProperty(details, "opacity")) > 0) {
+            // Re-opened mid-close: fade back from where it is.
+            gsap.to(details, { opacity: 1, y: 0, duration: 0.25, ease: "expo.out", overwrite: true });
+        } else {
             gsap.fromTo(
-                detailsRef.current,
+                details,
                 { opacity: 0, y: 50 },
-                { opacity: 1, y: 0, duration: 0.4, delay: 0.25 }
+                { opacity: 1, y: 0, duration: 0.4, delay: 0.25, overwrite: true }
             );
-        } else if (detailsRef.current) {
-            gsap.to(detailsRef.current, { opacity: 0, y: 0, duration: 0.2 });
         }
     }, [isOpen]);
 
@@ -152,7 +161,8 @@ function ProjectCard({
                 onPointerCancel={() => pressTo(false)}
                 // p-4.5 around the 18px icon: a 54×54 hit area.
                 className={`absolute top-0 right-0 z-30 cursor-pointer flex flex-col items-center p-4.5 appearance-none bg-transparent border-none outline-none focus-visible:ring-1 focus-visible:ring-current ${isOverVideo ? "text-on-media" : "text-foreground"}`}
-                aria-label={isOpen ? "Close project details" : "Open project details"}
+                aria-label={`${isOpen ? "Close" : "Open"} ${project.title}`}
+                aria-expanded={isOpen}
             >
                 <PlusIcon />
             </button>

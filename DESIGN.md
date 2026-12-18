@@ -87,14 +87,14 @@ Eases are GSAP names, used consistently:
 
 | Ease | Used for |
 |---|---|
-| `expo.inOut` | Anything that opens or closes: the info view, the card Flip, the + rotating |
-| `expo.out` | Fades and presses that should arrive fast and settle |
+| `expo.inOut` | The big changes that open or close: the info view, the card Flip and their + rotating; the accordion closing |
+| `expo.out` | Fades and presses that should arrive fast and settle; the accordion opening |
 | `power2.out` | Load reveals, and the marquee settling after a drag |
-| `power1.out` | The accordion opening |
+| `power1.out` | The accordion's text |
 
-Durations cluster at 0.15 / 0.25 / 0.4 / 0.6 seconds. The two CSS eases match GSAP curves exactly: `--ease-out-expo` is `expo.out` (button presses) and `--ease-out-quad` is `power2.out` (the load fade).
+Durations cluster at 0.15 / 0.25 / 0.4 / 0.6 seconds. The two CSS eases match GSAP curves exactly: `--ease-out-expo` is `expo.out` (button presses) and `--ease-out-quad` is `power2.out` (the load fade, and the cards' hover and press).
 
-Hovering the wordmark scrambles the letters around the cursor. The effect tapers off with distance, and letters dim slightly, slow down and ease back as they settle (the `HOVER` values in `Header.tsx`). Each letter keeps its own width, so nothing around it moves; spaces never scramble.
+The wordmark scrambles on load and on hover. From `md`, the load scrambles the whole name and settles it left to right; on phones, where the name is readable from the first paint, a wave passes through it instead. On hover, the letters around the cursor scramble, tapering off with distance. All three run on the same code: letters dim slightly, slow down and ease back as they settle (the `SCRAMBLE` values in `Header.tsx`). Each letter keeps its own width, so nothing around it moves; spaces never scramble.
 
 Two things to know before animating a transform:
 - GSAP writes `scale/rotate/translate: none` inline on anything it animates, so a Tailwind `scale-*` class on the same element never wins. Put the class on a wrapper.

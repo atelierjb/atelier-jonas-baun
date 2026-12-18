@@ -78,22 +78,28 @@ let isScrubbing = false;
 
 /**
  * Animate the playhead to `toTime`. GSAP can't tween `totalTime` directly, so
- * this tweens a proxy and writes the playhead on each update.
+ * this tweens a proxy and writes the playhead on each update. A duration of 0
+ * (reduced motion) jumps there.
  */
 function scrubTween(
     tl: gsap.core.Animation,
     toTime: number,
     vars: gsap.TweenVars
-): gsap.core.Tween {
+): gsap.core.Tween | null {
+    const write = (time: number) => {
+        isScrubbing = true;
+        tl.totalTime(time);
+        isScrubbing = false;
+    };
+    if (vars.duration === 0) {
+        write(toTime);
+        return null;
+    }
     const proxy = { time: tl.totalTime() };
     return gsap.to(proxy, {
         ...vars,
         time: toTime,
-        onUpdate: () => {
-            isScrubbing = true;
-            tl.totalTime(proxy.time);
-            isScrubbing = false;
-        },
+        onUpdate: () => write(proxy.time),
     });
 }
 
@@ -228,7 +234,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             if (deltaX === 0) return;
 
             snapTweenRef.current = scrubTween(tl, tl.totalTime() - timeDelta(tl, deltaX, loopLengthRef.current), {
-                duration: 0.6,
+                duration: prefersReducedMotion() ? 0 : 0.6,
                 ease: isPhone ? "expo.out" : "expo.inOut",
             });
         }
@@ -374,6 +380,41 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
         };
     }, [playMarquee, pauseMarquee, setActive, projects]);
 
+    // Tabbing to a card off screen brings it into view. The browser would do that
+    // by scrolling the container, which nothing scrolls back, so undo that.
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const resetScroll = () => { container.scrollLeft = 0; };
+
+        const handleFocus = (e: FocusEvent) => {
+            const target = e.target as HTMLElement;
+            const tl = timelineRef.current;
+            // Keyboard focus only: a click handles its own card.
+            if (!tl || !target.matches(":focus-visible")) return;
+            const card = Array.from(trackRef.current?.children ?? []).find((el) => el.contains(target));
+            if (!card) return;
+
+            resetScroll();
+            snapTweenRef.current?.kill();
+            resetInactivityTimer();
+            const deltaX = deltaIntoView(container, card);
+            if (deltaX === 0) return;
+            snapTweenRef.current = scrubTween(tl, tl.totalTime() - timeDelta(tl, deltaX, loopLengthRef.current), {
+                duration: prefersReducedMotion() ? 0 : 0.25,
+                ease: "expo.out",
+            });
+        };
+
+        container.addEventListener("scroll", resetScroll);
+        container.addEventListener("focusin", handleFocus);
+        return () => {
+            container.removeEventListener("scroll", resetScroll);
+            container.removeEventListener("focusin", handleFocus);
+        };
+    }, [resetInactivityTimer]);
+
     // The marquee owns the wheel across the whole page.
     useEffect(() => {
         const handleWheel = (e: WheelEvent) => {
@@ -389,7 +430,8 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
 
             if (!timelineRef.current) return;
 
-            const delta = e.deltaX || e.deltaY;
+            // The larger one: a vertical scroll on a trackpad drifts a little sideways.
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
             const loopLength = loopLengthRef.current;
 
             if (loopLength === 0) return;

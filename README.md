@@ -171,7 +171,7 @@ sanity.config.ts      Studio config
 
 1. `app/(site)/layout.tsx` fetches the **info** document and `app/(site)/page.tsx` fetches the **cases**, both through `sanity/fetch.ts`. Fetches are cached and refreshed every 60 seconds, so a published edit is live within a minute (no webhook, no redeploy).
 2. Everything is rendered on the server, including the marquee's cards and (source-less) videos, so the first screen arrives in the HTML. Only the first card's cover image is in the HTML; the rest load as their cards approach (see *Videos*).
-3. The + fades in from CSS (`reveal-on-load` in `globals.css`), so it doesn't wait for JavaScript; so does the marquee from `md`. On a phone the marquee and the header's wordmark are visible from the first paint (the first cover and the wordmark are the largest paints there, and any fade delays them); from `md` the wordmark is revealed with a text scramble once JavaScript has loaded. After that, the letters nearest the mouse scramble as it moves over the wordmark.
+3. The + fades in from CSS (`reveal-on-load` in `globals.css`), so it doesn't wait for JavaScript; so does the marquee from `md`. On a phone the marquee and the header's wordmark are visible from the first paint (the first cover and the wordmark are the largest paints there, and any fade delays them); once JavaScript has loaded, a scramble passes through the wordmark as a wave. From `md` the wordmark is instead hidden until then, and revealed with a text scramble. After that, the letters nearest the mouse scramble as it moves over the wordmark.
 4. After hydration, GSAP takes over the marquee, and each card loads its video as it approaches the screen.
 
 ### The marquee (`components/projects/`)
@@ -180,7 +180,7 @@ One infinite GSAP tween drives a `progress` value from 0 to 1, and each card is 
 
 The same `progress` drives the thin vertical blue bar over the wordmark (`Header.tsx`, through `lib/marqueeProgress.ts`): a playhead that crosses the wordmark once per loop, fading out at one end and in at the other. It shows only while a visitor scrolls or drags the marquee; when the marquee moves by itself (auto-play, or moving to a card being opened) it stays hidden but keeps its position up to date.
 
-Each card wraps around on its own once it is fully off screen, so the video you are watching is never swapped for a copy. With fewer than 10 cases, the list repeats so the loop is always wider than the screen.
+Each card wraps around on its own once it is fully off screen, so the video you are watching is never swapped for a copy. Tabbing to a card off screen moves the marquee to it. With fewer than 10 cases, the list repeats so the loop is always wider than the screen.
 
 ### A card (`components/projects/ProjectCard.tsx`)
 
@@ -196,7 +196,7 @@ Videos are plain MP4s from Bunny Stream in a `<video>` tag, with no player libra
 
 - **Loading:** a card gets its video `src` once 10% of it is on screen, starts playing from 25%, and pauses below 10% again. Loading earlier (a screen-width ahead) meant five videos (~35 MB) at load on a desktop; the cover shows the video's first frame meanwhile, so the wait is invisible. This is done with IntersectionObservers, because the marquee scrolls sideways and the browser's own lazy-loading only looks at vertical scrolling.
 - **The cover:** an `<img>` sits under the video and shows until the video has drawn its first frame, then hides. Only the first card's cover is in the HTML (preloaded at high priority, with the 2nd and 3rd preloaded from `md`); the others get their `src` from the same observer, a screen-width ahead, so on a phone they don't slow down the first one. Covers are picked in the Studio (see *Editing content*), and the video starts on that same frame, so there's no visible jump.
-- **Reduced motion:** no video is ever downloaded; the covers stay.
+- **Reduced motion:** no video is ever downloaded; the covers stay. Cards open and close without the morph.
 
 ### The info view (`components/info/`)
 
