@@ -19,8 +19,8 @@ function randomChar() {
  * the miniature. (The + toggle lives outside it — see InfoToggle.)
  *
  * Over the wordmark, a thin vertical blue bar moves like a playhead: it shows
- * how far through its loop the marquee is, only while a visitor moves it (not
- * during auto-play).
+ * how far through its loop the marquee is, only while a visitor scrolls or drags
+ * it (not during auto-play, or when it moves to a card being opened).
  */
 export default function Header() {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -108,7 +108,7 @@ export default function Header() {
         };
     }, []);
 
-    // The scroll bar: follows the marquee, and shows only while a visitor moves it.
+    // The scroll bar: follows the marquee, and shows only while a visitor scrolls it.
     useEffect(() => {
         const bar = barRef.current;
         if (!bar) return;
@@ -128,7 +128,7 @@ export default function Header() {
             fade(0, 0.4);
         }).pause();
 
-        const unsubscribe = onMarqueeProgress((next, isAutoPlay) => {
+        const unsubscribe = onMarqueeProgress((next, isScrolling) => {
             // The marquee also renders on load and on resize, without moving.
             const distance = progress === null ? 0 : Math.abs(next - progress);
             progress = next;
@@ -147,7 +147,7 @@ export default function Header() {
             // Also while hidden, so it reappears in the right place.
             if (!wrapping) place();
 
-            if (distance === 0 || isAutoPlay) return;
+            if (distance === 0 || !isScrolling) return;
             if (!visible) {
                 visible = true;
                 fade(1, 0.2);
