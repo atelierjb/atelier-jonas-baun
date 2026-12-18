@@ -14,6 +14,7 @@ export default function ProjectMarquee({ projects }: { projects: Project[] }) {
         trackRef,
         items,
         activeIndex,
+        captureOpenCardRef,
         handleItemToggle,
         resetInactivityTimer,
     } = useMarquee(projects);
@@ -35,6 +36,7 @@ export default function ProjectMarquee({ projects }: { projects: Project[] }) {
                         project={project}
                         index={index}
                         isOpen={activeIndex === index}
+                        captureOpenCardRef={captureOpenCardRef}
                         // One shared function, not a per-card closure, so the
                         // memoised cards don't re-render.
                         onToggle={handleItemToggle}

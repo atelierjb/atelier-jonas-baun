@@ -16,6 +16,9 @@ if (typeof window !== "undefined") {
  */
 const MIN_CARDS = 10;
 
+/** The page gutter in pixels (Tailwind's `5`), kept beside a card moved into view. */
+const GUTTER = 20;
+
 // ---------------------------------------------------------------------------
 // Geometry helpers
 // ---------------------------------------------------------------------------
@@ -29,6 +32,14 @@ function centerOf(el: Element): number {
 /** How far the track must travel for `el` to sit centred in `container`. */
 function deltaToCenter(container: Element, el: Element): number {
     return centerOf(container) - centerOf(el);
+}
+
+/** The shortest distance the track must travel for all of `el` to show, a gutter from the edge. */
+function deltaIntoView(container: Element, el: Element): number {
+    const view = container.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const left = gsap.utils.clamp(view.left + GUTTER, view.right - GUTTER - r.width, r.left);
+    return left - r.left;
 }
 
 /** The child of `track` nearest the centre of `container`, as the distance it must travel. */
@@ -104,8 +115,14 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const activeIndexRef = useRef<number | null>(activeIndex);
 
-    // Always set the open card through this, so the ref is never a render behind.
+    // Set by the open card: records where it is now, so it animates shut from
+    // there. It may have moved since it opened.
+    const captureOpenCardRef = useRef<(() => void) | null>(null);
+
+    // Always set the open card through this, so the ref is never a render
+    // behind and the card closing is captured first.
     const setActive = useCallback((next: number | null) => {
+        captureOpenCardRef.current?.();
         activeIndexRef.current = next;
         setActiveIndex(next);
     }, []);
@@ -192,21 +209,22 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             setActive(index);
             pauseMarquee();
 
-            // Phones: centre the card being opened.
-            if (typeof window !== "undefined" && window.innerWidth < 768 && trackRef.current && timelineRef.current && containerRef.current) {
-                const item = trackRef.current.children[index] as HTMLElement;
-                if (item) {
-                    const tl = timelineRef.current;
-                    const deltaX = deltaToCenter(containerRef.current, item);
-                    const p = timeDelta(tl, deltaX, loopLengthRef.current);
+            const container = containerRef.current;
+            const item = trackRef.current?.children[index];
+            const tl = timelineRef.current;
+            if (!container || !item || !tl) return;
 
-                    snapTweenRef.current?.kill();
-                    snapTweenRef.current = scrubTween(tl, tl.totalTime() - p, {
-                        duration: 0.6,
-                        ease: "expo.out",
-                    });
-                }
-            }
+            // Phones centre the card being opened. Wider screens only move it
+            // if part of it is off screen, in step with the card's own morph.
+            const isPhone = window.innerWidth < 768;
+            snapTweenRef.current?.kill();
+            const deltaX = isPhone ? deltaToCenter(container, item) : deltaIntoView(container, item);
+            if (deltaX === 0) return;
+
+            snapTweenRef.current = scrubTween(tl, tl.totalTime() - timeDelta(tl, deltaX, loopLengthRef.current), {
+                duration: 0.6,
+                ease: isPhone ? "expo.out" : "expo.inOut",
+            });
         }
     }, [setActive, pauseMarquee, playMarquee]);
 
@@ -409,6 +427,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
         trackRef,
         items,
         activeIndex,
+        captureOpenCardRef,
         handleItemToggle,
         resetInactivityTimer,
     };

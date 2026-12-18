@@ -183,6 +183,8 @@ Each card wraps around on its own once it is fully off screen, so the video you 
 
 A card is closed (a big visual) or open (a thumbnail plus text). The switch is a GSAP **Flip** animation: the card records its layout before the change and animates from it.
 
+Opening a card also moves the marquee if needed: phones centre the card, and from `md` a card that is partly off screen slides fully into view (one that already fits stays put).
+
 A case's `type` is `full` (edge to edge, sharp corners) or `contained` (padded, 7:5). Visuals have 8px **squircle** corners (iOS-style continuous corners, a CSS mask; see DESIGN.md).
 
 ### Videos (`useProjectMedia.ts`, `lib/bunny.ts`)
