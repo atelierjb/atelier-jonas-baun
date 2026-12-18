@@ -62,6 +62,9 @@ function timeDelta(
     return (deltaX / loopLength) * tl.duration();
 }
 
+/** True while `scrubTween` writes the playhead: the marquee is moving itself, not being scrolled. */
+let isScrubbing = false;
+
 /**
  * Animate the playhead to `toTime`. GSAP can't tween `totalTime` directly, so
  * this tweens a proxy and writes the playhead on each update.
@@ -76,7 +79,9 @@ function scrubTween(
         ...vars,
         time: toTime,
         onUpdate: () => {
+            isScrubbing = true;
             tl.totalTime(proxy.time);
+            isScrubbing = false;
         },
     });
 }
@@ -259,8 +264,9 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
                 for (let i = 0; i < lefts.length; i++) {
                     setX[i](wrapX(lefts[i] + offset) - lefts[i]);
                 }
-                // Only auto-play runs the tween; every other input scrubs it paused.
-                reportMarqueeProgress(proxy.progress, !tl.paused());
+                // Not auto-play (the only thing that runs the tween unpaused),
+                // and not a move to a card: a visitor is scrolling or dragging.
+                reportMarqueeProgress(proxy.progress, tl.paused() && !isScrubbing);
             };
 
             const tl = gsap.to(proxy, {
