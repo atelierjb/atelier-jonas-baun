@@ -114,12 +114,12 @@ export function RichText({ value }: { value: PortableTextBlock[] }) {
  * The + that rotates to a × (info toggle, cards, accordion rows).
  *
  * The viewBox is cropped tight, so `overflow-visible` keeps the square line
- * caps from clipping. Stroke width scales with the icon, so each size has a
- * hand-tuned stroke that keeps the line weight even.
+ * caps from clipping. Stroke width scales with the icon, so each size has its
+ * own, tuned by eye to sit just under the weight of the text beside it.
  */
 const PLUS_STROKE = {
-    18: "1.5",
-    9: "2.75",
+    18: "1.67",
+    9: "3",
 } as const;
 
 export function PlusIcon({
