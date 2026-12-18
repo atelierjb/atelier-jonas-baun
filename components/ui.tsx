@@ -118,7 +118,7 @@ export function RichText({ value }: { value: PortableTextBlock[] }) {
  * own, tuned by eye to sit just under the weight of the text beside it.
  */
 const PLUS_STROKE = {
-    18: "1.75",
+    18: "1.67",
     9: "3",
 } as const;
 
