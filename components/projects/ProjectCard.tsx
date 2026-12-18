@@ -14,8 +14,7 @@ if (typeof window !== "undefined") {
     gsap.registerPlugin(Flip);
 }
 
-// Extra CSS props Flip animates with the morph. Both getState() calls must
-// pass the same list. (Corner radii are not here: they are squircle masks,
+// Extra CSS props Flip animates with the morph. (Corner radii are not here: they are squircle masks,
 // animated by CSS in ProjectVisual.)
 const FLIP_PROPS = "padding";
 
@@ -70,7 +69,9 @@ function ProjectCard({
     };
 
     const handleToggle = () => {
-        capture();
+        // An open card is captured by the marquee as it closes (below). Twice
+        // would end a running morph first, and the card would jump.
+        if (!isOpen) capture();
         onToggle(index);
     };
 
@@ -88,14 +89,17 @@ function ProjectCard({
         const details = detailsRef.current;
         if (!visual || !details) return;
 
+        // Nothing captured: the first render. The markup is already the closed
+        // card, and measuring all of them here slowed down the page load.
+        const before = lastStateRef.current;
+        lastStateRef.current = null;
+        if (!before) return;
+
         // Reduced motion: the layout switches at once, and the text only fades.
         const still = prefersReducedMotion();
 
-        // The layout just rendered: the Flip target, and the next "before".
-        const state = Flip.getState(visual, { props: FLIP_PROPS });
-
-        if (lastStateRef.current && !still) {
-            Flip.from(lastStateRef.current, {
+        if (!still) {
+            Flip.from(before, {
                 duration: 0.6,
                 ease: "expo.inOut",
                 absolute: true,
@@ -107,8 +111,6 @@ function ProjectCard({
                 },
             });
         }
-
-        lastStateRef.current = state;
 
         gsap.to(buttonRef.current, {
             rotation: isOpen ? 45 : 0,

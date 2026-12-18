@@ -48,6 +48,7 @@ function AccordionItem({
     const iconRef = useRef<SVGSVGElement>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
     const textRef = useRef<HTMLParagraphElement>(null);
+    const openedRef = useRef(false);
 
     const bodyId = `service-${service.id}`;
     const buttonId = `${bodyId}-toggle`;
@@ -60,6 +61,10 @@ function AccordionItem({
         const body = bodyRef.current;
         const text = textRef.current;
         if (!icon || !body || !text) return;
+
+        // Already closed in the server HTML: nothing to animate until opened.
+        if (!expanded && !openedRef.current) return;
+        openedRef.current = true;
 
         const duration = prefersReducedMotion() ? 0 : 0.25;
 

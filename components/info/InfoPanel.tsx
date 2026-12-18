@@ -17,6 +17,7 @@ import type { Info } from "@/sanity/fetch";
 function InfoPanel({ info }: { info: Info }) {
     const { open, registerCapture } = useInfo();
     const textRef = useRef<HTMLDivElement>(null);
+    const openedRef = useRef(false);
 
     // Where the panel was before the current toggle (see InfoContext).
     const prevRectRef = useRef<DOMRect | null>(null);
@@ -37,6 +38,10 @@ function InfoPanel({ info }: { info: Info }) {
     useLayoutEffect(() => {
         const el = textRef.current;
         if (!el) return;
+
+        // Already hidden in the server HTML: nothing to animate until opened.
+        if (!open && !openedRef.current) return;
+        openedRef.current = true;
 
         if (prefersReducedMotion()) {
             gsap.set(el, { clearProps: "width,x,y", opacity: open ? 1 : 0 });

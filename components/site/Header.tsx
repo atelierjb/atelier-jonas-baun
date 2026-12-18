@@ -45,17 +45,21 @@ interface Slot {
 /**
  * Swap the wordmark's text for one fixed-width box per letter, so its glyphs can
  * change without moving the others. Each letter's position is the width of the
- * button holding only the text before it, which keeps the kerning. (Neither a
- * Range, which Safari rounds to whole pixels, nor a canvas, where Chrome spaces
- * text differently, gives the real positions.)
+ * text before it, which keeps the kerning. Every such piece is laid out at once,
+ * so the browser measures the page only once. (Neither a Range, which Safari
+ * rounds to whole pixels, nor a canvas, where Chrome spaces text differently,
+ * gives the real positions.)
  */
 function splitIntoSlots(button: HTMLElement): Slot[] {
-    button.style.whiteSpace = "pre"; // or a space at the end has no width
-    const lefts = Array.from({ length: WORDMARK.length + 1 }, (_, i) => {
-        button.textContent = WORDMARK.slice(0, i);
-        return button.getBoundingClientRect().width;
+    const pieces = Array.from({ length: WORDMARK.length + 1 }, (_, i) => {
+        const piece = document.createElement("span");
+        // whitespace-pre, or a space at the end has no width.
+        piece.className = "absolute whitespace-pre";
+        piece.textContent = WORDMARK.slice(0, i);
+        return piece;
     });
-    button.style.whiteSpace = "";
+    button.replaceChildren(...pieces);
+    const lefts = pieces.map((piece) => piece.getBoundingClientRect().width);
 
     const ctx = document.createElement("canvas").getContext("2d")!;
     ctx.font = getComputedStyle(button).font;

@@ -252,18 +252,17 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             // card only ever jumps while it is fully off screen. (Moving the
             // whole track over copies swapped every visible card for a copy
             // with a different, unloaded <video>.)
+            let cards: HTMLElement[] = [];
             let lefts: number[] = [];
-            let setX: ((x: number) => void)[] = [];
             let wrapX = (x: number) => x;
 
             // Measured, not assumed: card widths follow the viewport.
             const measure = () => {
-                const cards = Array.from(track.children) as HTMLElement[];
+                cards = Array.from(track.children) as HTMLElement[];
                 if (cards.length === 0) return;
-                // Plain writes, not gsap.set: GSAP reads each card's computed
-                // style the first time it touches it, and alternating those
-                // reads with its writes forced a style recalc per card on load.
-                // render() rewrites every transform right after.
+                // Plain writes here and in render(), not gsap.set or quickSetter:
+                // GSAP reads each card's computed style the first time it
+                // touches it, which forced a style recalc per card on load.
                 cards.forEach((card) => { card.style.transform = ""; });
                 // Rects (not offsetLeft, which rounds and leaves a seam), divided
                 // by InfoShell's scale in case the info view is open.
@@ -277,7 +276,6 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
                 const reach = Math.max(...rects.map((rect) => rect.width)) / scale + gap;
                 loopLengthRef.current = loopLength;
                 wrapX = gsap.utils.wrap(-reach, loopLength - reach);
-                setX = cards.map((card) => gsap.quickSetter(card, "x", "px") as (x: number) => void);
             };
 
             // The tween animates a 0→1 progress, not pixels, so a resize that
@@ -286,7 +284,7 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             const render = () => {
                 const offset = -proxy.progress * loopLengthRef.current;
                 for (let i = 0; i < lefts.length; i++) {
-                    setX[i](wrapX(lefts[i] + offset) - lefts[i]);
+                    cards[i].style.transform = `translate(${wrapX(lefts[i] + offset) - lefts[i]}px, 0px)`;
                 }
                 // Not auto-play (the only thing that runs the tween unpaused),
                 // and not a move to a card: a visitor is scrolling or dragging.
@@ -374,8 +372,8 @@ export function useMarquee<T extends { id: string }>(projects: T[]) {
             disposed = true;
             resizeObserver?.disconnect();
             ctx.revert();
-            // quickSetter writes aren't undone by ctx.revert().
-            gsap.set(track.children, { clearProps: "transform" });
+            // Plain writes aren't undone by ctx.revert().
+            for (const card of Array.from(track.children) as HTMLElement[]) card.style.transform = "";
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
     }, [playMarquee, pauseMarquee, setActive, projects]);

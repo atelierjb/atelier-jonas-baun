@@ -13,11 +13,18 @@ import { PlusIcon } from "../ui";
  */
 export default function InfoToggle() {
     const iconRef = useRef<SVGSVGElement>(null);
+    const openedRef = useRef(false);
     const { open, toggle } = useInfo();
 
     // + rotates to × while open, however the view was opened or closed.
     useEffect(() => {
         if (!iconRef.current) return;
+
+        // Nothing to turn back until it has been opened: GSAP measuring the
+        // icon would only slow down the page load.
+        if (!open && !openedRef.current) return;
+        openedRef.current = true;
+
         gsap.to(iconRef.current, {
             rotation: open ? 45 : 0,
             duration: prefersReducedMotion() ? 0 : 0.4,
