@@ -35,10 +35,10 @@ One family, one weight: FT Kunst Grotesk Bold (700), loaded locally with `next/f
 |---|---|---|---|---|
 | `text-label` | 9px | inherited | 0.1em | Block titles, always uppercase (`Field` does this) |
 | `text-body` | 14px | 1.3 | -0.01em | The default: info text and card details |
-| `text-heading` | 14px | 1.3 | -0.01em | The header wordmark |
+| `text-heading` | 18px | 1.3 | -0.015em | The header wordmark |
 | `text-lead` | 18px | 1.2 | — | The info view's opening paragraphs |
 
-`text-label` has no line-height on purpose: labels sit inside `text-body` and inherit its 1.3. `text-body` and `text-heading` are currently equal but are separate roles, so the header can change on its own.
+`text-label` has no line-height on purpose: labels sit inside `text-body` and inherit its 1.3. `text-heading` and `text-lead` are both 18px but are separate roles, so the header can change on its own.
 
 ## Space, shape, shadow
 
