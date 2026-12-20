@@ -119,17 +119,22 @@ function ProjectCard({
             ease: "expo.inOut",
         });
 
+        // The block fades as a whole; its rows rise into place one after another.
         // overwrite, so a quick second click never leaves an earlier fade running.
+        const rows = details.querySelectorAll("[data-reveal]");
         if (!isOpen) {
-            gsap.to(details, { opacity: 0, y: 0, duration: 0.2, overwrite: true });
+            gsap.to(details, { opacity: 0, duration: 0.2, overwrite: true });
+            // Also stops rows still waiting their turn from appearing mid-fade.
+            gsap.to(rows, { y: 0, duration: 0.2, overwrite: true });
         } else if (still || Number(gsap.getProperty(details, "opacity")) > 0) {
             // Re-opened mid-close: fade back from where it is.
-            gsap.to(details, { opacity: 1, y: 0, duration: 0.25, ease: "expo.out", overwrite: true });
+            gsap.to([details, ...rows], { opacity: 1, y: 0, duration: 0.25, ease: "expo.out", overwrite: true });
         } else {
+            gsap.set(details, { opacity: 1 });
             gsap.fromTo(
-                details,
+                rows,
                 { opacity: 0, y: 50 },
-                { opacity: 1, y: 0, duration: 0.4, delay: 0.25, overwrite: true }
+                { opacity: 1, y: 0, duration: 0.4, delay: 0.25, stagger: 0.03, overwrite: true }
             );
         }
     }, [isOpen]);

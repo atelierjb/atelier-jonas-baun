@@ -90,7 +90,9 @@ Eases are GSAP names, used consistently:
 | `expo.inOut` | The big changes that open or close: the info view, the card Flip and their + rotating; the accordion closing |
 | `expo.out` | Fades and presses that should arrive fast and settle; the accordion opening |
 | `power2.out` | Load reveals, and the marquee settling after a drag |
-| `power1.out` | The accordion's text |
+| `power1.out` | The text of an opening card or info view, row by row; the accordion's text |
+
+When a card or the info view opens, its text rises in row by row, each row just after the one above (`stagger`: 0.03 seconds on the cards, 0.02 in the info view, which has more rows), so it still reads as one movement. A row is anything marked `data-reveal`; `Field` and `InfoRow` already are. Both use `power1.out`: on a faster ease the rows visibly pull apart. Closing is one fade, with no stagger.
 
 Durations cluster at 0.15 / 0.25 / 0.4 / 0.6 seconds. The two CSS eases match GSAP curves exactly: `--ease-out-expo` is `expo.out` (button presses) and `--ease-out-quad` is `power2.out` (the load fade, and the cards' hover and press).
 

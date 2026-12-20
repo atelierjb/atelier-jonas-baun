@@ -18,6 +18,7 @@ function InfoPanel({ info }: { info: Info }) {
     const { open, registerCapture } = useInfo();
     const textRef = useRef<HTMLDivElement>(null);
     const openedRef = useRef(false);
+    const revealRef = useRef<gsap.core.Tween | null>(null);
 
     // Where the panel was before the current toggle (see InfoContext).
     const prevRectRef = useRef<DOMRect | null>(null);
@@ -48,6 +49,9 @@ function InfoPanel({ info }: { info: Info }) {
             return;
         }
 
+        // The panel fades as a whole; its rows rise into place one after another.
+        const rows = el.querySelectorAll("[data-reveal]");
+
         if (open) {
             // Re-opened mid-close: fade back from where it is, instead of
             // restarting the full reveal (which would flash it out first).
@@ -55,7 +59,7 @@ function InfoPanel({ info }: { info: Info }) {
             gsap.set(el, { clearProps: "width,x,y" });
 
             if (interrupted) {
-                gsap.to(el, {
+                gsap.to([el, ...rows], {
                     opacity: 1,
                     y: 0,
                     duration: 0.25,
@@ -65,20 +69,28 @@ function InfoPanel({ info }: { info: Info }) {
                 return;
             }
 
-            gsap.fromTo(
-                el,
+            gsap.set(el, { opacity: 1 });
+            revealRef.current = gsap.fromTo(
+                rows,
                 { opacity: 0, y: 50 },
                 {
                     opacity: 1,
                     y: 0,
                     duration: 0.4,
                     delay: 0.25,
-                    ease: "expo.out",
+                    // A smaller step than the cards (0.03), as there are more rows.
+                    stagger: 0.02,
+                    // Gentle, like the cards: on expo.out the rows visibly pull apart.
+                    ease: "power1.out",
                     overwrite: true,
                 }
             );
             return;
         }
+
+        // Rows still waiting their turn would otherwise appear mid-fade.
+        // (gsap.killTweensOf doesn't stop a staggered tween.)
+        revealRef.current?.kill();
 
         const prev = prevRectRef.current;
         if (prev) {
@@ -117,7 +129,7 @@ function InfoPanel({ info }: { info: Info }) {
             className="mt-5 md:mt-0 md:col-start-3 md:col-span-2 opacity-0 text-foreground"
         >
             <div className="relative flex flex-col gap-6 text-lead sm:max-w-[90%] min-h-[calc(100svh-2.5rem)]">
-                <div className="flex flex-col indent-5 text-pretty -mt-0.5 mb-2">
+                <div data-reveal className="flex flex-col indent-5 text-pretty -mt-0.5 mb-2">
                     <RichText value={info.intro} />
                 </div>
 
@@ -177,7 +189,7 @@ function InfoPanel({ info }: { info: Info }) {
                         )}
                     </div>
                 </div>
-                <p className="pt-8 lg:absolute lg:bottom-0 lg:pt-0">
+                <p data-reveal className="pt-8 lg:absolute lg:bottom-0 lg:pt-0">
                     {/* inline-block: on phones it wraps whole, between the sentences. */}
                     © 2026 Atelier Jonas Baun. <span className="inline-block">All rights reserved.</span>
                 </p>

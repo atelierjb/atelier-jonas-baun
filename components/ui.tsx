@@ -4,6 +4,8 @@ import { PortableText, type PortableTextBlock, type PortableTextComponents } fro
  * The small building blocks the info panel and the project cards are made of.
  * Each has a fixed set of looks; a call site can position one (`Field` takes a
  * `className` for that) but not restyle it — a new look is a new variant here.
+ *
+ * `data-reveal` marks a row of text: the card and the info panel stagger these as they open.
  */
 
 /** Joins class strings, dropping falsy ones. */
@@ -22,7 +24,7 @@ export function Field({
     children: React.ReactNode;
 }) {
     return (
-        <div className={cn("flex flex-col gap-1", className)}>
+        <div data-reveal className={cn("flex flex-col gap-1", className)}>
             <p className="text-label uppercase text-muted">{label}</p>
             {children}
         </div>
@@ -37,7 +39,7 @@ export function Field({
  */
 export function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-2.5">
+        <div data-reveal className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-2.5">
             <p className="text-muted sm:text-foreground">{label}</p>
             {/* Paragraphs are indented, like the intro; a list sets its own indent. */}
             <div className="sm:col-span-2 xl:col-span-3 wrap-break-word [&>p]:indent-5">
