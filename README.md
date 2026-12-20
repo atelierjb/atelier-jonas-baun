@@ -274,6 +274,8 @@ Each of these was learned the hard way; the comment at the code explains why.
 - **Keep the load fade in CSS, with `backwards` fill.** Moved into JavaScript, the page's largest paint waits for the scripts. A `forwards` fill would block GSAP from ever changing the element's opacity.
 - **Adding a content field means three edits:** the schema (`sanity/schemas/`), the query and the type (`sanity/fetch.ts`). Nothing checks them against each other.
 - **Anything that reads `window`, `document` or layout goes in an effect or event handler**, never in render or at the top of a file: the marquee is rendered on the server.
+- **`gsap.killTweensOf()` doesn't stop a staggered tween** (GSAP 3.14.1). Keep the tween and call `.kill()` on it, as `InfoPanel.tsx` does, or start a new one with `overwrite: true`.
+- **Don't use Draggable's `snap` on the marquee.** With it, a tap during a throw starts another throw, which can turn the marquee's position into `NaN` and freeze it. Where a throw lands is set by `end` in its `inertia` settings (`useMarquee.ts`).
 - **Playback state never goes through React state.** Cards cross the observer bands constantly; state updates re-rendered every card.
 - **The font file is referenced in three places:** `next/font` in `app/(site)/layout.tsx`, the `@font-face` in the `/mcp` page (`lib/agents.ts`), and the list in `scripts/fetch-fonts.mjs`. Move or rename it in all three, and never commit it: its licence doesn't allow redistributing the file.
 - **A new domain needs a Sanity CORS entry** before the Studio can log in on it (see *Deploying*).

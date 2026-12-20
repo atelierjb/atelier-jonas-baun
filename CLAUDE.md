@@ -22,7 +22,7 @@ The dev server sometimes keeps serving an old stylesheet after an edit to `globa
 
 - **Keep it readable.** The codebase was deliberately simplified for a developer who is not living in it every day. Prefer fewer, clearer files over many tiny ones, plain names over clever ones, and short comments that say *why* (1–3 lines) over essays. History and measurements belong in commit messages, not in the code.
 - **Styling:** Tailwind v4 tokens from `app/(site)/globals.css` only (`bg-surface`, `text-body`, `rounded-card`…). A raw `neutral-*` or hex outside `globals.css` is a bug. The one exception is the standalone `/mcp` page in `lib/agents.ts`: it can't load the stylesheet, so it carries its own copy of the colours. New looks go in `components/ui.tsx` as variants.
-- **Motion:** GSAP for everything except press/hover transitions and the CSS load fade. State that GSAP callbacks read lives in refs, because the callbacks are created once.
+- **Motion:** GSAP for everything except press/hover transitions, the CSS load fade and a "full" card's corners (`ProjectVisual.tsx`). State that GSAP callbacks read lives in refs, because the callbacks are created once.
 - **Data:** `sanity/fetch.ts` is the only place that reads Sanity. A new field means the schema, the query and the type together.
 - **Server rendering:** the whole page, marquee included, renders on the server. Read `window`/`document`/layout only in effects and handlers.
 - **Path alias:** `@/*` is the repo root.

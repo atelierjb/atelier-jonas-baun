@@ -81,7 +81,7 @@ Small components the info panel and the cards are built from. Each has a fixed s
 
 ## Motion
 
-GSAP does almost all animation. CSS is used only for small transitions (button presses, hovers, colour fades) and for the **load fade** of the + and, from `md`, the marquee (`reveal-on-load`), which is CSS so it can start before JavaScript loads. On phones the marquee has no load fade: its first cover is the page's largest paint.
+GSAP does almost all animation. CSS is used only for small transitions (button presses, hovers, colour fades), for the corners of a "full" card as it opens (see *Corners*), and for the **load fade** of the + and, from `md`, the marquee (`reveal-on-load`), which is CSS so it can start before JavaScript loads. On phones the marquee has no load fade: its first cover is the page's largest paint.
 
 Eases are GSAP names, used consistently:
 
@@ -89,7 +89,7 @@ Eases are GSAP names, used consistently:
 |---|---|
 | `expo.inOut` | The big changes that open or close: the info view, the card Flip and their + rotating; the accordion closing |
 | `expo.out` | Fades and presses that should arrive fast and settle; the accordion opening |
-| `power2.out` | Load reveals, and the marquee settling after a drag |
+| `power2.out` | Load reveals, auto-play easing to a stop, and the marquee centring a card after a drag without a throw (a throw glides to a card on its own momentum) |
 | `power1.out` | The text of an opening card or info view, row by row; the accordion's text |
 
 When a card or the info view opens, its text rises in row by row, each row just after the one above (`stagger`: 0.03 seconds on the cards, 0.02 in the info view, which has more rows), so it still reads as one movement. A row is anything marked `data-reveal`; `Field` and `InfoRow` already are. Both use `power1.out`: on a faster ease the rows visibly pull apart. Closing is one fade, with no stagger.
