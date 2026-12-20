@@ -115,14 +115,16 @@ export default function ProjectVisual({
                         {video}
                     </div>
                 ) : (
-                    <div className="relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-99 transition-transform duration-200 ease-out-quad active:duration-150">
+                    // `group`: the whole box is the hover area, so the scale and
+                    // the shadow always lift together.
+                    <div className="group relative w-full h-full flex justify-center items-center hover:scale-101 active:scale-99 transition-transform duration-200 ease-out-quad active:duration-150">
                         {/* Two boxes, because a mask would clip its own shadow:
                             the outer one draws the shadow (rounded-card only
                             shapes it), the inner one clips to the squircle.
                             paddingBottom (not aspect-ratio) is what the Flip
                             morph was tuned against. */}
                         <div
-                            className="relative w-full rounded-card shadow-card hover:shadow-card-hover transition-shadow duration-200 ease-out-quad"
+                            className="relative w-full rounded-card shadow-card group-hover:shadow-card-hover transition-shadow duration-200 ease-out-quad"
                             style={{ paddingBottom: "71.428%" }}
                         >
                             <div className="squircle absolute inset-0">

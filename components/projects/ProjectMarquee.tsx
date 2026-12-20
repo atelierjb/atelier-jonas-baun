@@ -16,7 +16,7 @@ export default function ProjectMarquee({ projects }: { projects: Project[] }) {
         activeIndex,
         captureOpenCardRef,
         handleItemToggle,
-        resetInactivityTimer,
+        handleMouseMove,
     } = useMarquee(projects);
 
     return (
@@ -27,7 +27,7 @@ export default function ProjectMarquee({ projects }: { projects: Project[] }) {
             id="marquee"
             className="w-full overflow-hidden pb-5 cursor-grab active:cursor-grabbing md:reveal-on-load"
             ref={containerRef}
-            onMouseMove={resetInactivityTimer}
+            onMouseMove={handleMouseMove}
         >
             <div ref={trackRef} className="flex whitespace-nowrap gap-2 w-max">
                 {items.map((project, index) => (

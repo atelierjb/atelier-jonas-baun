@@ -280,12 +280,12 @@ export default function InfoShell({ children, panel }: { children: ReactNode; pa
                         : undefined
                 }
             >
-                {/* Hover lift, only while open. On this inner box, not the frame:
+                {/* Hover lift (as on the cards), only while open. On this inner box, not the frame:
                     apply() measures the frame, and a hover scale would skew that.
                     The close button lives inside so :hover/:active still apply. */}
                 <div
                     className={`absolute inset-0 ${open
-                        ? "transition-transform duration-300 hover:scale-101 active:scale-100"
+                        ? "transition-transform duration-200 ease-out-quad hover:scale-101 active:scale-99 active:duration-150"
                         : ""
                         }`}
                 >

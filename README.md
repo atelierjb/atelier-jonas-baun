@@ -176,7 +176,7 @@ sanity.config.ts      Studio config
 
 ### The marquee (`components/projects/`)
 
-One infinite GSAP tween drives a `progress` value from 0 to 1, and each card is positioned from it. Every input moves that same tween: auto-play (after 30 seconds without interaction), dragging (GSAP `Draggable` with momentum, created once the browser is idle after load), the mouse wheel, and the snap that centres a card on phones. Each converts a distance in pixels into a distance on the timeline (`timeDelta`).
+One infinite GSAP tween drives a `progress` value from 0 to 1, and each card is positioned from it. Every input moves that same tween: auto-play (after 30 seconds without interaction), dragging (GSAP `Draggable` with momentum, created once the browser is idle after load), the mouse wheel, and the snap that centres a card on phones (a throw is aimed at a card from the start, so it lands in one movement). Each converts a distance in pixels into a distance on the timeline (`timeDelta`).
 
 The same `progress` drives the thin vertical blue bar over the wordmark (`Header.tsx`, through `lib/marqueeProgress.ts`): a playhead that crosses the wordmark once per loop, fading out at one end and in at the other. It shows only while a visitor scrolls or drags the marquee; when the marquee moves by itself (auto-play, or moving to a card being opened) it stays hidden but keeps its position up to date.
 
@@ -185,6 +185,8 @@ Each card wraps around on its own once it is fully off screen, so the video you 
 ### A card (`components/projects/ProjectCard.tsx`)
 
 A card is closed (a big visual) or open (a thumbnail plus text). The switch is a GSAP **Flip** animation: the card records its layout before the change and animates from it.
+
+The card closes from its ×, its thumbnail, Escape, or by scrolling or dragging the marquee (a wheel nudge under 10px doesn't count).
 
 Opening a card also moves the marquee if needed: phones centre the card, and from `md` a card that is partly off screen slides fully into view (one that already fits stays put).
 

@@ -44,8 +44,10 @@ function InfoPanel({ info }: { info: Info }) {
         if (!open && !openedRef.current) return;
         openedRef.current = true;
 
-        if (prefersReducedMotion()) {
-            gsap.set(el, { clearProps: "width,x,y", opacity: open ? 1 : 0 });
+        // Reduced motion: the text fades in where it is, and the site covers it at once on close.
+        const still = prefersReducedMotion();
+        if (still && !open) {
+            gsap.set(el, { clearProps: "width,x,y", opacity: 0, overwrite: true });
             return;
         }
 
@@ -58,7 +60,7 @@ function InfoPanel({ info }: { info: Info }) {
             const interrupted = Number(gsap.getProperty(el, "opacity")) > 0;
             gsap.set(el, { clearProps: "width,x,y" });
 
-            if (interrupted) {
+            if (still || interrupted) {
                 gsap.to([el, ...rows], {
                     opacity: 1,
                     y: 0,
